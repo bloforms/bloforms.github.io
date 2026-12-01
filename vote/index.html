@@ -289,8 +289,24 @@ document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');i
 init();
 
 (function(){var std=window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(std)return;var d=null;
-document.getElementById('installCard').classList.remove('hide');
+var card=document.getElementById('installCard');card.classList.remove('hide');
+var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+var ov=document.createElement('div');ov.id='installBig';
+ov.style.cssText='position:fixed;inset:0;z-index:9999;background:linear-gradient(160deg,#0e6168,#0a4348);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:inherit';
+ov.innerHTML='<img src="icon-192.png" alt="" style="width:120px;height:120px;border-radius:28px;box-shadow:0 8px 30px rgba(0,0,0,.35);margin-bottom:22px">'
++'<div style="font-size:30px;font-weight:700;line-height:1.25;margin-bottom:8px">Gulapalyam Polling Tracker</div>'
++'<div style="font-size:19px;opacity:.9;margin-bottom:28px;max-width:420px">Install this app on your phone for quick, full-screen use. ఈ యాప్‌ను మీ ఫోన్‌లో ఇన్‌స్టాల్ చేసుకోండి.</div>'
++'<button id="bigInstallBtn" style="font:700 24px inherit;background:#d98a00;color:#fff;border:0;border-radius:18px;padding:20px 44px;width:100%;max-width:380px;box-shadow:0 6px 20px rgba(0,0,0,.3)">📲 Install app</button>'
++'<div id="bigHelp" style="font-size:17px;margin-top:20px;max-width:380px;opacity:.95;display:none"></div>'
++'<button id="bigLater" style="margin-top:30px;background:none;border:0;color:#fff;opacity:.75;font:600 16px inherit;text-decoration:underline">Continue in browser</button>';
+function close(){ov.remove();try{sessionStorage.setItem('installLater','1')}catch(e){}}
+function showHelp(){var h=document.getElementById('bigHelp');h.style.display='block';
+h.innerHTML=ios?'iPhone: tap the <b>Share</b> button, then <b>Add to Home Screen</b>.':'Tap the browser <b>⋮ menu</b>, then <b>Install app</b> or <b>Add to Home screen</b>.'}
+var skip=false;try{skip=sessionStorage.getItem('installLater')==='1'}catch(e){}
+if(!skip){document.body.appendChild(ov);
+document.getElementById('bigLater').onclick=close;
+document.getElementById('bigInstallBtn').onclick=function(){if(d){d.prompt();d.userChoice.then(function(c){if(c.outcome==='accepted')ov.remove()})}else showHelp()};}
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();d=e;var b=document.getElementById('installBtn');b.hidden=false;b.onclick=function(){d.prompt()}});
-window.addEventListener('appinstalled',function(){document.getElementById('installCard').classList.add('hide')});})();
+window.addEventListener('appinstalled',function(){card.classList.add('hide');ov.remove()});})();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){navigator.serviceWorker.register('sw.js').catch(function(){});}
 </script></body></html>
