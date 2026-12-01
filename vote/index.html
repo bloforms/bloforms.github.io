@@ -139,7 +139,7 @@ $('lgo').onclick=async()=>{
   const nm=$('lname').value.trim();
   if(needName&&!nm){$('lerr').textContent='Please enter your name';return}
   try{const r=setupMode?await rpc('gv_setup',{p_name:nm||'Admin',p_phone:ph,p_pin:pin}):await rpc('gv_login',{p_phone:ph,p_pin:pin,p_name:needName?nm:null});
-    if(!r.ok){$('lerr').textContent=r.err==='bad_login'?'Wrong username or password':'Could not login';return}
+    if(!r.ok){$('lerr').textContent=r.err==='bad_login'?'Wrong username or password':r.err==='locked'?'Too many wrong tries. Wait 10 minutes and try again.':'Could not login';return}
     if(r.need_name){needName=true;$('nameWrap').classList.remove('hide');$('lname').value=ls.g('gv_gname')||'';$('lsub').textContent='Welcome! Enter your name to continue';$('lgo').textContent='Continue';$('lname').focus();return}
     if(needName)ls.s('gv_gname',nm);
     tok=r.token;me=r;ls.s('gv_tok',tok);ls.s('gv_me',JSON.stringify(r));start()}catch(e){$('lerr').textContent='No internet'}
@@ -283,7 +283,7 @@ async function save(force){
     if(r.status==='exists'){const mm={sl:cur[0],voted:r.voted,s:r.s,w:r.w,by:r.by,at:r.at};marks[cur[0]]=mm;render();
       $('sbody').innerHTML=`<h3>Already entered</h3><div class="note"><b>${esc(r.by)}</b> already marked this voter as <b>${r.voted?'Voted':'Not voted'}</b>${lineOf(mm)?'<br>'+lineOf(mm):''}<br>${new Date(r.at).toLocaleString()}</div><p>Do you want to change it?</p><button class="btn ok" id="yes">Yes, change</button><div style="height:8px"></div><button class="btn sec" id="no">No, keep it</button>`;
       $('sbody').onclick=e=>{if(e.target.id==='yes')save(true);if(e.target.id==='no')$('sheet').classList.remove('on')};return}
-    if(!r.ok){alert(r.err==='ward'?'This voter is in another ward.':'Could not save');b.disabled=false;return}
+    if(!r.ok){alert(r.err==='ward'?'This voter is in another ward.':r.err==='auth'?'Please login again.':'Could not save');b.disabled=false;return}
     $('sheet').classList.remove('on');load()}
   catch(e){alert('No internet. Try again.');b.disabled=false}
 }
@@ -291,10 +291,10 @@ function bar(label,val,tot,col,sub){const p=tot?val*100/tot:0;const pt=pct(val,t
   return `<div class="br"><div class="bl"><span>${label}</span><b>${val}${sub!==undefined?' / '+sub:''} · ${pt}%</b></div><div class="bt"><div class="bf" style="width:${p}%;background:${col||'var(--pri)'}"></div></div></div>`}
 function renderStats(){
   const COL=['#0e6168','#d98a00','#7a5ea8','#c2410c'];
-  let Vt=0;const sc={},wc={},byW={},hr=new Array(24).fill(0),gen={Male:[0,0],Female:[0,0]},ages=[[18,25],[26,35],[36,50],[51,65],[66,200]].map(r=>({r,t:0,v:0})),ppl={};
+  let Vt=0,Nv=0;const sc={},wc={},byW={},hr=new Array(24).fill(0),gen={Male:[0,0],Female:[0,0]},ages=[[18,25],[26,35],[36,50],[51,65],[66,200]].map(r=>({r,t:0,v:0})),ppl={};
   V.forEach(v=>{const m=marks[v[0]];const g=v[8]==='Female'?'Female':'Male';gen[g][1]++;const age=parseInt(v[7])||0;const ag=ages.find(x=>age>=x.r[0]&&age<=x.r[1]);if(ag)ag.t++;
     if(m&&m.voted){Vt++;gen[g][0]++;if(ag)ag.v++;if(m.s)sc[m.s]=(sc[m.s]||0)+1;if(m.w)wc[m.w]=(wc[m.w]||0)+1;hr[new Date(m.at).getHours()]++;}
-    if(m){ppl[m.by]=(ppl[m.by]||0)+1}});
+    if(m){ppl[m.by]=(ppl[m.by]||0)+1;if(!m.voted)Nv++}});
   const per=[];for(let w=1;w<=10;w++){const vs=V.filter(v=>v[1]===w);let vd=0;vs.forEach(v=>{const m=marks[v[0]];if(m&&m.voted)vd++});per.push([w,vs.length,vd])}
   const sCands=cands.filter(c=>c.post==='S');const sKnown=sCands.reduce((a,c)=>a+(sc[c.id]||0),0);
   let sHtml=sCands.length?sCands.map((c,i)=>bar(esc(c.name),sc[c.id]||0,Vt,COL[i%4])).join('')+bar('Not sure / none',Vt-sKnown,Vt,'#9aa9ab'):'<div class="note">No Sarpanch candidates added.</div>';
@@ -309,7 +309,7 @@ function renderStats(){
   .cols{display:flex;gap:6px;align-items:flex-end;height:120px;overflow-x:auto}.cl{flex:1;min-width:30px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11px}.cb{width:70%;background:var(--pri);border-radius:6px 6px 0 0;min-height:2px}.cl span{color:var(--mut)}
   .ring{--p:0;width:120px;height:120px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),#e3ecec 0);display:grid;place-items:center;margin:auto}.ring div{width:88px;height:88px;border-radius:50%;background:#fff;display:grid;place-items:center;font:700 22px inherit;color:var(--pri)}</style>
   <div class="card2" style="display:flex;gap:14px;align-items:center"><div class="ring" style="--p:${V.length?(Vt*100/V.length).toFixed(1):0}"><div>${pct(Vt,V.length)}%</div></div>
-   <div style="flex:1"><div class="big" style="flex-wrap:wrap"><div><b>${V.length}</b><span>Voters</span></div><div class="vt" style="cursor:pointer;outline:2px solid var(--ok);outline-offset:-2px"><b style="color:var(--ok)">${Vt}</b><span>Voted ›</span></div><div><b style="color:var(--acc)">${V.length-Vt}</b><span>Pending</span></div></div></div></div>
+   <div style="flex:1"><div class="big" style="flex-wrap:wrap"><div><b>${V.length}</b><span>Voters</span></div><div class="vt" style="cursor:pointer;outline:2px solid var(--ok);outline-offset:-2px"><b style="color:var(--ok)">${Vt}</b><span>Voted ›</span></div><div><b style="color:var(--no)">${Nv}</b><span>Not voted</span></div><div><b style="color:var(--acc)">${V.length-Vt-Nv}</b><span>Pending</span></div></div></div></div>
   <div class="card2"><h4>Sarpanch – approximate choice</h4><small style="color:var(--mut)">Out of ${Vt} who voted</small>${sHtml}</div>
   <div class="card2"><h4>Ward-wise turnout</h4>${per.map(r=>bar('Ward '+r[0],r[2],r[1],'var(--ok)',r[1])).join('')}</div>
   <div class="card2"><h4>Ward member – approximate choice</h4>${wHtml||'<div class="note">No ward candidates added.</div>'}</div>
