@@ -100,7 +100,7 @@ header .sync{display:block;font-size:10px;line-height:1.1;margin-top:0;opacity:.
 <div id="installCard" class="note hide" style="margin:10px 12px"><b>📲 Install app</b><br><span id="installTxt">Chrome menu → Install app / Add to Home screen. iPhone: Share → Add to Home Screen.</span><br><button class="btn sec" id="installBtn" style="margin-top:8px" hidden>Install now</button></div>
 
   <section id="list" class="hide"><div class="chips" id="chips"></div>
-   <input id="q" placeholder="Search name, house no, voter ID, Telugu name">
+   <input id="q" placeholder="Search name, serial no, house no, voter ID, Telugu name">
    <div class="chips" style="margin-top:8px" id="fchips"></div>
    <div id="home"></div>
    <div id="cnt" style="font-size:12px;color:var(--mut);margin:2px 2px"></div><div id="vl"></div></section>
@@ -200,7 +200,7 @@ function buildChips(){
 const norm=s=>String(s||'').toLowerCase();
 $('q').oninput=()=>{clearTimeout(window._t);window._t=setTimeout(render,150)};
 function render(){
-  const q=norm($('q').value.trim());let n=0,html='';
+  const q=norm($('q').value.trim());const sn=$('q').value.trim().replace(/^(#|sl\.?|s\.?\s?no\.?)\s*/i,'');let n=0,html='';
   $('chips').classList.toggle('hide',!q);$('fchips').classList.toggle('hide',!q);
   $('home').classList.toggle('hide',!!q);
   if(!q){$('cnt').textContent='';$('vl').innerHTML='';
@@ -215,10 +215,10 @@ function render(){
     if(ward&&v[1]!==ward)continue;
     const m=marks[v[0]];
     if(flt==='yes'&&!(m&&m.voted))continue;if(flt==='no'&&m&&m.voted)continue;
-    if(q&&!(norm(v[2]).includes(q)||String(v[3]||'').includes(q)||norm(v[9]).includes(q)||norm(v[10]).includes(q)||String(v[0])===q||norm(v[5]).includes(q)))continue;
+    if(q&&!(norm(v[2]).includes(q)||String(v[3]||'').includes(q)||norm(v[9]).includes(q)||norm(v[10]).includes(q)||String(v[0])===sn||norm(v[5]).includes(q)))continue;
     n++;if(n>150)continue;
     const cls=m?(m.voted?'voted':'notv'):'';
-    html+=`<div class="vc ${v[8]==='Female'?'F':''} ${cls}" data-sl="${v[0]}"><div class="top">${photo(v)}<div class="n"><b>${esc(v[2])}</b><span>${esc(v[3]||'')} · ${esc(v[7])}y ${esc(String(v[8]).charAt(0))} · H.No ${esc(v[9])} · W${v[1]} · #${v[0]}</span></div><span class="tag ${m?(m.voted?'v':'x'):''}">${m?(m.voted?'✓ Voted':'✗ Not voted'):'Pending'}</span></div>${m&&m.voted&&(m.s||m.w)?`<div class="picks">${m.s?`<span class="pk"><i>Sarpanch</i>${esc(short(m.s))}</span>`:''}${m.w?`<span class="pk"><i>Ward</i>${esc(short(m.w))}</span>`:''}</div>`:''}</div>`;
+    const card=`<div class="vc ${v[8]==='Female'?'F':''} ${cls}" data-sl="${v[0]}"><div class="top">${photo(v)}<div class="n"><b>${esc(v[2])}</b><span>${esc(v[3]||'')} · ${esc(v[7])}y ${esc(String(v[8]).charAt(0))} · H.No ${esc(v[9])} · W${v[1]} · #${v[0]}</span></div><span class="tag ${m?(m.voted?'v':'x'):''}">${m?(m.voted?'✓ Voted':'✗ Not voted'):'Pending'}</span></div>${m&&m.voted&&(m.s||m.w)?`<div class="picks">${m.s?`<span class="pk"><i>Sarpanch</i>${esc(short(m.s))}</span>`:''}${m.w?`<span class="pk"><i>Ward</i>${esc(short(m.w))}</span>`:''}</div>`:''}</div>`;html=String(v[0])===sn?card+html:html+card;
   }
   $('cnt').textContent=n+' voters'+(n>150?' (showing first 150 – search to narrow)':'');
   $('vl').innerHTML=html||'<div class="note">No voters found.</div>';fillPhotos();
@@ -234,7 +234,7 @@ function showVoted(){
    <div class="row"><input id="vq" placeholder="Search name or house no">${sc?'':`<select id="vw"><option value="">All wards</option>${[1,2,3,4,5,6,7,8,9,10].map(i=>`<option value="${i}">Ward ${i}</option>`).join('')}</select>`}</div>
    <div id="vlist"></div><button class="btn sec" id="vcls" style="margin-top:10px">Close</button>`;
   const draw=()=>{const q=norm($('vq').value.trim()),w=$('vw')?+$('vw').value:0;let n=0,h='';
-    for(const m of all){if(w&&m.ward!==w)continue;const v=V.find(x=>x[0]===m.sl);if(q&&v&&!(norm(v[2]).includes(q)||String(v[3]||'').includes(q)||norm(v[9]).includes(q)))continue;n++;if(n<=200)h+=row(m)}
+    for(const m of all){if(w&&m.ward!==w)continue;const v=V.find(x=>x[0]===m.sl);if(q&&v&&!(norm(v[2]).includes(q)||String(v[3]||'').includes(q)||norm(v[9]).includes(q)||String(v[0])===q.replace(/^#/,'')))continue;n++;if(n<=200)h+=row(m)}
     $('vcnt').textContent=n;$('vlist').innerHTML=h||'<div class="note">No voted entries yet.</div>';fillPhotos()};
   $('vq').oninput=draw;if($('vw'))$('vw').onchange=draw;draw();
   $('sheet').classList.add('on');
