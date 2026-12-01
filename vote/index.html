@@ -73,6 +73,15 @@ td:first-child,th:first-child{text-align:left;padding-left:10px}
 .login h2{margin:0 0 4px;color:var(--pri)}.err{color:var(--no);font-size:13px;min-height:18px}
 .sync{font-size:11px;opacity:.85}.hide{display:none!important}
 .foot{text-align:center;color:var(--mut);font-size:11px;margin:18px 0}
+
+header{padding:calc(4px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 4px calc(10px + env(safe-area-inset-left))}
+header h1{flex-wrap:nowrap;gap:8px;font-size:14px}
+header h1>span:first-child{font-size:14px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header h1>span:last-child{display:flex;align-items:center;gap:4px;white-space:nowrap;flex:none}
+header #who{font-size:11px;max-width:120px;overflow:hidden;text-overflow:ellipsis;display:inline-block;vertical-align:middle}
+header .aa{padding:2px 7px;margin:0}
+header #out{font-size:11px!important;padding:2px}
+header .sync{display:block;font-size:10px;line-height:1.1;margin-top:0;opacity:.8}
 </style></head><body>
 <div id="login" class="login hide">
  <h2>Gulapalyam Polling Tracker</h2><p id="lsub" style="color:var(--mut);margin:0 0 12px;font-size:13px">Worker login</p>
@@ -148,7 +157,10 @@ $('lphone').oninput=()=>{if(setupMode)return;const g=$('lphone').value.trim().to
   if(g&&$('nameWrap').classList.contains('hide')&&!$('lname').value)$('lname').value=ls.g('gv_gname')||'';
   needName=g;$('nameWrap').classList.toggle('hide',!g);$('lsub').textContent=g?'Enter your name to continue':'Login'};
 $('out').onclick=()=>{ls.s('gv_tok',null);ls.s('gv_me',null);tok=null;location.reload()};
-const ZS=[0.9,1,1.12,1.25];function applyZ(){let i=+(ls.g('gv_z')||1);if(!(i>=0&&i<ZS.length))i=1;document.body.style.zoom=ZS[i];return i}
+const ZS=[0.9,1,1.12,1.25];
+function fitTabs(){var h=document.querySelector('header'),t=document.querySelector('.tabs');if(!h||!t)return;t.style.paddingTop=Math.ceil(h.getBoundingClientRect().height*(parseFloat(document.body.style.zoom)||1)+8)+'px'}
+window.addEventListener('resize',fitTabs);if(window.ResizeObserver){try{new ResizeObserver(fitTabs).observe(document.querySelector('header'))}catch(e){}}
+function applyZ(){let i=+(ls.g('gv_z')||1);if(!(i>=0&&i<ZS.length))i=1;document.body.style.zoom=ZS[i];setTimeout(fitTabs,0);return i}
 $('aa').onclick=()=>{let i=applyZ();i=(i+1)%ZS.length;ls.s('gv_z',String(i));applyZ()};
 function start(){applyZ();
   $('login').classList.add('hide');$('app').classList.remove('hide');
