@@ -194,7 +194,7 @@ function render(){
   if(!q){$('cnt').textContent='';$('vl').innerHTML='';
     const sc=(me&&me.role!=='admin'&&me.ward)?me.ward:0;let tot=0,vt=0,nv=0;
     for(const v of V){if(sc&&v[1]!==sc)continue;tot++;const m=marks[v[0]];if(m){if(m.voted)vt++;else nv++}}
-    const pd=tot-vt-nv,pc=tot?Math.round(vt*100/tot):0,bx=(n,l,c)=>`<div><b style="color:${c}">${n}</b><span>${l}</span></div>`;
+    const pd=tot-vt-nv,pc=tot?Math.round(vt*100/tot):0,bx=(n,l,c)=>`<div${l==='Voted'?' class="vt" style="cursor:pointer;outline:2px solid var(--ok);outline-offset:-2px" title="Tap to see names"':''}><b style="color:${c}">${n}</b><span>${l}${l==='Voted'?' ›':''}</span></div>`;
     $('home').innerHTML=`<div style="margin-top:14px;font-weight:700;color:var(--mut);font-size:13px">${sc?'Ward '+sc:'All wards'} · ${pc}% voted</div>
     <div class="big" style="margin:8px 0">${bx(tot,'Total','var(--pri)')}${bx(vt,'Voted','var(--ok)')}</div>
     <div class="big" style="margin:8px 0">${bx(nv,'Not voted','var(--no)')}${bx(pd,'Pending','var(--mut)')}</div>`;
@@ -212,6 +212,22 @@ function render(){
   $('vl').innerHTML=html||'<div class="note">No voters found.</div>';fillPhotos();
 }
 $('vl').onclick=e=>{const c=e.target.closest('.vc');if(c)openV(+c.dataset.sl)};
+
+function showVoted(){
+  const sc=(me&&me.role!=='admin'&&me.ward)?me.ward:0;
+  const all=Object.values(marks).filter(m=>m.voted&&(!sc||m.ward===sc)).sort((a,b)=>new Date(b.at)-new Date(a.at));
+  const row=m=>{const v=V.find(x=>x[0]===m.sl);if(!v)return '';return `<div class="fm voted" data-vsl="${v[0]}" style="cursor:pointer">${photo(v)}<div class="n"><b>${esc(v[2])}</b><small>${esc(v[3]||'')} · ${esc(v[7])}y ${esc(String(v[8]).charAt(0))} · Ward ${v[1]} · H.No ${esc(v[9])}<br>by ${esc(m.by)} · ${new Date(m.at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</small></div><span class="tag v">✓</span></div>`};
+  $('sbody').innerHTML=`<h3 style="margin:0 0 6px">✓ Voted <span class="fmc" id="vcnt">${all.length}</span></h3>
+   <div class="row"><input id="vq" placeholder="Search name or house no">${sc?'':`<select id="vw"><option value="">All wards</option>${[1,2,3,4,5,6,7,8,9,10].map(i=>`<option value="${i}">Ward ${i}</option>`).join('')}</select>`}</div>
+   <div id="vlist"></div><button class="btn sec" id="vcls" style="margin-top:10px">Close</button>`;
+  const draw=()=>{const q=norm($('vq').value.trim()),w=$('vw')?+$('vw').value:0;let n=0,h='';
+    for(const m of all){if(w&&m.ward!==w)continue;const v=V.find(x=>x[0]===m.sl);if(q&&v&&!(norm(v[2]).includes(q)||String(v[3]||'').includes(q)||norm(v[9]).includes(q)))continue;n++;if(n<=200)h+=row(m)}
+    $('vcnt').textContent=n;$('vlist').innerHTML=h||'<div class="note">No voted entries yet.</div>';fillPhotos()};
+  $('vq').oninput=draw;if($('vw'))$('vw').onchange=draw;draw();
+  $('sheet').classList.add('on');
+  $('sbody').onclick=e=>{if(e.target.id==='vcls'){$('sheet').classList.remove('on');return}const r=e.target.closest('[data-vsl]');if(r)openV(+r.dataset.vsl)};
+}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.vt')&&me&&!$('sheet').classList.contains('on'))showVoted()});
 let step=1,editing=false;
 function famHtml(v){const f=famOf(v);if(!f.length)return '';
   return `<div class="fam"><div style="font-weight:700;margin-bottom:2px">Family members <span class="fmc">${f.length}</span></div>${f.map(x=>{const mm=marks[x[0]];return `<div class="fm ${mm?(mm.voted?'voted':'notv'):''}" data-fam="${x[0]}">${photo(x)}<div class="n"><b>${esc(x[2])}</b><small>${esc(x[3]||'')} · ${esc(x[7])}y ${esc(String(x[8]).charAt(0))}${x[1]!==v[1]?' · Ward '+x[1]:''}</small></div><span class="tag ${mm?(mm.voted?'v':'x'):''}">${mm?(mm.voted?'✓ Voted':'✗ Not voted'):'Pending'}</span></div>`}).join('')}</div>`}
@@ -292,7 +308,7 @@ function renderStats(){
   .cols{display:flex;gap:6px;align-items:flex-end;height:120px;overflow-x:auto}.cl{flex:1;min-width:30px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11px}.cb{width:70%;background:var(--pri);border-radius:6px 6px 0 0;min-height:2px}.cl span{color:var(--mut)}
   .ring{--p:0;width:120px;height:120px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),#e3ecec 0);display:grid;place-items:center;margin:auto}.ring div{width:88px;height:88px;border-radius:50%;background:#fff;display:grid;place-items:center;font:700 22px inherit;color:var(--pri)}</style>
   <div class="card2" style="display:flex;gap:14px;align-items:center"><div class="ring" style="--p:${V.length?(Vt*100/V.length).toFixed(1):0}"><div>${V.length?(Vt*100/V.length).toFixed(1):0}%</div></div>
-   <div style="flex:1"><div class="big" style="flex-wrap:wrap"><div><b>${V.length}</b><span>Voters</span></div><div><b style="color:var(--ok)">${Vt}</b><span>Voted</span></div><div><b style="color:var(--acc)">${V.length-Vt}</b><span>Pending</span></div></div></div></div>
+   <div style="flex:1"><div class="big" style="flex-wrap:wrap"><div><b>${V.length}</b><span>Voters</span></div><div class="vt" style="cursor:pointer;outline:2px solid var(--ok);outline-offset:-2px"><b style="color:var(--ok)">${Vt}</b><span>Voted ›</span></div><div><b style="color:var(--acc)">${V.length-Vt}</b><span>Pending</span></div></div></div></div>
   <div class="card2"><h4>Sarpanch – approximate choice</h4><small style="color:var(--mut)">Out of ${Vt} who voted</small>${sHtml}</div>
   <div class="card2"><h4>Ward-wise turnout</h4>${per.map(r=>bar('Ward '+r[0],r[2],r[1],'var(--ok)',r[1])).join('')}</div>
   <div class="card2"><h4>Ward member – approximate choice</h4>${wHtml||'<div class="note">No ward candidates added.</div>'}</div>
