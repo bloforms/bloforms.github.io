@@ -93,6 +93,7 @@ const V=[[1,1,"C Mangamma","చీ మంగమ్మ","Husband","C Swami Sudhar
 let cands=[];
 const short=id=>{const n=cn(id)||'';const e=n.split(' ')[0];const m=n.match(/\(([^)]+)\)/);return (e+' '+(m?m[1]:n)).trim()};
 const cn=id=>{const c=cands.find(x=>x.id===id);return c?c.name:null};
+const ask2=(m)=>confirm(m)&&confirm('Are you really sure? This cannot be undone.');
 const $=id=>document.getElementById(id);
 let tok=null,me=null,marks={},ward=0,flt='all',cur=null,sSel=null,wSel=null,votedSel=null;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -199,7 +200,7 @@ function drawSheet(m){
     if(t.id==='cls')return $('sheet').classList.remove('on');
     if(t.id==='back'){step=step-1;return drawSheet(marks[cur[0]])}
     if(t.id==='next'){if(wl.length){step=3;return drawSheet(marks[cur[0]])}return save(!!marks[cur[0]])}
-    if(t.id==='clr'){await rpc('gv_mark_clear',{p_token:tok,p_sl:cur[0]});$('sheet').classList.remove('on');return load()}
+    if(t.id==='clr'){if(!ask2('Remove this voter entry?'))return;await rpc('gv_mark_clear',{p_token:tok,p_sl:cur[0]});$('sheet').classList.remove('on');return load()}
     if(t.id==='save')return save(!!marks[cur[0]])
   };
 }
@@ -231,6 +232,7 @@ function renderStats(){
     const a=document.createElement('a');a.href=window.URL.createObjectURL(new Blob([c],{type:'text/csv'}));a.download='gulapalyam_polling.csv';a.click()};
 }
 async function renderAdmin(){
+  if(!me||me.role!=='admin'){$('admin').innerHTML='';return}
   const r=await rpc('gv_workers_list',{p_token:tok});if(!r.ok)return;
   $('admin').innerHTML=`<div class="note">Add a worker or admin: name, username, password. Ward blank = all wards. Candidates can simply log in with username <b>GPM</b> / password <b>1234</b>; they are asked their name and saved automatically.</div>
   <input id="an" placeholder="Name"><div class="row"><input id="ap" autocapitalize="off" placeholder="Username"><input id="apin" placeholder="Password"></div>
@@ -244,10 +246,10 @@ async function renderAdmin(){
   <input id="cname" placeholder="Candidate name"><div class="row"><select id="cpost"><option value="S">Sarpanch</option><option value="W">Ward member</option></select><select id="cward">${[1,2,3,4,5,6,7,8,9,10].map(i=>`<option value="${i}">Ward ${i}</option>`).join('')}</select></div>
   <button class="btn" id="csave">Add candidate</button>
   <table style="margin-top:10px"><tr><th>Post</th><th>Name</th><th></th></tr>${cl.map(c=>`<tr><td>${c.post==='S'?'Sarpanch':'Ward '+c.ward}</td><td>${esc(c.name)}</td><td><button class="tag" data-cd="${c.id}">Remove</button></td></tr>`).join('')}</table>`);
-  $('admin').querySelectorAll('button[data-wd]').forEach(b=>b.onclick=async()=>{if(!confirm('Remove '+b.dataset.wn+'?'))return;const x=await rpc('gv_worker_del',{p_token:tok,p_id:b.dataset.wd});if(!x.ok){alert(x.err==='self'?'You cannot remove yourself.':x.err==='last_admin'?'Keep at least one admin.':'Could not remove');return}renderAdmin()});
-  $('admin').querySelectorAll('button[data-gd]').forEach(b=>b.onclick=async()=>{if(!confirm('Remove '+b.dataset.gd+'?'))return;await rpc('gv_guest_del',{p_token:tok,p_name:b.dataset.gd});renderAdmin()});
+  $('admin').querySelectorAll('button[data-wd]').forEach(b=>b.onclick=async()=>{if(!ask2('Remove worker '+b.dataset.wn+'?'))return;const x=await rpc('gv_worker_del',{p_token:tok,p_id:b.dataset.wd});if(!x.ok){alert(x.err==='self'?'You cannot remove yourself.':x.err==='last_admin'?'Keep at least one admin.':'Could not remove');return}renderAdmin()});
+  $('admin').querySelectorAll('button[data-gd]').forEach(b=>b.onclick=async()=>{if(!ask2('Remove '+b.dataset.gd+' from the list?'))return;await rpc('gv_guest_del',{p_token:tok,p_name:b.dataset.gd});renderAdmin()});
   $('csave').onclick=async()=>{if(!$('cname').value.trim())return;await rpc('gv_cand_save',{p_token:tok,p_post:$('cpost').value,p_ward:+$('cward').value,p_name:$('cname').value.trim()});await load();renderAdmin()};
-  $('admin').querySelectorAll('button[data-cd]').forEach(b=>b.onclick=async()=>{if(!confirm('Remove this candidate? Their marks become Not sure.'))return;await rpc('gv_cand_del',{p_token:tok,p_id:+b.dataset.cd});await load();renderAdmin()});
+  $('admin').querySelectorAll('button[data-cd]').forEach(b=>b.onclick=async()=>{if(!ask2('Remove this candidate? Their marks become Not sure.'))return;await rpc('gv_cand_del',{p_token:tok,p_id:+b.dataset.cd});await load();renderAdmin()});
   $('asave').onclick=async()=>{const ph=$('ap').value.trim();if(!$('an').value.trim()||!ph){$('aerr').textContent='Enter name and username';return}
     const x=await rpc('gv_worker_save',{p_token:tok,p_name:$('an').value.trim(),p_phone:ph,p_pin:$('apin').value.trim(),p_role:$('ar').value,p_ward:$('aw').value?+$('aw').value:null,p_active:true});
     if(!x.ok){$('aerr').textContent=x.err==='pin_short'?'Password must be 4+ characters':'Could not save';return}renderAdmin()};
