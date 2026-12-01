@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Gulapalyam Polling Tracker</title>
-<meta name="theme-color" content="#0e6168">
+<meta name="theme-color" content="#d9620b">
 <meta name="apple-mobile-web-app-title" content="Polling Tracker">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Anek+Telugu:wght@400;600;700&family=Hind+Guntur:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--pri:#0e6168;--acc:#d98a00;--bg:#f1f5f4;--card:#fff;--ink:#14272a;--mut:#5d7376;--ok:#1b8a4b;--no:#b3261e;--line:#dbe5e4}
+:root{--pri:#d9620b;--acc:#b45309;--bg:#fbf4ea;--card:#fff;--ink:#2b1c10;--mut:#7a6552;--ok:#1b8a4b;--no:#b3261e;--line:#ecdfce}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:'Anek Telugu','Hind Guntur',system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:env(safe-area-inset-bottom)}
 html{-webkit-text-size-adjust:100%}body{overflow-x:hidden}
@@ -21,7 +21,7 @@ main{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
 table{display:block;overflow-x:auto}
 header h1{font-size:17px;margin:0;display:flex;justify-content:space-between;align-items:center}
 header small{opacity:.85;font-size:12px}
-.tabs{position:fixed;left:0;top:0;bottom:0;width:56px;background:#0a4348;z-index:4;display:flex;flex-direction:column;align-items:center;gap:10px;padding-top:74px}
+.tabs{position:fixed;left:0;top:0;bottom:0;width:56px;background:#8a3d04;z-index:4;display:flex;flex-direction:column;align-items:center;gap:10px;padding-top:74px}
 .tabs button{width:44px;height:44px;background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:12px;font-size:22px;line-height:1;padding:0}
 .tabs button.on{background:#fff}
 #app main{margin:0 auto 0 64px}
@@ -34,13 +34,13 @@ input,select{width:100%;border:1px solid var(--line);border-radius:12px;padding:
 .row{display:flex;gap:8px;margin:8px 0}.row>*{flex:1}
 .vc{background:var(--card);border-radius:14px;padding:10px 12px;margin:8px 0;display:block;border-left:5px solid #7fb4ff;box-shadow:0 1px 2px rgba(0,0,0,.05)}
 .vc .top{display:flex;gap:10px;align-items:center}
-.ph{width:48px;height:58px;border-radius:10px;object-fit:cover;background:#dfe9e8;flex:none;border:1px solid var(--line)}
+.ph{width:48px;height:58px;border-radius:10px;object-fit:cover;background:#f1e2cf;flex:none;border:1px solid var(--line)}
 .ph.big{width:78px;height:94px;border-radius:12px}
 .fam{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
-.fm{display:flex;gap:10px;align-items:center;padding:7px;border-radius:12px;margin:5px 0;background:#f4f8f8;border-left:4px solid #bcd0d0}
+.fm{display:flex;gap:10px;align-items:center;padding:7px;border-radius:12px;margin:5px 0;background:#fcf6ee;border-left:4px solid #e4c9a6}
 .fm.voted{background:#e6f6ec;border-left-color:var(--ok)}.fm.notv{background:#fdecea;border-left-color:var(--no)}
 .fm .ph{width:40px;height:48px}.fm .n{flex:1;min-width:0}.fm b{display:block;font-size:14px}.fm small{color:var(--mut)}
-.fmc{font:700 11px inherit;background:#e3ecec;color:var(--pri);border-radius:99px;padding:2px 7px;margin-left:4px}
+.fmc{font:700 11px inherit;background:#f7e7d3;color:var(--pri);border-radius:99px;padding:2px 7px;margin-left:4px}
 .vc.voted{background:#e6f6ec;border-left-color:var(--ok)}
 .vc.notv{background:#fdecea;border-left-color:var(--no)}
 .picks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -55,17 +55,17 @@ input,select{width:100%;border:1px solid var(--line);border-radius:12px;padding:
 .tag.v{background:#dff3e7;color:var(--ok)}
 .lean{font-size:11px;color:var(--acc);font-weight:700;display:block;text-align:right;margin-top:2px}
 .btn{border:0;border-radius:12px;padding:13px;font:700 15px inherit;background:var(--pri);color:#fff;width:100%}
-.btn.sec{background:#e3ecec;color:var(--pri)}.btn.no{background:var(--no)}.btn.ok{background:var(--ok)}
+.btn.sec{background:#f7e7d3;color:var(--pri)}.btn.no{background:var(--no)}.btn.ok{background:var(--ok)}
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;z-index:10}
 .sheet.on{display:flex}
 .sheet>div{background:#fff;width:100%;max-width:720px;margin:auto;border-radius:20px 20px 0 0;padding:16px;max-height:90vh;overflow:auto}
 .sheet h3{margin:0 0 2px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
 .opt{border:2px solid var(--line);border-radius:12px;padding:12px;text-align:center;font:700 14px inherit;background:#fff}
-.opt.on{border-color:var(--pri);background:#e2f1f1;color:var(--pri)}
+.opt.on{border-color:var(--pri);background:#fde8cf;color:var(--pri)}
 .opt.v.on{border-color:var(--ok);background:#dff3e7;color:var(--ok)}
 .note{background:#fff4dc;border:1px solid #f0d28a;border-radius:12px;padding:10px;font-size:13px;margin:8px 0}
 table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:13px}
-th,td{padding:8px 6px;text-align:center;border-bottom:1px solid var(--line)}th{background:#e3ecec;color:var(--pri)}
+th,td{padding:8px 6px;text-align:center;border-bottom:1px solid var(--line)}th{background:#f7e7d3;color:var(--pri)}
 td:first-child,th:first-child{text-align:left;padding-left:10px}
 .big{display:flex;gap:8px}.big div{flex:1;background:#fff;border-radius:14px;padding:12px;text-align:center}
 .big b{font-size:24px;color:var(--pri);display:block}.big span{font-size:12px;color:var(--mut)}
@@ -302,7 +302,7 @@ async function save(force){
 function bar(label,val,tot,col,sub){const p=tot?val*100/tot:0;const pt=pct(val,tot);
   return `<div class="br"><div class="bl"><span>${label}</span><b>${val}${sub!==undefined?' / '+sub:''} · ${pt}%</b></div><div class="bt"><div class="bf" style="width:${p}%;background:${col||'var(--pri)'}"></div></div></div>`}
 function renderStats(){
-  const COL=['#0e6168','#d98a00','#7a5ea8','#c2410c'];
+  const COL=['#d9620b','#1f6f8b','#7a5ea8','#2e7d32'];
   let Vt=0,Nv=0;const sc={},wc={},byW={},hr=new Array(24).fill(0),gen={Male:[0,0],Female:[0,0]},ages=[[18,25],[26,35],[36,50],[51,65],[66,200]].map(r=>({r,t:0,v:0})),ppl={};
   V.forEach(v=>{const m=marks[v[0]];const g=v[8]==='Female'?'Female':'Male';gen[g][1]++;const age=parseInt(v[7])||0;const ag=ages.find(x=>age>=x.r[0]&&age<=x.r[1]);if(ag)ag.t++;
     if(m&&m.voted){Vt++;gen[g][0]++;if(ag)ag.v++;if(m.s)sc[m.s]=(sc[m.s]||0)+1;if(m.w)wc[m.w]=(wc[m.w]||0)+1;hr[new Date(m.at).getHours()]++;}
@@ -316,10 +316,10 @@ function renderStats(){
   const hHtml=hs.length?`<div class="cols">${hs.map(([i,n])=>`<div class="cl"><div class="cb" style="height:${Math.round(n*100/mx)}%"></div><b>${n}</b><span>${i%12||12}${i<12?'a':'p'}</span></div>`).join('')}</div>`:'<div class="note">No votes recorded yet.</div>';
   const recent=Object.values(marks).sort((x,y)=>new Date(y.at)-new Date(x.at)).slice(0,8).map(m=>{const v=V.find(x=>x[0]===m.sl);return `<tr><td style="text-align:left">${esc(v?v[2]:'#'+m.sl)}<br><small>W${m.ward} · ${esc(m.by)}</small></td><td>${m.voted?'✓':'✗'}</td><td>${new Date(m.at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</td></tr>`}).join('');
   const pplHtml=Object.entries(ppl).sort((x,y)=>y[1]-x[1]).map(([n,c])=>`<tr><td style="text-align:left">${esc(n)}</td><td>${c}</td></tr>`).join('');
-  $('stats').innerHTML=`<style>.br{margin:7px 0}.bl{display:flex;justify-content:space-between;font-size:13px;gap:8px}.bl span{min-width:0}.bt{height:10px;background:#e3ecec;border-radius:99px;overflow:hidden;margin-top:3px}.bf{height:100%;border-radius:99px}
+  $('stats').innerHTML=`<style>.br{margin:7px 0}.bl{display:flex;justify-content:space-between;font-size:13px;gap:8px}.bl span{min-width:0}.bt{height:10px;background:#f7e7d3;border-radius:99px;overflow:hidden;margin-top:3px}.bf{height:100%;border-radius:99px}
   .card2{background:#fff;border-radius:14px;padding:12px;margin:10px 0}.card2 h4{margin:0 0 6px;color:var(--pri)}.wc{border-top:1px solid var(--line);padding:8px 0}.wt{font-weight:700}.wt small{color:var(--mut);font-weight:400}
   .cols{display:flex;gap:6px;align-items:flex-end;height:120px;overflow-x:auto}.cl{flex:1;min-width:30px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11px}.cb{width:70%;background:var(--pri);border-radius:6px 6px 0 0;min-height:2px}.cl span{color:var(--mut)}
-  .ring{--p:0;width:120px;height:120px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),#e3ecec 0);display:grid;place-items:center;margin:auto}.ring div{width:88px;height:88px;border-radius:50%;background:#fff;display:grid;place-items:center;font:700 22px inherit;color:var(--pri)}</style>
+  .ring{--p:0;width:120px;height:120px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),#f7e7d3 0);display:grid;place-items:center;margin:auto}.ring div{width:88px;height:88px;border-radius:50%;background:#fff;display:grid;place-items:center;font:700 22px inherit;color:var(--pri)}</style>
   <div class="card2" style="display:flex;gap:14px;align-items:center"><div class="ring" style="--p:${V.length?(Vt*100/V.length).toFixed(1):0}"><div>${pct(Vt,V.length)}%</div></div>
    <div style="flex:1"><div class="big" style="flex-wrap:wrap"><div><b>${V.length}</b><span>Voters</span></div><div class="vt" style="cursor:pointer;outline:2px solid var(--ok);outline-offset:-2px"><b style="color:var(--ok)">${Vt}</b><span>Voted ›</span></div><div><b style="color:var(--no)">${Nv}</b><span>Not voted</span></div><div><b style="color:var(--acc)">${V.length-Vt-Nv}</b><span>Pending</span></div></div></div></div>
   <div class="card2"><h4>Sarpanch – approximate choice</h4><small style="color:var(--mut)">Out of ${Vt} who voted</small>${sHtml}</div>
@@ -373,11 +373,11 @@ init();
 var card=document.getElementById('installCard');card.classList.remove('hide');
 var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
 var ov=document.createElement('div');ov.id='installBig';
-ov.style.cssText='position:fixed;inset:0;z-index:9999;background:linear-gradient(160deg,#0e6168,#0a4348);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:inherit';
+ov.style.cssText='position:fixed;inset:0;z-index:9999;background:linear-gradient(160deg,#d9620b,#8a3d04);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:inherit';
 ov.innerHTML='<img src="icon-192.png" alt="" style="width:120px;height:120px;border-radius:28px;box-shadow:0 8px 30px rgba(0,0,0,.35);margin-bottom:22px">'
 +'<div style="font-size:30px;font-weight:700;line-height:1.25;margin-bottom:8px">Gulapalyam Polling Tracker</div>'
 +'<div style="font-size:19px;opacity:.9;margin-bottom:28px;max-width:420px">Install this app on your phone for quick, full-screen use. ఈ యాప్‌ను మీ ఫోన్‌లో ఇన్‌స్టాల్ చేసుకోండి.</div>'
-+'<button id="bigInstallBtn" style="font:700 24px inherit;background:#d98a00;color:#fff;border:0;border-radius:18px;padding:20px 44px;width:100%;max-width:380px;box-shadow:0 6px 20px rgba(0,0,0,.3)">📲 Install app</button>'
++'<button id="bigInstallBtn" style="font:700 24px inherit;background:#b45309;color:#fff;border:0;border-radius:18px;padding:20px 44px;width:100%;max-width:380px;box-shadow:0 6px 20px rgba(0,0,0,.3)">📲 Install app</button>'
 +'<div id="bigHelp" style="font-size:17px;margin-top:20px;max-width:380px;opacity:.95;display:none"></div>'
 +'<button id="bigLater" style="margin-top:30px;background:none;border:0;color:#fff;opacity:.75;font:600 16px inherit;text-decoration:underline">Continue in browser</button>';
 function close(){ov.remove();try{sessionStorage.setItem('installLater','1')}catch(e){}}
