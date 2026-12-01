@@ -142,8 +142,19 @@ function start(){applyZ();
   $('who').textContent=me.name+(me.role==='admin'?' (Admin)':me.ward?' · Ward '+me.ward:'');
   $('tadmin').classList.toggle('hide',me.role!=='admin');
   if(me.role!=='admin'&&me.ward)ward=me.ward;
-  buildChips();render();load();setInterval(load,20000);
+  buildChips();render();load();livePoll();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)livePing()});
+  window.addEventListener('online',livePing);window.addEventListener('focus',livePing);
 }
+let lastV=null,pinging=false;
+async function livePing(){
+  if(pinging||!tok)return;pinging=true;
+  try{const r=await rpc('gv_ping',{p_token:tok});
+    if(r&&r.ok){if(lastV!==null&&r.v!==lastV)await load();lastV=r.v}
+    else if(r&&r.ok===false){ls.s('gv_tok',null);location.reload()}}
+  catch(e){$('sync').textContent='Offline – showing last data'}
+  pinging=false}
+function livePoll(){livePing();setInterval(()=>{if(!document.hidden)livePing()},2000);setInterval(load,60000)}
 async function load(){
   try{const r=await rpc('gv_marks_get',{p_token:tok});
     if(!r.ok){ls.s('gv_tok',null);location.reload();return}
