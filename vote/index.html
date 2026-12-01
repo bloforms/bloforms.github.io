@@ -128,6 +128,9 @@ $('lgo').onclick=async()=>{
     if(needName)ls.s('gv_gname',nm);
     tok=r.token;me=r;ls.s('gv_tok',tok);ls.s('gv_me',JSON.stringify(r));start()}catch(e){$('lerr').textContent='No internet'}
 };
+$('lphone').oninput=()=>{if(setupMode)return;const g=$('lphone').value.trim().toLowerCase()==='gpm';
+  if(g&&$('nameWrap').classList.contains('hide')&&!$('lname').value)$('lname').value=ls.g('gv_gname')||'';
+  needName=g;$('nameWrap').classList.toggle('hide',!g);$('lsub').textContent=g?'Enter your name to continue':'Login'};
 $('out').onclick=()=>{ls.s('gv_tok',null);ls.s('gv_me',null);tok=null;location.reload()};
 const ZS=[0.9,1,1.12,1.25];function applyZ(){let i=+(ls.g('gv_z')||1);if(!(i>=0&&i<ZS.length))i=1;document.body.style.zoom=ZS[i];return i}
 $('aa').onclick=()=>{let i=applyZ();i=(i+1)%ZS.length;ls.s('gv_z',String(i));applyZ()};
