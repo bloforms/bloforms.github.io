@@ -74,3 +74,9 @@ Open the app: https://bloforms.github.io/census/
 One place for each of Guntakal's 35 ward secretariats: ward profile (boundaries, door numbers, population totals, office location and photo), places with GPS and photos, employees (with import from the SGSW attendance report) and BLOs with booth numbers. Telugu / English, login per secretariat, any secretary can view other wards, and public pages that the admin switches on.
 
 Open the app: https://bloforms.github.io/wardprofile/
+
+# Gulapalyam Polling Tracker
+
+Shared polling-day tracker for Gulapalyam: mark who has voted, with an approximate Sarpanch and Ward member choice, ward-wise totals and Excel export.
+
+Open the app: https://bloforms.github.io/vote/
