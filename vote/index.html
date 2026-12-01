@@ -71,7 +71,7 @@ td:first-child,th:first-child{text-align:left;padding-left:10px}
 <div id="app" class="hide">
  <header><h1><span>Gulapalyam Polling Tracker</span><span><small id="who"></small> <button id="out" style="background:none;border:0;color:#fff;font-size:12px;text-decoration:underline">Logout</button></span></h1>
   <small class="sync" id="sync"></small>
-  <div class="tabs"><button data-t="list" class="on">Voters</button><button data-t="stats">Totals</button><button data-t="admin" id="tadmin" class="hide">Workers</button></div></header>
+  <div class="tabs"><button data-t="list" class="on">Voters</button><button data-t="stats">Dashboard</button><button data-t="admin" id="tadmin" class="hide">Workers</button></div></header>
  <main>
 <div id="installCard" class="note hide" style="margin:10px 12px"><b>📲 Install app</b><br><span id="installTxt">Chrome menu → Install app / Add to Home screen. iPhone: Share → Add to Home Screen.</span><br><button class="btn sec" id="installBtn" style="margin-top:8px" hidden>Install now</button></div>
 
@@ -214,18 +214,38 @@ async function save(force){
     $('sheet').classList.remove('on');load()}
   catch(e){alert('No internet. Try again.');b.disabled=false}
 }
+function bar(label,val,tot,col,sub){const p=tot?Math.round(val*100/tot):0;
+  return `<div class="br"><div class="bl"><span>${label}</span><b>${val}${sub!==undefined?' / '+sub:''} · ${p}%</b></div><div class="bt"><div class="bf" style="width:${p}%;background:${col||'var(--pri)'}"></div></div></div>`}
 function renderStats(){
-  let Vt=0;const rows=[],sc={},wc={};
-  V.forEach(v=>{const m=marks[v[0]];if(m&&m.voted){Vt++;if(m.s)sc[m.s]=(sc[m.s]||0)+1;if(m.w)wc[m.w]=(wc[m.w]||0)+1}});
+  const COL=['#0e6168','#d98a00','#7a5ea8','#c2410c'];
+  let Vt=0;const sc={},wc={},byW={},hr=new Array(24).fill(0),gen={Male:[0,0],Female:[0,0]},ages=[[18,25],[26,35],[36,50],[51,65],[66,200]].map(r=>({r,t:0,v:0})),ppl={};
+  V.forEach(v=>{const m=marks[v[0]];const g=v[8]==='Female'?'Female':'Male';gen[g][1]++;const age=parseInt(v[7])||0;const ag=ages.find(x=>age>=x.r[0]&&age<=x.r[1]);if(ag)ag.t++;
+    if(m&&m.voted){Vt++;gen[g][0]++;if(ag)ag.v++;if(m.s)sc[m.s]=(sc[m.s]||0)+1;if(m.w)wc[m.w]=(wc[m.w]||0)+1;hr[new Date(m.at).getHours()]++;}
+    if(m){ppl[m.by]=(ppl[m.by]||0)+1}});
   const per=[];for(let w=1;w<=10;w++){const vs=V.filter(v=>v[1]===w);let vd=0;vs.forEach(v=>{const m=marks[v[0]];if(m&&m.voted)vd++});per.push([w,vs.length,vd])}
-  const sCands=cands.filter(c=>c.post==='S');
-  let wt='';for(let w=1;w<=10;w++){const cl=cands.filter(c=>c.post==='W'&&c.ward===w);if(cl.length)wt+=`<tr><td>Ward ${w}</td><td style="text-align:left">${cl.map(c=>esc(c.name)+': <b>'+(wc[c.id]||0)+'</b>').join('<br>')}</td></tr>`}
-  $('stats').innerHTML=`<div class="big"><div><b>${V.length}</b><span>Voters</span></div><div><b>${Vt}</b><span>Voted</span></div><div><b>${V.length?(Vt*100/V.length).toFixed(1):0}%</b><span>Turnout</span></div></div>
-  <h4 style="margin:14px 2px 6px">Sarpanch – approximate choice (of voted)</h4>${sCands.length?`<table><tr><th>Candidate</th><th>Votes (est.)</th></tr>${sCands.map(c=>`<tr><td>${esc(c.name)}</td><td>${sc[c.id]||0}</td></tr>`).join('')}</table>`:'<div class="note">No Sarpanch candidates added.</div>'}
-  <h4 style="margin:14px 2px 6px">Ward member – approximate choice</h4>${wt?`<table><tr><th>Ward</th><th>Candidates (est.)</th></tr>${wt}</table>`:'<div class="note">No ward candidates added.</div>'}
-  <h4 style="margin:14px 2px 6px">Turnout ward-wise</h4><table><tr><th>Ward</th><th>Voters</th><th>Voted</th><th>%</th><th>Pending</th></tr>
-  ${per.map(r=>`<tr><td>Ward ${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${(r[2]*100/r[1]).toFixed(0)}%</td><td>${r[1]-r[2]}</td></tr>`).join('')}</table>
-  <div style="height:10px"></div><button class="btn sec" id="csv">Download Excel (CSV)</button>`;
+  const sCands=cands.filter(c=>c.post==='S');const sKnown=sCands.reduce((a,c)=>a+(sc[c.id]||0),0);
+  let sHtml=sCands.length?sCands.map((c,i)=>bar(esc(c.name),sc[c.id]||0,Vt,COL[i%4])).join('')+bar('Not sure / none',Vt-sKnown,Vt,'#9aa9ab'):'<div class="note">No Sarpanch candidates added.</div>';
+  let wHtml='';for(let w=1;w<=10;w++){const cl=cands.filter(c=>c.post==='W'&&c.ward===w);if(!cl.length)continue;const vd=per[w-1][2];const kn=cl.reduce((a,c)=>a+(wc[c.id]||0),0);
+    wHtml+=`<div class="wc"><div class="wt">Ward ${w} <small>(${vd} voted)</small></div>${cl.map((c,i)=>bar(esc(c.name),wc[c.id]||0,vd,COL[i%4])).join('')}${vd-kn>0?bar('Not sure / none',vd-kn,vd,'#9aa9ab'):''}</div>`}
+  const mx=Math.max(1,...hr);const h0=hr.findIndex(x=>x>0);const hs=h0<0?[]:hr.map((n,i)=>[i,n]).slice(Math.max(0,h0-0),hr.length-[...hr].reverse().findIndex(x=>x>0));
+  const hHtml=hs.length?`<div class="cols">${hs.map(([i,n])=>`<div class="cl"><div class="cb" style="height:${Math.round(n*100/mx)}%"></div><b>${n}</b><span>${i%12||12}${i<12?'a':'p'}</span></div>`).join('')}</div>`:'<div class="note">No votes recorded yet.</div>';
+  const recent=Object.values(marks).sort((x,y)=>new Date(y.at)-new Date(x.at)).slice(0,8).map(m=>{const v=V.find(x=>x[0]===m.sl);return `<tr><td style="text-align:left">${esc(v?v[2]:'#'+m.sl)}<br><small>W${m.ward} · ${esc(m.by)}</small></td><td>${m.voted?'✓':'✗'}</td><td>${new Date(m.at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</td></tr>`}).join('');
+  const pplHtml=Object.entries(ppl).sort((x,y)=>y[1]-x[1]).map(([n,c])=>`<tr><td style="text-align:left">${esc(n)}</td><td>${c}</td></tr>`).join('');
+  $('stats').innerHTML=`<style>.br{margin:7px 0}.bl{display:flex;justify-content:space-between;font-size:13px;gap:8px}.bl span{min-width:0}.bt{height:10px;background:#e3ecec;border-radius:99px;overflow:hidden;margin-top:3px}.bf{height:100%;border-radius:99px}
+  .card2{background:#fff;border-radius:14px;padding:12px;margin:10px 0}.card2 h4{margin:0 0 6px;color:var(--pri)}.wc{border-top:1px solid var(--line);padding:8px 0}.wt{font-weight:700}.wt small{color:var(--mut);font-weight:400}
+  .cols{display:flex;gap:6px;align-items:flex-end;height:120px;overflow-x:auto}.cl{flex:1;min-width:30px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11px}.cb{width:70%;background:var(--pri);border-radius:6px 6px 0 0;min-height:2px}.cl span{color:var(--mut)}
+  .ring{--p:0;width:120px;height:120px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),#e3ecec 0);display:grid;place-items:center;margin:auto}.ring div{width:88px;height:88px;border-radius:50%;background:#fff;display:grid;place-items:center;font:700 22px inherit;color:var(--pri)}</style>
+  <div class="card2" style="display:flex;gap:14px;align-items:center"><div class="ring" style="--p:${V.length?(Vt*100/V.length).toFixed(1):0}"><div>${V.length?(Vt*100/V.length).toFixed(1):0}%</div></div>
+   <div style="flex:1"><div class="big" style="flex-wrap:wrap"><div><b>${V.length}</b><span>Voters</span></div><div><b style="color:var(--ok)">${Vt}</b><span>Voted</span></div><div><b style="color:var(--acc)">${V.length-Vt}</b><span>Pending</span></div></div></div></div>
+  <div class="card2"><h4>Sarpanch – approximate choice</h4><small style="color:var(--mut)">Out of ${Vt} who voted</small>${sHtml}</div>
+  <div class="card2"><h4>Ward-wise turnout</h4>${per.map(r=>bar('Ward '+r[0],r[2],r[1],'var(--ok)',r[1])).join('')}</div>
+  <div class="card2"><h4>Ward member – approximate choice</h4>${wHtml||'<div class="note">No ward candidates added.</div>'}</div>
+  <div class="card2"><h4>Men and women</h4>${bar('Men',gen.Male[0],gen.Male[1],'#5b9bf0',gen.Male[1])}${bar('Women',gen.Female[0],gen.Female[1],'#e56fa3',gen.Female[1])}</div>
+  <div class="card2"><h4>Age-wise turnout</h4>${ages.map(x=>bar(x.r[1]>150?'66+':x.r[0]+'–'+x.r[1],x.v,x.t,'var(--pri)',x.t)).join('')}</div>
+  <div class="card2"><h4>Votes by hour</h4>${hHtml}</div>
+  <div class="card2"><h4>Latest entries</h4>${recent?`<table>${recent}</table>`:'<div class="note">Nothing yet.</div>'}</div>
+  ${me.role==='admin'?`<div class="card2"><h4>Entries by worker</h4>${pplHtml?`<table><tr><th>Name</th><th>Entries</th></tr>${pplHtml}</table>`:'<div class="note">Nothing yet.</div>'}</div>`:''}
+  <button class="btn sec" id="csv">Download Excel (CSV)</button>`;
   $('csv').onclick=()=>{let c='﻿S.No,Ward,Name,Telugu name,Age,Gender,House,Voter ID,Voted,Sarpanch choice,Ward member choice,Marked by,Time\n';
     const q=x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"';
     V.forEach(v=>{const m=marks[v[0]];c+=[v[0],v[1],q(v[2]),q(v[3]),v[7],q(v[8]),q(v[9]),q(v[10]),m?(m.voted?'Yes':'No'):'',q(m?cn(m.s):''),q(m?cn(m.w):''),q(m?m.by:''),q(m?m.at:'')].join(',')+'\n'});
