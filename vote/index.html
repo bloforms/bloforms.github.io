@@ -171,9 +171,9 @@ function render(){
   $('vl').innerHTML=html||'<div class="note">No voters found.</div>';
 }
 $('vl').onclick=e=>{const c=e.target.closest('.vc');if(c)openV(+c.dataset.sl)};
-let step=1;
+let step=1,editing=false;
 function openV(sl){
-  cur=V.find(v=>v[0]===sl);const m=marks[sl];votedSel=m?m.voted:null;sSel=m?m.s:null;wSel=m?m.w:null;step=1;drawSheet(m)
+  cur=V.find(v=>v[0]===sl);const m=marks[sl];votedSel=m?m.voted:null;sSel=m?m.s:null;wSel=m?m.w:null;step=1;editing=false;drawSheet(m)
 }
 function lineOf(m){return (m.s?'Sarpanch: '+esc(cn(m.s)):'')+(m.s&&m.w?'<br>':'')+(m.w?'Ward: '+esc(cn(m.w)):'')}
 function pick(title,list,sel,key){
@@ -185,8 +185,12 @@ function drawSheet(m){
   const head=`<h3>${esc(v[2])}</h3><div style="color:var(--mut);font-size:13px">${esc(v[3]||'')} · ${esc(v[4]||'')}: ${esc(v[5]||'')} · ${esc(v[7])}y · H.No ${esc(v[9])} · Ward ${v[1]} · #${v[0]}</div>`;
   const stepLbl=n=>`<div style="font-size:12px;color:var(--mut);margin-top:8px">Step ${n} of ${wl.length?3:2}</div>`;
   let body='';
-  if(step===1){
-    body=`${m?`<div class="note">Already entered by <b>${esc(m.by)}</b> – ${m.voted?'Voted':'Not voted'}${lineOf(m)?'<br>'+lineOf(m):''}<br>${new Date(m.at).toLocaleString()}<br>Do you want to change it? Choose below, or close.</div>`:''}
+  if(step===1&&m&&!editing){
+    body=`<div class="note">Already entered by <b>${esc(m.by)}</b> – ${m.voted?'Voted':'Not voted'}${lineOf(m)?'<br>'+lineOf(m):''}<br>${new Date(m.at).toLocaleString()}</div>
+    <button class="btn" id="edit">✏️ Edit</button><div style="height:8px"></div>
+    <button class="btn sec" id="cls">Close</button>${me.role==='admin'?'<div style="height:8px"></div><button class="btn no" id="clr">Remove entry (admin)</button>':''}`;
+  }else if(step===1){
+    body=`${m?`<div class="note">Editing the entry entered by <b>${esc(m.by)}</b> – ${m.voted?'Voted':'Not voted'}${lineOf(m)?'<br>'+lineOf(m):''}<br>Choose below, or close.</div>`:''}
     ${stepLbl(1)}<div style="font-weight:700;margin:6px 0">Has this person voted at the booth?</div>
     <div class="grid"><button class="opt v" data-go="voted">✓ Voted</button><button class="opt" data-go="notvoted">Not voted</button></div>
     <button class="btn sec" id="cls">Close</button>${m&&me.role==='admin'?'<div style="height:8px"></div><button class="btn no" id="clr">Remove entry (admin)</button>':''}`;
@@ -201,6 +205,7 @@ function drawSheet(m){
   $('sheet').classList.add('on');
   $('sbody').onclick=async e=>{
     const t=e.target.closest('button');if(!t)return;
+    if(t.id==='edit'){if(!confirm('Do you want to edit this entry? / ఈ వివరాలను మార్చాలా?'))return;editing=true;return drawSheet(marks[cur[0]])}
     if(t.dataset.go==='voted'){votedSel=true;step=2;return drawSheet(marks[cur[0]])}
     if(t.dataset.go==='notvoted'){votedSel=false;sSel=null;wSel=null;return save(!!marks[cur[0]])}
     if(t.dataset.k){const id=t.dataset.id?+t.dataset.id:null;if(t.dataset.k==='s')sSel=id;else wSel=id;return drawSheet(marks[cur[0]])}
