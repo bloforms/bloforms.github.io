@@ -194,7 +194,7 @@ function render(){
   if(!q){$('cnt').textContent='';$('vl').innerHTML='';
     const sc=(me&&me.role!=='admin'&&me.ward)?me.ward:0;let tot=0,vt=0,nv=0;
     for(const v of V){if(sc&&v[1]!==sc)continue;tot++;const m=marks[v[0]];if(m){if(m.voted)vt++;else nv++}}
-    const pd=tot-vt-nv,pc=tot?Math.round(vt*100/tot):0,bx=(n,l,c)=>`<div${l==='Voted'?' class="vt" style="cursor:pointer;outline:2px solid var(--ok);outline-offset:-2px" title="Tap to see names"':''}><b style="color:${c}">${n}</b><span>${l}${l==='Voted'?' ›':''}</span></div>`;
+    const pd=tot-vt-nv,pc=pct(vt,tot),bx=(n,l,c)=>`<div${l==='Voted'?' class="vt" style="cursor:pointer;outline:2px solid var(--ok);outline-offset:-2px" title="Tap to see names"':''}><b style="color:${c}">${n}</b><span>${l}${l==='Voted'?' ›':''}</span></div>`;
     $('home').innerHTML=`<div style="margin-top:14px;font-weight:700;color:var(--mut);font-size:13px">${sc?'Ward '+sc:'All wards'} · ${pc}% voted</div>
     <div class="big" style="margin:8px 0">${bx(tot,'Total','var(--pri)')}${bx(vt,'Voted','var(--ok)')}</div>
     <div class="big" style="margin:8px 0">${bx(nv,'Not voted','var(--no)')}${bx(pd,'Pending','var(--mut)')}</div>`;
@@ -213,6 +213,7 @@ function render(){
 }
 $('vl').onclick=e=>{const c=e.target.closest('.vc');if(c)openV(+c.dataset.sl)};
 
+function pct(v,t){if(!t||!v)return 0;const p=v*100/t;return p<1?p.toFixed(2):p<10?p.toFixed(1):Math.round(p)}
 function showVoted(){
   const sc=(me&&me.role!=='admin'&&me.ward)?me.ward:0;
   const all=Object.values(marks).filter(m=>m.voted&&(!sc||m.ward===sc)).sort((a,b)=>new Date(b.at)-new Date(a.at));
@@ -286,8 +287,8 @@ async function save(force){
     $('sheet').classList.remove('on');load()}
   catch(e){alert('No internet. Try again.');b.disabled=false}
 }
-function bar(label,val,tot,col,sub){const p=tot?Math.round(val*100/tot):0;
-  return `<div class="br"><div class="bl"><span>${label}</span><b>${val}${sub!==undefined?' / '+sub:''} · ${p}%</b></div><div class="bt"><div class="bf" style="width:${p}%;background:${col||'var(--pri)'}"></div></div></div>`}
+function bar(label,val,tot,col,sub){const p=tot?val*100/tot:0;const pt=pct(val,tot);
+  return `<div class="br"><div class="bl"><span>${label}</span><b>${val}${sub!==undefined?' / '+sub:''} · ${pt}%</b></div><div class="bt"><div class="bf" style="width:${p}%;background:${col||'var(--pri)'}"></div></div></div>`}
 function renderStats(){
   const COL=['#0e6168','#d98a00','#7a5ea8','#c2410c'];
   let Vt=0;const sc={},wc={},byW={},hr=new Array(24).fill(0),gen={Male:[0,0],Female:[0,0]},ages=[[18,25],[26,35],[36,50],[51,65],[66,200]].map(r=>({r,t:0,v:0})),ppl={};
@@ -307,7 +308,7 @@ function renderStats(){
   .card2{background:#fff;border-radius:14px;padding:12px;margin:10px 0}.card2 h4{margin:0 0 6px;color:var(--pri)}.wc{border-top:1px solid var(--line);padding:8px 0}.wt{font-weight:700}.wt small{color:var(--mut);font-weight:400}
   .cols{display:flex;gap:6px;align-items:flex-end;height:120px;overflow-x:auto}.cl{flex:1;min-width:30px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11px}.cb{width:70%;background:var(--pri);border-radius:6px 6px 0 0;min-height:2px}.cl span{color:var(--mut)}
   .ring{--p:0;width:120px;height:120px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),#e3ecec 0);display:grid;place-items:center;margin:auto}.ring div{width:88px;height:88px;border-radius:50%;background:#fff;display:grid;place-items:center;font:700 22px inherit;color:var(--pri)}</style>
-  <div class="card2" style="display:flex;gap:14px;align-items:center"><div class="ring" style="--p:${V.length?(Vt*100/V.length).toFixed(1):0}"><div>${V.length?(Vt*100/V.length).toFixed(1):0}%</div></div>
+  <div class="card2" style="display:flex;gap:14px;align-items:center"><div class="ring" style="--p:${V.length?(Vt*100/V.length).toFixed(1):0}"><div>${pct(Vt,V.length)}%</div></div>
    <div style="flex:1"><div class="big" style="flex-wrap:wrap"><div><b>${V.length}</b><span>Voters</span></div><div class="vt" style="cursor:pointer;outline:2px solid var(--ok);outline-offset:-2px"><b style="color:var(--ok)">${Vt}</b><span>Voted ›</span></div><div><b style="color:var(--acc)">${V.length-Vt}</b><span>Pending</span></div></div></div></div>
   <div class="card2"><h4>Sarpanch – approximate choice</h4><small style="color:var(--mut)">Out of ${Vt} who voted</small>${sHtml}</div>
   <div class="card2"><h4>Ward-wise turnout</h4>${per.map(r=>bar('Ward '+r[0],r[2],r[1],'var(--ok)',r[1])).join('')}</div>
