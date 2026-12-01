@@ -13,7 +13,12 @@
 :root{--pri:#0e6168;--acc:#d98a00;--bg:#f1f5f4;--card:#fff;--ink:#14272a;--mut:#5d7376;--ok:#1b8a4b;--no:#b3261e;--line:#dbe5e4}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:'Anek Telugu','Hind Guntur',system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:env(safe-area-inset-bottom)}
-header{background:var(--pri);color:#fff;padding:12px 14px calc(8px);position:sticky;top:0;z-index:5}
+html{-webkit-text-size-adjust:100%}body{overflow-x:hidden}
+header{background:var(--pri);color:#fff;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left));position:sticky;top:0;z-index:5}
+header h1{flex-wrap:wrap;gap:2px 10px}header h1>span:first-child{font-size:16px}
+.aa{background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:8px;padding:3px 8px;font:700 12px inherit;margin-right:6px}
+main{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+table{display:block;overflow-x:auto}
 header h1{font-size:17px;margin:0;display:flex;justify-content:space-between;align-items:center}
 header small{opacity:.85;font-size:12px}
 .tabs{display:flex;gap:6px;margin-top:8px}
@@ -69,7 +74,7 @@ td:first-child,th:first-child{text-align:left;padding-left:10px}
  <div class="foot">Designed by Sivananda Pujari</div>
 </div>
 <div id="app" class="hide">
- <header><h1><span>Gulapalyam Polling Tracker</span><span><small id="who"></small> <button id="out" style="background:none;border:0;color:#fff;font-size:12px;text-decoration:underline">Logout</button></span></h1>
+ <header><h1><span>Gulapalyam Polling Tracker</span><span><small id="who"></small> <button class="aa" id="aa" title="Text size">Aa</button><button id="out" style="background:none;border:0;color:#fff;font-size:12px;text-decoration:underline">Logout</button></span></h1>
   <small class="sync" id="sync"></small>
   <div class="tabs"><button data-t="list" class="on">Voters</button><button data-t="stats">Dashboard</button><button data-t="admin" id="tadmin" class="hide">Workers</button></div></header>
  <main>
@@ -124,7 +129,9 @@ $('lgo').onclick=async()=>{
     tok=r.token;me=r;ls.s('gv_tok',tok);ls.s('gv_me',JSON.stringify(r));start()}catch(e){$('lerr').textContent='No internet'}
 };
 $('out').onclick=()=>{ls.s('gv_tok',null);ls.s('gv_me',null);tok=null;location.reload()};
-function start(){
+const ZS=[0.9,1,1.12,1.25];function applyZ(){let i=+(ls.g('gv_z')||1);if(!(i>=0&&i<ZS.length))i=1;document.body.style.zoom=ZS[i];return i}
+$('aa').onclick=()=>{let i=applyZ();i=(i+1)%ZS.length;ls.s('gv_z',String(i));applyZ()};
+function start(){applyZ();
   $('login').classList.add('hide');$('app').classList.remove('hide');
   $('who').textContent=me.name+(me.role==='admin'?' (Admin)':me.ward?' · Ward '+me.ward:'');
   $('tadmin').classList.toggle('hide',me.role!=='admin');
