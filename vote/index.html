@@ -259,13 +259,13 @@ function drawSheet(m){
   let body='';
   if(step===1&&m&&!editing){
     body=`<div class="note">Already entered by <b>${esc(m.by)}</b> – ${m.voted?'Voted':'Not voted'}${lineOf(m)?'<br>'+lineOf(m):''}<br>${new Date(m.at).toLocaleString()}</div>
-    <button class="btn" id="edit">✏️ Edit</button><div style="height:8px"></div>
-    ${famHtml(v)}<button class="btn sec" id="cls" style="margin-top:10px">Close</button>${me.role==='admin'?'<div style="height:8px"></div><button class="btn no" id="clr">Remove entry (admin)</button>':''}`;
+    <button class="btn" id="edit">✏️ Edit</button>${me.role==='admin'?'<div style="height:8px"></div><button class="btn no" id="clr">🗑 Clear this entry</button>':''}<div style="height:8px"></div>
+    <button class="btn sec" id="cls">Close</button>${famHtml(v)}`;
   }else if(step===1){
     body=`${m?`<div class="note">Editing the entry entered by <b>${esc(m.by)}</b> – ${m.voted?'Voted':'Not voted'}${lineOf(m)?'<br>'+lineOf(m):''}<br>Choose below, or close.</div>`:''}
     ${stepLbl(1)}<div style="font-weight:700;margin:6px 0">Has this person voted at the booth?</div>
     <div class="grid"><button class="opt v" data-go="voted">✓ Voted</button><button class="opt" data-go="notvoted">Not voted</button></div>
-    ${famHtml(v)}<button class="btn sec" id="cls" style="margin-top:10px">Close</button>${m&&me.role==='admin'?'<div style="height:8px"></div><button class="btn no" id="clr">Remove entry (admin)</button>':''}`;
+    ${m&&me.role==='admin'?'<button class="btn no" id="clr">🗑 Clear this entry</button><div style="height:8px"></div>':''}<button class="btn sec" id="cls">Close</button>${famHtml(v)}`;
   }else if(step===2){
     body=`${stepLbl(2)}${sl.length?pick('Sarpanch – tick one',sl,sSel,'s'):'<div class="note">No Sarpanch candidates added.</div>'}
     <div class="grid"><button class="btn sec" id="back">← Back</button><button class="btn" id="next">${wl.length?'Next → Ward':'Save'}</button></div>`;
