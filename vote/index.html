@@ -82,6 +82,7 @@ header #who{font-size:11px;max-width:120px;overflow:hidden;text-overflow:ellipsi
 header .aa{padding:2px 7px;margin:0}
 header #out{font-size:11px!important;padding:2px}
 header .sync{display:block;font-size:10px;line-height:1.1;margin-top:0;opacity:.8}
+.btn[disabled]{opacity:.4}
 </style></head><body>
 <div id="login" class="login hide">
  <h2>Gulapalyam Polling Tracker</h2><p id="lsub" style="color:var(--mut);margin:0 0 12px;font-size:13px">Worker login</p>
@@ -241,6 +242,18 @@ function showVoted(){
   $('sbody').onclick=e=>{if(e.target.id==='vcls'){$('sheet').classList.remove('on');return}const r=e.target.closest('[data-vsl]');if(r)openV(+r.dataset.vsl)};
 }
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.vt')&&me&&!$('sheet').classList.contains('on'))showVoted()});
+let _tt=null;
+function toastUndo(sl){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:20;background:#2b1c10;color:#fff;border-radius:14px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 6px 20px rgba(0,0,0,.3);font-size:14px';document.body.appendChild(t)}
+  t.innerHTML='<span>✓ Saved</span><span><button id="tundo" style="background:#fff;color:#2b1c10;border:0;border-radius:10px;padding:7px 14px;font-weight:700">↶ Undo</button> <button id="tx" style="background:none;border:0;color:#fff;font-size:18px">✕</button></span>';t.style.display='flex';clearTimeout(_tt);_tt=setTimeout(()=>{t.style.display='none'},9000);
+  document.getElementById('tx').onclick=()=>{t.style.display='none'};
+  document.getElementById('tundo').onclick=async()=>{clearTimeout(_tt);let h;try{h=await rpc('gv_hist',{p_token:tok,p_sl:sl})}catch(e){alert('No internet.');return}
+    if(!h.ok||!h.can_undo){t.style.display='none';return}
+    if(!confirm('Undo the last change?\n\nThis voter will become:\n'+descState(h.undo_to)))return;
+    const x=await rpc('gv_undo',{p_token:tok,p_sl:sl});t.style.display='none';if(!x.ok)alert('Nothing to undo.');load()}}
+let HIST={};
+function descState(st){if(!st)return 'No entry (Pending)';return (st.voted?'Voted':'Not voted')+(st.s?'\nSarpanch: '+(cn(st.s)||'-'):'')+(st.w?'\nWard member: '+(cn(st.w)||'-'):'')+(st.by?'\n(entered by '+st.by+')':'')}
+async function loadHist(sl){try{const h=await rpc('gv_hist',{p_token:tok,p_sl:sl});const el=$('hist');if(!el||!cur||cur[0]!==sl||!h.ok)return;HIST=h;
+  el.innerHTML=`<button class="btn sec" data-undo="1" ${h.can_undo?'':'disabled'}>↶ Undo</button><button class="btn sec" data-redo="1" ${h.can_redo?'':'disabled'}>↷ Redo</button>`}catch(e){}}
 let step=1,editing=false;
 function famHtml(v){const f=famOf(v);if(!f.length)return '';
   return `<div class="fam"><div style="font-weight:700;margin-bottom:2px">Family members <span class="fmc">${f.length}</span></div>${f.map(x=>{const mm=marks[x[0]];return `<div class="fm ${mm?(mm.voted?'voted':'notv'):''}" data-fam="${x[0]}">${photo(x)}<div class="n"><b>${esc(x[2])}</b><small>${esc(x[3]||'')} · ${esc(x[7])}y ${esc(String(x[8]).charAt(0))}${x[1]!==v[1]?' · Ward '+x[1]:''}</small></div><span class="tag ${mm?(mm.voted?'v':'x'):''}">${mm?(mm.voted?'✓ Voted':'✗ Not voted'):'Pending'}</span></div>`}).join('')}</div>`}
@@ -259,10 +272,11 @@ function drawSheet(m){
   let body='';
   if(step===1&&m&&!editing){
     body=`<div class="note">Already entered by <b>${esc(m.by)}</b> – ${m.voted?'Voted':'Not voted'}${lineOf(m)?'<br>'+lineOf(m):''}<br>${new Date(m.at).toLocaleString()}</div>
-    <button class="btn" id="edit">✏️ Edit</button>${me.role==='admin'?'<div style="height:8px"></div><button class="btn no" id="clr">🗑 Clear this entry</button>':''}<div style="height:8px"></div>
+    <div id="hist" class="grid" style="margin:10px 0 0"></div><div style="height:8px"></div><button class="btn" id="edit">✏️ Edit</button>${me.role==='admin'?'<div style="height:8px"></div><button class="btn no" id="clr">🗑 Clear this entry</button>':''}<div style="height:8px"></div>
     <button class="btn sec" id="cls">Close</button>${famHtml(v)}`;
   }else if(step===1){
     body=`${m?`<div class="note">Editing the entry entered by <b>${esc(m.by)}</b> – ${m.voted?'Voted':'Not voted'}${lineOf(m)?'<br>'+lineOf(m):''}<br>Choose below, or close.</div>`:''}
+    <div id="hist" class="grid" style="margin:10px 0 0"></div>
     ${stepLbl(1)}<div style="font-weight:700;margin:6px 0">Has this person voted at the booth?</div>
     <div class="grid"><button class="opt v" data-go="voted">✓ Voted</button><button class="opt" data-go="notvoted">Not voted</button></div>
     ${m&&me.role==='admin'?'<button class="btn no" id="clr">🗑 Clear this entry</button><div style="height:8px"></div>':''}<button class="btn sec" id="cls">Close</button>${famHtml(v)}`;
@@ -274,8 +288,12 @@ function drawSheet(m){
     <div class="grid"><button class="btn sec" id="back">← Back</button><button class="btn ok" id="save">Save</button></div>`;
   }
   $('sbody').innerHTML=head+body;
-  $('sheet').classList.add('on');fillPhotos();
+  $('sheet').classList.add('on');fillPhotos();if(step===1)loadHist(v[0]);
   $('sbody').onclick=async e=>{
+    const ub=e.target.closest('[data-undo],[data-redo]');if(ub){const isU=ub.hasAttribute('data-undo');const st=isU?HIST.undo_to:HIST.redo_to;
+      if(!confirm((isU?'Undo the last change?':'Redo the change you undid?')+'\n\nThis voter will become:\n'+descState(st)))return;
+      const x=await rpc(isU?'gv_undo':'gv_redo',{p_token:tok,p_sl:cur[0]});if(!x.ok){alert('Nothing to '+(isU?'undo':'redo')+'.');return}
+      const sl0=cur[0];await load();openV(sl0);return}
     const fmEl=e.target.closest('.fm');if(fmEl){openV(+fmEl.dataset.fam);return}
     const t=e.target.closest('button');if(!t)return;
     if(t.id==='edit'){if(!confirm('Do you want to edit this entry? / ఈ వివరాలను మార్చాలా?'))return;editing=true;return drawSheet(marks[cur[0]])}
@@ -296,7 +314,7 @@ async function save(force){
       $('sbody').innerHTML=`<h3>Already entered</h3><div class="note"><b>${esc(r.by)}</b> already marked this voter as <b>${r.voted?'Voted':'Not voted'}</b>${lineOf(mm)?'<br>'+lineOf(mm):''}<br>${new Date(r.at).toLocaleString()}</div><p>Do you want to change it?</p><button class="btn ok" id="yes">Yes, change</button><div style="height:8px"></div><button class="btn sec" id="no">No, keep it</button>`;
       $('sbody').onclick=e=>{if(e.target.id==='yes')save(true);if(e.target.id==='no')$('sheet').classList.remove('on')};return}
     if(!r.ok){alert(r.err==='ward'?'This voter is in another ward.':r.err==='auth'?'Please login again.':'Could not save');b.disabled=false;return}
-    $('sheet').classList.remove('on');load()}
+    $('sheet').classList.remove('on');const sl0=cur[0];load();toastUndo(sl0)}
   catch(e){alert('No internet. Try again.');b.disabled=false}
 }
 function bar(label,val,tot,col,sub){const p=tot?val*100/tot:0;const pt=pct(val,tot);
