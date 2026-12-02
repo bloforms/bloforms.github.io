@@ -163,7 +163,7 @@ function fitTabs(){var h=document.querySelector('header'),t=document.querySelect
 window.addEventListener('resize',fitTabs);if(window.ResizeObserver){try{new ResizeObserver(fitTabs).observe(document.querySelector('header'))}catch(e){}}
 function applyZ(){let i=+(ls.g('gv_z')||1);if(!(i>=0&&i<ZS.length))i=1;document.body.style.zoom=ZS[i];setTimeout(fitTabs,0);return i}
 $('aa').onclick=()=>{let i=applyZ();i=(i+1)%ZS.length;ls.s('gv_z',String(i));applyZ()};
-function start(){applyZ();
+function start(){applyZ();try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
   $('login').classList.add('hide');$('app').classList.remove('hide');
   $('who').textContent=me.name+(me.role==='admin'?' (Admin)':me.ward?' · Ward '+me.ward:'');
   $('tadmin').classList.toggle('hide',me.role!=='admin');
