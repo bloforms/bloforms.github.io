@@ -202,29 +202,30 @@ const norm=s=>String(s||'').toLowerCase();
 $('q').oninput=()=>{clearTimeout(window._t);window._t=setTimeout(render,150)};
 function render(){
   const q=norm($('q').value.trim());const sn=$('q').value.trim().replace(/^(#|sl\.?|s\.?\s?no\.?)\s*/i,'');let n=0,html='';
-  $('chips').classList.toggle('hide',!q);$('fchips').classList.toggle('hide',!q);
+  const qk=q+'|'+ward+'|'+flt;if(qk!==lastQK){lastQK=qk;lim=100}
   $('home').classList.toggle('hide',!!q);
-  if(!q){$('cnt').textContent='';$('vl').innerHTML='';
-    const sc=(me&&me.role!=='admin'&&me.ward)?me.ward:0;let tot=0,vt=0,nv=0;
+  if(!q){
+    const sc=(me&&me.role!=='admin'&&me.ward)?me.ward:ward;let tot=0,vt=0,nv=0;
     for(const v of V){if(sc&&v[1]!==sc)continue;tot++;const m=marks[v[0]];if(m){if(m.voted)vt++;else nv++}}
     const pd=tot-vt-nv,pc=pct(vt,tot),bx=(n,l,c)=>`<div${l==='Voted'?' class="vt" style="cursor:pointer;outline:2px solid var(--ok);outline-offset:-2px" title="Tap to see names"':''}><b style="color:${c}">${n}</b><span>${l}${l==='Voted'?' ›':''}</span></div>`;
     $('home').innerHTML=`<div style="margin-top:14px;font-weight:700;color:var(--mut);font-size:13px">${sc?'Ward '+sc:'All wards'} · ${pc}% voted</div>
     <div class="big" style="margin:8px 0">${bx(tot,'Total','var(--pri)')}${bx(vt,'Voted','var(--ok)')}</div>
-    <div class="big" style="margin:8px 0">${bx(nv,'Not voted','var(--no)')}${bx(pd,'Pending','var(--mut)')}</div>`;
-    return}
+    <div class="big" style="margin:8px 0">${bx(nv,'Not voted','var(--no)')}${bx(pd,'Pending','var(--mut)')}</div>
+    <div style="margin:14px 2px 0;font-weight:700;font-size:14px">📋 Voter list · ${sc?'Ward '+sc:'All wards'}</div>`}
   for(const v of V){
     if(ward&&v[1]!==ward)continue;
     const m=marks[v[0]];
     if(flt==='yes'&&!(m&&m.voted))continue;if(flt==='no'&&m&&m.voted)continue;
     if(q&&!(norm(v[2]).includes(q)||String(v[3]||'').includes(q)||norm(v[9]).includes(q)||norm(v[10]).includes(q)||String(v[0])===sn||norm(v[5]).includes(q)))continue;
-    n++;if(n>150)continue;
+    n++;if(n>lim)continue;
     const cls=m?(m.voted?'voted':'notv'):'';
     const card=`<div class="vc ${v[8]==='Female'?'F':''} ${cls}" data-sl="${v[0]}"><div class="top">${photo(v)}<div class="n"><b>${esc(v[2])}</b><span>${esc(v[3]||'')} · ${esc(v[7])}y ${esc(String(v[8]).charAt(0))} · H.No ${esc(v[9])} · W${v[1]} · #${v[0]}</span></div><span class="tag ${m?(m.voted?'v':'x'):''}">${m?(m.voted?'✓ Voted':'✗ Not voted'):'Pending'}${m&&m.pending?' ⏳':''}</span></div>${m&&m.voted&&(m.s||m.w)?`<div class="picks">${m.s?`<span class="pk"><i>Sarpanch</i>${esc(short(m.s))}</span>`:''}${m.w?`<span class="pk"><i>Ward</i>${esc(short(m.w))}</span>`:''}</div>`:''}</div>`;html=String(v[0])===sn?card+html:html+card;
   }
-  $('cnt').textContent=n+' voters'+(n>150?' (showing first 150 – search to narrow)':'');
-  $('vl').innerHTML=html||'<div class="note">No voters found.</div>';fillPhotos();
+  $('cnt').textContent=n+' voters'+(n>lim?' · showing '+lim:'');
+  $('vl').innerHTML=(html||'<div class="note">No voters found.</div>')+(n>lim?`<button class="btn sec" id="more" style="margin:8px 0 4px">Show more (${Math.min(100,n-lim)} more of ${n-lim} left)</button>`:'');fillPhotos();
 }
-$('vl').onclick=e=>{const c=e.target.closest('.vc');if(c)openV(+c.dataset.sl)};
+let lim=100,lastQK='';
+$('vl').onclick=e=>{if(e.target.id==='more'){lim+=100;const y=scrollY;render();scrollTo(0,y);return}const c=e.target.closest('.vc');if(c)openV(+c.dataset.sl)};
 
 function pct(v,t){if(!t||!v)return 0;const p=v*100/t;return p<1?p.toFixed(2):p<10?p.toFixed(1):Math.round(p)}
 function showVoted(){
