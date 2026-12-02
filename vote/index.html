@@ -382,6 +382,7 @@ async function renderAdmin(){
   <button class="btn" id="asave">Save worker</button><div class="err" id="aerr"></div>
   <table style="margin-top:10px"><tr><th>Name</th><th>Username</th><th>Ward</th><th>On</th><th></th></tr>${r.workers.map(w=>`<tr><td>${esc(w.name)}${w.role==='admin'?' ★':''}${w.role==='guest'?' (shared)':''}</td><td>${esc(w.phone)}</td><td>${w.ward||'All'}</td><td><button data-p="${esc(w.phone)}" data-n="${esc(w.name)}" data-r="${w.role}" data-w="${w.ward||''}" data-a="${w.active}" class="tag ${w.active?'v':''}">${w.active?'Active':'Off'}</button></td><td><button class="del" data-wd="${w.id}" data-wn="${esc(w.name)}">Remove</button></td></tr>`).join('')}</table>
   <div style="font-size:12px;color:var(--mut);margin-top:6px">Tap Active/Off to switch a worker. To reset a password, save the same username with a new password.</div>`;
+  $('admin').insertAdjacentHTML('afterbegin',`<h4 style="margin:4px 2px 6px">🟢 Who opened the app (live)</h4><div id="onl"><div class="note">Loading…</div></div>`);renderOnline();
   $('admin').insertAdjacentHTML('beforeend',`<h4 style="margin:18px 2px 6px;color:var(--no)">Clear polling entries (admin)</h4><div class="note">Removes marked entries so you can start fresh, for example after testing. The ward filter limits what is cleared.</div>
   <select id="cbw"><option value="">All wards</option>${[1,2,3,4,5,6,7,8,9,10].map(i=>`<option value="${i}">Ward ${i}</option>`).join('')}</select>
   <div style="height:8px"></div><button class="btn sec" data-cb="voted">Clear all Voted entries</button>
@@ -410,6 +411,14 @@ async function renderAdmin(){
     if(!x.ok){$('aerr').textContent=x.err==='pin_short'?'Password must be 4+ characters':'Could not save';return}renderAdmin()};
   $('admin').querySelectorAll('button[data-p]').forEach(b=>b.onclick=async()=>{await rpc('gv_worker_save',{p_token:tok,p_name:b.dataset.n,p_phone:b.dataset.p,p_pin:'',p_role:b.dataset.r,p_ward:b.dataset.w?+b.dataset.w:null,p_active:b.dataset.a!=='true'});renderAdmin()});
 }
+function ago(sec){sec=Math.max(0,Math.round(sec));if(sec<60)return sec+' sec ago';if(sec<3600)return Math.round(sec/60)+' min ago';if(sec<86400)return Math.round(sec/3600)+' hr ago';return Math.round(sec/86400)+' day ago'}
+let onlT=null;
+async function renderOnline(){clearTimeout(onlT);const box=$('onl');if(!box||!me||me.role!=='admin'||$('admin').classList.contains('hide'))return;
+  try{const r=await rpc('gv_online',{p_token:tok});if(!r.ok)return;const nw=new Date(r.now).getTime();
+    const L=r.list.map(x=>({...x,s:(nw-new Date(x.last_seen).getTime())/1000}));const on=L.filter(x=>x.s<=30);
+    box.innerHTML=`<div class="note"><b style="color:#16a34a">${on.length} online now</b> · ${L.length} opened in last 2 days · updates every 10 sec</div>`+(L.length?`<table><tr><th>Name</th><th>Ward</th><th>Status</th></tr>${L.map(x=>`<tr><td>${esc(x.name)}${x.role==='admin'?' ★':''}${x.devices>1?' <small>('+x.devices+' phones)</small>':''}</td><td>${x.ward||'All'}</td><td>${x.s<=30?'<b style="color:#16a34a">● Online now</b>':'<span style="color:var(--mut)">○ '+ago(x.s)+'</span>'}</td></tr>`).join('')}</table>`:'<div class="note">No one yet.</div>')}
+  catch(e){}
+  onlT=setTimeout(renderOnline,10000)}
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   const off=b.classList.contains('on')&&b.dataset.t!=='list';
   [...document.querySelector('.tabs').children].forEach(x=>x.classList.toggle('on',!off&&x===b));
