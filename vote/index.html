@@ -185,7 +185,7 @@ function livePoll(){livePing();setInterval(()=>{if(!document.hidden)livePing()},
 async function load(){
   try{const r=await rpc('gv_marks_get',{p_token:tok});
     if(!r.ok){ls.s('gv_tok',null);location.reload();return}
-    cands=r.cands||[];marks={};r.marks.forEach(m=>marks[m.sl]=m);
+    cands=r.cands||[];marks={};r.marks.forEach(m=>marks[m.sl]=m);applyQ();
     $('sync').textContent='Synced '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
     render();if(!$('stats').classList.contains('hide'))renderStats()}catch(e){$('sync').textContent='Offline – showing last data'}
 }
@@ -219,7 +219,7 @@ function render(){
     if(q&&!(norm(v[2]).includes(q)||String(v[3]||'').includes(q)||norm(v[9]).includes(q)||norm(v[10]).includes(q)||String(v[0])===sn||norm(v[5]).includes(q)))continue;
     n++;if(n>150)continue;
     const cls=m?(m.voted?'voted':'notv'):'';
-    const card=`<div class="vc ${v[8]==='Female'?'F':''} ${cls}" data-sl="${v[0]}"><div class="top">${photo(v)}<div class="n"><b>${esc(v[2])}</b><span>${esc(v[3]||'')} · ${esc(v[7])}y ${esc(String(v[8]).charAt(0))} · H.No ${esc(v[9])} · W${v[1]} · #${v[0]}</span></div><span class="tag ${m?(m.voted?'v':'x'):''}">${m?(m.voted?'✓ Voted':'✗ Not voted'):'Pending'}</span></div>${m&&m.voted&&(m.s||m.w)?`<div class="picks">${m.s?`<span class="pk"><i>Sarpanch</i>${esc(short(m.s))}</span>`:''}${m.w?`<span class="pk"><i>Ward</i>${esc(short(m.w))}</span>`:''}</div>`:''}</div>`;html=String(v[0])===sn?card+html:html+card;
+    const card=`<div class="vc ${v[8]==='Female'?'F':''} ${cls}" data-sl="${v[0]}"><div class="top">${photo(v)}<div class="n"><b>${esc(v[2])}</b><span>${esc(v[3]||'')} · ${esc(v[7])}y ${esc(String(v[8]).charAt(0))} · H.No ${esc(v[9])} · W${v[1]} · #${v[0]}</span></div><span class="tag ${m?(m.voted?'v':'x'):''}">${m?(m.voted?'✓ Voted':'✗ Not voted'):'Pending'}${m&&m.pending?' ⏳':''}</span></div>${m&&m.voted&&(m.s||m.w)?`<div class="picks">${m.s?`<span class="pk"><i>Sarpanch</i>${esc(short(m.s))}</span>`:''}${m.w?`<span class="pk"><i>Ward</i>${esc(short(m.w))}</span>`:''}</div>`:''}</div>`;html=String(v[0])===sn?card+html:html+card;
   }
   $('cnt').textContent=n+' voters'+(n>150?' (showing first 150 – search to narrow)':'');
   $('vl').innerHTML=html||'<div class="note">No voters found.</div>';fillPhotos();
@@ -250,6 +250,25 @@ function toastUndo(sl){let t=document.getElementById('toast');if(!t){t=document.
     if(!h.ok||!h.can_undo){t.style.display='none';return}
     if(!confirm('Undo the last change?\n\nThis voter will become:\n'+descState(h.undo_to)))return;
     const x=await rpc('gv_undo',{p_token:tok,p_sl:sl});t.style.display='none';if(!x.ok)alert('Nothing to undo.');load()}}
+
+const QK='gv_q';
+function qget(){try{return JSON.parse(ls.g(QK)||'[]')}catch(e){return[]}}
+function qset(a){ls.s(QK,JSON.stringify(a));updQ()}
+function updQ(){const n=qget().length;if(n)$('sync').textContent='⏳ '+n+' waiting to sync'}
+function enqueue(v,voted,s,w,edit){const q=qget().filter(x=>x.sl!==v[0]);q.push({sl:v[0],ward:v[1],voted:voted,s:s,w:w,edit:edit,t:Date.now()});qset(q);
+  marks[v[0]]={sl:v[0],ward:v[1],voted:voted,s:s,w:w,by:me.name,at:new Date().toISOString(),pending:true}}
+function applyQ(){qget().forEach(x=>{marks[x.sl]={sl:x.sl,ward:x.ward,voted:x.voted,s:x.s,w:x.w,by:me.name,at:new Date(x.t).toISOString(),pending:true}})}
+function toastMsg(t){let e=document.getElementById('toast');if(!e){toastUndo(0);e=document.getElementById('toast')}
+  e.innerHTML='<span>'+t+'</span><button id="tx" style="background:none;border:0;color:#fff;font-size:18px">✕</button>';e.style.display='flex';document.getElementById('tx').onclick=()=>{e.style.display='none'};clearTimeout(_tt);_tt=setTimeout(()=>{e.style.display='none'},6000)}
+let flushing=false;
+async function flushQ(){if(flushing||!tok)return;const q=qget();if(!q.length)return;flushing=true;const kept=[];
+  try{for(const x of q){const r=await rpc('gv_mark_set',{p_token:tok,p_sl:x.sl,p_ward:x.ward,p_voted:x.voted,p_s:x.s,p_w:x.w,p_force:!!x.edit});
+      if(r.ok===false&&r.err==='auth')break;
+      if(r.status==='exists'&&!x.edit)kept.push(x.sl);
+      qset(qget().filter(y=>y.t!==x.t))}}catch(e){}
+  flushing=false;if(kept.length)toastMsg(kept.length+' entr'+(kept.length>1?'ies were':'y was')+' already entered by someone else, so theirs was kept.');
+  await load()}
+window.addEventListener('online',flushQ);window.addEventListener('focus',flushQ);setInterval(flushQ,15000);
 let HIST={};
 function descState(st){if(!st)return 'No entry (Pending)';return (st.voted?'Voted':'Not voted')+(st.s?'\nSarpanch: '+(cn(st.s)||'-'):'')+(st.w?'\nWard member: '+(cn(st.w)||'-'):'')+(st.by?'\n(entered by '+st.by+')':'')}
 async function loadHist(sl){try{const h=await rpc('gv_hist',{p_token:tok,p_sl:sl});const el=$('hist');if(!el||!cur||cur[0]!==sl||!h.ok)return;HIST=h;
@@ -315,7 +334,7 @@ async function save(force){
       $('sbody').onclick=e=>{if(e.target.id==='yes')save(true);if(e.target.id==='no')$('sheet').classList.remove('on')};return}
     if(!r.ok){alert(r.err==='ward'?'This voter is in another ward.':r.err==='auth'?'Please login again.':'Could not save');b.disabled=false;return}
     $('sheet').classList.remove('on');const sl0=cur[0];load();toastUndo(sl0)}
-  catch(e){alert('No internet. Try again.');b.disabled=false}
+  catch(e){enqueue(cur,votedSel,sSel,wSel,!!marks[cur[0]]);$('sheet').classList.remove('on');render();toastMsg('Saved on this phone. It will sync when internet returns.')}
 }
 function bar(label,val,tot,col,sub){const p=tot?val*100/tot:0;const pt=pct(val,tot);
   return `<div class="br"><div class="bl"><span>${label}</span><b>${val}${sub!==undefined?' / '+sub:''} · ${pt}%</b></div><div class="bt"><div class="bf" style="width:${p}%;background:${col||'var(--pri)'}"></div></div></div>`}
