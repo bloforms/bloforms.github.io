@@ -92,4 +92,3 @@ Open the app: https://bloforms.github.io/gtlcensus/
 Important places of Guntakal in 29 categories (hospitals, schools, cement & steel, paints, mechanics, petrol bunks, banks, temples, function halls and more) with phone numbers, timings, map, call, WhatsApp and directions. Telugu / English, add your own places, works offline.
 
 Open the app: https://bloforms.github.io/guntakal/
-- [Aptitude Daily 25](https://bloforms.github.io/aptitude/) — daily 25-question Arithmetic & Reasoning paper (CSAT, Groups, SSC, Bank) with explanations and PDFs
