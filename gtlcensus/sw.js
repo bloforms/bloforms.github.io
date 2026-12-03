@@ -1,4 +1,4 @@
-const C='gtlcensus-v4';
+const C='gtlcensus-v5';
 const APP=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
 const LIB=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js','https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js','https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+Telugu:wght@400;600;700&display=swap'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all([...APP,...LIB].map(u=>c.add(u).catch(()=>{}))))) ;self.skipWaiting()});

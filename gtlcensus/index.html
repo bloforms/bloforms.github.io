@@ -350,9 +350,15 @@ async function home(){
  `<div class="card install hide" id="inst"><b>📲 ${T('Install this app','ఈ యాప్‌ను ఇన్‌స్టాల్ చేయండి')}</b><p class="hint" id="insth">${T('Add it to your home screen so it opens like an app and works offline.','హోమ్ స్క్రీన్‌కు జోడించండి – యాప్‌లా తెరుచుకుంటుంది, ఆఫ్‌లైన్‌లోనూ పనిచేస్తుంది.')}</p><button class="btn sec" id="instb">${T('Install','ఇన్‌స్టాల్')}</button></div>
  <div class="card"><h2>${T('My secretariat progress','నా సచివాలయం ప్రగతి')}</h2><div class="stats" id="sts">
  ${['hh','mem','done','mine'].map((k,i)=>`<div class="stat"><b id="s_${k}">–</b><span>${[T('Households','కుటుంబాలు'),T('People','వ్యక్తులు'),T('Completed','పూర్తి'),T('By me','నేను చేసినవి')][i]}</span></div>`).join('')}</div></div>
+ <div class="card hide" id="wipc" style="border:2px solid var(--warn)"><b>⏸ ${T('Unfinished form','పూర్తి కాని ఫారం')}</b><p class="hint" id="wipt"></p><div class="row"><button class="btn" id="wipgo">▶ ${T('Continue','కొనసాగించు')}</button><button class="btn sec" id="wipx">${T('Discard','వదిలేయి')}</button></div></div>
  <button class="btn full" id="nw" style="margin-bottom:12px;padding:15px">➕ ${T('Start new household','కొత్త కుటుంబం ప్రారంభించండి')}</button>
  <div class="card"><h2>${T('Households','కుటుంబాలు')}</h2><input class="i" id="sr" placeholder="🔍 ${T('Search house no. / street / name / Aadhaar','ఇంటి నం. / వీధి / పేరు / ఆధార్ వెతకండి')}"><div id="lst" style="margin-top:10px"></div><button class="btn sec full hide" id="more">${T('Load more','మరిన్ని')}</button></div>`);
  $('#nw').onclick=()=>household(null);
+ const W=ls.get('wip',null);
+ if(W&&W.m){$('#wipc').classList.remove('hide');
+  $('#wipt').textContent=`${W.m.data.name||T('(no name yet)','(పేరు ఇంకా లేదు)')} · ${T('H.No','ఇం.నం')} ${W.h.house_no||''} · ${T('Section','విభాగం')} ${(W.si||0)+1} · ${new Date(W.t).toLocaleString('en-IN')}`;
+  $('#wipgo').onclick=async()=>{const mem=await getMembers(W.h.id).catch(()=>[]);const hh=(await getHH(W.h.id).catch(()=>null))||W.h;member(hh,mem,null,W)};
+  $('#wipx').onclick=()=>{if(confirm(T('Discard the unsaved changes?','సేవ్ కాని మార్పులు వదిలేయాలా?'))){ls.set('wip',null);home()}}}
  installCard();
  if(navigator.onLine)sb.rpc('my_stats').then(({data})=>{if(data)for(const k in data){const e=$('#s_'+k);if(e)e.textContent=data[k].toLocaleString('en-IN')}});
  let page=0,term='';
@@ -409,7 +415,7 @@ async function household(id){
  <br><br><button class="btn full" id="svh">💾 ${T('Save household','కుటుంబం సేవ్')}</button></div>
  <div class="card ${h._new?'hide':''}"><h2>👥 ${T('Members','సభ్యులు')} (${mem.length})</h2>
  ${mem.map(m=>`<div class="li" data-m="${m.id}"><div class="av">${m.line_no}</div><div class="t"><b>${esc(m.name||'—')}</b><small>${esc(T(m.data.rel||'',(REL.find(r=>r[0]===m.data.rel)||[])[1]))} · ${esc(m.data.sex||'')} ${m.data.age!=null&&m.data.age!==''?'· '+m.data.age+T(' yrs',' సం.'):''}</small></div>
- <span class="tag ${m._q?'q':m.status==='complete'?'c':'d'}">${m._q?T('Not uploaded','అప్‌లోడ్ కాలేదు'):m.status==='complete'?T('Done','పూర్తి'):T('Draft','డ్రాఫ్ట్')}</span></div>`).join('')||`<p class="hint">${T('Add the Head of Household first.','ముందుగా కుటుంబ యజమానిని జోడించండి.')}</p>`}
+ <span class="tag ${m._q?'q':m.status==='complete'?'c':'d'}">${m._q?T('Not uploaded','అప్‌లోడ్ కాలేదు'):m.status==='complete'?'✏️ '+T('Done','పూర్తి'):'▶ '+T('Continue','కొనసాగించు')}</span></div>`).join('')+(mem.length?(()=>{const hc=mem.filter(m=>m.data.rel==='Head').length;return hc===1?'':`<p class="err">⛔ ${hc?T('More than one Head of Household','ఒకరి కంటే ఎక్కువ యజమానులు'):T('No Head of Household','కుటుంబ యజమాని లేరు')}</p>`})():'')||`<p class="hint">${T('Add the Head of Household first.','ముందుగా కుటుంబ యజమానిని జోడించండి.')}</p>`}
  <button class="btn full" id="addm">➕ ${mem.length?T('Add member','సభ్యుని జోడించండి'):T('Add Head of Household','కుటుంబ యజమానిని జోడించండి')}</button>
  ${!h._new?`<br><br><button class="btn bad full" id="delh">🗑 ${T('Delete household','కుటుంబం తొలగించండి')}</button>`:''}</div>`,{back:home});
  const read=()=>({id:h.id,sec_code:$('#sec').value,house_no:$('#hn').value.trim(),locality:$('#lc').value.trim(),address:$('#ad').value.trim(),landmark:$('#lm').value.trim(),head_name:h.head_name||null,
@@ -428,12 +434,12 @@ async function household(id){
 }
 
 /* ---------- member form ---------- */
-function member(h,mem,mid){
- const ex=mem.find(m=>m.id===mid);
- const m=ex?JSON.parse(JSON.stringify(ex)):{id:uid(),household_id:h.id,sec_code:h.sec_code,line_no:(mem.reduce((a,x)=>Math.max(a,x.line_no||0),0)+1),data:{},status:'draft'};
+function member(h,mem,mid,resume){
+ const ex=mem.find(m=>m.id===mid)||(resume&&mem.find(x=>x.id===resume.m.id));
+ const m=resume?JSON.parse(JSON.stringify(resume.m)):ex?JSON.parse(JSON.stringify(ex)):{id:uid(),household_id:h.id,sec_code:h.sec_code,line_no:(mem.reduce((a,x)=>Math.max(a,x.line_no||0),0)+1),data:{},status:'draft'};
  const d=m.data;if(!ex&&m.line_no===1)d.rel='Head';if(!ex&&!d.nat)d.nat='India';
  const others=mem.filter(x=>x.id!==m.id);
- let si=0;const errs={};const OTH={};
+ let si=0;const errs={};const OTH={};let dupAad=null,dupChecked='',dirty=!!resume;
  const vis=f=>!f.s||f.s(d);
  const label=f=>T(f.en,f.te);
  const opt=o=>T(o[0],o[1]);
@@ -458,54 +464,85 @@ function member(h,mem,mid){
  }
  const missing=()=>ALLF.filter(f=>vis(f)&&!f.opt&&!(f.k==='dob')&&(d[f.k]==null||d[f.k]===''||(Array.isArray(d[f.k])&&!d[f.k].length)));
  const invalid=()=>ALLF.filter(f=>vis(f)&&validate(f,d[f.k]));
+ const N=SECTIONS.length;
+ const secDone=x=>x.f.filter(vis).every(f=>f.opt||f.k==='dob'||(d[f.k]!=null&&d[f.k]!==''&&!(Array.isArray(d[f.k])&&!d[f.k].length)));
+ // logic checks: hard errors that block submit
+ function checks(){const e=[],n=v=>v===''||v==null?null:+v,A=n(d.age);
+  if(d.rel==='Head'&&others.some(o=>o.data&&o.data.rel==='Head'))e.push({k:'rel',m:T('This household already has a Head','ఈ కుటుంబానికి ఇప్పటికే యజమాని ఉన్నారు')});
+  if(A!=null&&n(d.agemar)!=null&&n(d.agemar)>A)e.push({k:'agemar',m:T('Age at marriage is more than present age','వివాహ వయస్సు ప్రస్తుత వయస్సు కంటే ఎక్కువ')});
+  if(n(d.agemar)!=null&&n(d.agemar)<10)e.push({k:'agemar',m:T('Age at marriage looks too low','వివాహ వయస్సు చాలా తక్కువగా ఉంది')});
+  if(d.dob&&A!=null){const b=new Date(d.dob),t=new Date();let a=t.getFullYear()-b.getFullYear();if(t<new Date(t.getFullYear(),b.getMonth(),b.getDate()))a--;if(a!==A)e.push({k:'age',m:T('Age does not match date of birth','వయస్సు పుట్టిన తేదీకి సరిపోలడం లేదు')})}
+  for(const g of ['d','s']){if(n(d['cs_'+g])!=null&&n(d['eb_'+g])!=null&&n(d['cs_'+g])>n(d['eb_'+g]))e.push({k:'cs_'+g,m:T('Children surviving cannot be more than children born','జీవించి ఉన్న పిల్లలు జన్మించిన వారి కంటే ఎక్కువ కాకూడదు')});
+   if(n(d['ly_'+g])!=null&&n(d['eb_'+g])!=null&&n(d['ly_'+g])>n(d['eb_'+g]))e.push({k:'ly_'+g,m:T('Born last year cannot be more than children ever born','గత ఏడాది జన్మించినవారు మొత్తం కంటే ఎక్కువ కాకూడదు')})}
+  for(const [k,rk] of [['f_mem','father'],['m_mem','mother']]){const o=others.find(x=>x.id===d[k]);if(o&&A!=null&&o.data.age!=null&&o.data.age!==''&&+o.data.age<=A)e.push({k,m:T(`Selected ${rk} is not older than this person`,`ఎంచుకున్న ${rk==='father'?'తండ్రి':'తల్లి'} ఈ వ్యక్తి కంటే పెద్దవారు కాదు`)})}
+  if(d.spouse&&d.spouse===d.f_mem||d.spouse&&d.spouse===d.m_mem)e.push({k:'spouse',m:T('Spouse cannot also be father/mother','భాగస్వామి తండ్రి/తల్లి కాకూడదు')});
+  if(d.aad&&others.some(o=>o.aadhaar===d.aad||o.data&&o.data.aad===d.aad))e.push({k:'aad',m:T('Same Aadhaar already entered for another member of this household','ఇదే ఆధార్ ఈ కుటుంబంలో మరొకరికి నమోదైంది')});
+  if(dupAad)e.push({k:'aad',m:T(`Aadhaar already used in ${dupAad.sec}, H.No ${dupAad.house}`,`ఈ ఆధార్ ఇప్పటికే ${dupAad.sec}, ఇం.నం ${dupAad.house}లో ఉంది`)});
+  if(d.mob&&validate({v:'mob'},d.mob)==='')null;
+  return e}
+ // answer as readable text
+ function ans(f){let v=d[f.k];if(v==null||v==='')return '—';
+  if(f.t==='mem')return v==='__none'?T('Not in household','ఈ కుటుంబంలో లేరు'):(others.find(o=>o.id===v)||{}).name||'—';
+  const all=f.t==='grp'?f.o.flatMap(g=>g.o):f.o||[];
+  const lab=x=>{const o=all.find(o=>o[0]===x);return o?opt(o):x};
+  if(Array.isArray(v))return v.map(lab).join(', ')||'—';
+  if(f.t==='date'){const [y,mo,da]=v.split('-');return `${da}-${mo}-${y}`}
+  return lab(v)}
+ const wip=()=>ls.set('wip',{h:{id:h.id,sec_code:h.sec_code,house_no:h.house_no,locality:h.locality,address:h.address,landmark:h.landmark,head_name:h.head_name,status:h.status},m,si,t:Date.now()});
+ if(resume)si=resume.si||0;else if(ex)si=ex.status==='complete'?N:Math.max(0,SECTIONS.findIndex(x=>!secDone(x)));if(si<0)si=N;
  function render(){
-  VIEW={render};
-  const N=SECTIONS.length;const s=si<N?SECTIONS[si]:null;
-  const steps=SECTIONS.map((x,i)=>`<button class="st ${i===si?'on':''} ${x.f.filter(vis).every(f=>f.opt||d[f.k]!=null&&d[f.k]!=='')?'dn':''}" data-s="${i}">${x.ic} ${T(x.en,x.te)}</button>`).join('')+`<button class="st ${si===N?'on':''}" data-s="${N}">✅ ${T('Review','సమీక్ష')}</button>`;
+  VIEW={render};if(dirty)wip();
+  const s=si<N?SECTIONS[si]:null;
+  const steps=SECTIONS.map((x,i)=>`<button class="st ${i===si?'on':''} ${secDone(x)?'dn':''}" data-s="${i}">${x.ic} ${T(x.en,x.te)}</button>`).join('')+`<button class="st ${si===N?'on':''}" data-s="${N}">✅ ${T('Review','సమీక్ష')}</button>`;
   let body;
   if(s){const fs=s.f.filter(vis);
    body=`<div class="card"><div class="secT"><span class="ic">${s.ic}</span><h2>${T(s.en,s.te)}</h2></div>
    ${s.na&&s.na(d)?`<p class="hint">${T('Not applicable for this person (only for ever-married women).','ఈ వ్యక్తికి వర్తించదు (వివాహిత స్త్రీలకు మాత్రమే).')}</p>`:fs.map(field).join('')}</div>`;
-  }else{const mi=missing(),iv=invalid();
+  }else{const mi=missing(),iv=invalid(),ce=checks();
+   if(d.aad&&/^\d{12}$/.test(d.aad)&&dupChecked!==d.aad&&navigator.onLine){dupChecked=d.aad;sb.rpc('aadhaar_used',{p_aad:d.aad,p_id:m.id}).then(({data})=>{dupAad=data||null;if(si===N)rerender()})}
+   const ok=!mi.length&&!iv.length&&!ce.length;
    body=`<div class="card"><div class="secT"><span class="ic">✅</span><h2>${T('Review & submit','సమీక్ష & సమర్పణ')}</h2></div>
-   <p><b>${esc(d.name||'—')}</b> · ${esc(d.rel||'')} · ${esc(d.sex||'')} · ${d.age??''}</p>
-   ${mi.length?`<p class="err">⚠️ ${T('Unanswered','సమాధానం ఇవ్వనివి')}: ${mi.map(f=>`<a href="#" data-go="${f.k}">${f.q||''} ${esc(label(f))}</a>`).join(', ')}</p>`:`<p style="color:var(--ok)">✔ ${T('All questions answered','అన్ని ప్రశ్నలకు సమాధానం ఇచ్చారు')}</p>`}
-   ${iv.length?`<p class="err">⚠️ ${T('Check','సరిచూడండి')}: ${iv.map(f=>esc(label(f))).join(', ')}</p>`:''}
-   <p class="hint">${T('“Save draft” keeps it for later. “Submit” marks this person complete.','“డ్రాఫ్ట్ సేవ్” తర్వాత పూర్తి చేయడానికి. “సమర్పించు” పూర్తైనట్లు గుర్తిస్తుంది.')}</p>
-   ${ex&&navigator.onLine?`<button class="btn bad full" id="delm">🗑 ${T('Delete this member','ఈ సభ్యుని తొలగించండి')}</button>`:''}</div>`;
+   ${ok?`<p style="color:var(--ok);font-weight:700">✔ ${T('All questions answered, no errors found','అన్ని ప్రశ్నలకు సమాధానం ఉంది, లోపాలు లేవు')}</p>`:''}
+   ${mi.length?`<div class="err" style="font-size:13px;margin-bottom:6px">⚠️ <b>${T('Unanswered','సమాధానం ఇవ్వనివి')} (${mi.length})</b>: ${mi.map(f=>`<a href="#" data-go="${f.k}">${f.q||''} ${esc(label(f))}</a>`).join(' · ')}</div>`:''}
+   ${iv.length?`<div class="err" style="font-size:13px;margin-bottom:6px">⚠️ <b>${T('Wrong format','తప్పు ఫార్మాట్')}</b>: ${iv.map(f=>`<a href="#" data-go="${f.k}">${esc(label(f))}</a>`).join(' · ')}</div>`:''}
+   ${ce.length?`<div class="err" style="font-size:13px;margin-bottom:6px">⛔ <b>${T('Errors','లోపాలు')}</b>:<br>${ce.map(c=>`<a href="#" data-go="${c.k}">${esc(c.m)}</a>`).join('<br>')}</div>`:''}
+   <p class="hint">${T('“Save draft” keeps it for later. “Submit” marks this person complete (only when there are no errors).','“డ్రాఫ్ట్ సేవ్” తర్వాత కోసం. లోపాలు లేనప్పుడు “సమర్పించు” పూర్తైనట్లు గుర్తిస్తుంది.')}</p></div>
+   ${SECTIONS.map((x,i)=>{const fs=x.f.filter(vis);return `<div class="card"><div class="secT" style="justify-content:space-between"><h2 style="font-size:15px">${x.ic} ${T(x.en,x.te)}</h2><button class="btn sec" style="padding:7px 12px" data-s="${i}" data-ed="1">✏️ ${T('Edit','మార్చు')}</button></div>
+    ${x.na&&x.na(d)?`<p class="hint">${T('Not applicable','వర్తించదు')}</p>`:`<table class="t">${fs.map(f=>`<tr><td style="width:55%;color:var(--mut)">${f.q?`<span class="qn">${f.q}</span>`:''}${esc(label(f))}</td><td style="font-weight:600;${(d[f.k]==null||d[f.k]==='')&&!f.opt&&f.k!=='dob'?'color:var(--bad)':''}">${esc(ans(f))}</td></tr>`).join('')}</table>`}</div>`}).join('')}
+   ${ex&&navigator.onLine?`<button class="btn bad full" id="delm">🗑 ${T('Delete this member','ఈ సభ్యుని తొలగించండి')}</button>`:''}`;
   }
   const pct=Math.round(si/N*100);
   shell(`${m.line_no}. ${esc(d.name||T('New member','కొత్త సభ్యుడు'))}`,`${T('H.No','ఇం.నం')} ${esc(h.house_no||'')} · ${esc(secName(h.sec_code))}`,
    `<div class="steps">${steps}</div><div class="prog"><i style="width:${pct}%"></i></div>${body}
    ${Object.entries(DL).map(([k,a])=>`<datalist id="dl_${k}">${a.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`).join('')}`,
-   {back:()=>{if(confirm(T('Leave without saving?','సేవ్ చేయకుండా వెళ్ళాలా?')))household(h.id)},
+   {back:()=>{if(d.name)store(ex&&ex.status==='complete'&&!missing().length&&!invalid().length&&!checks().length?'complete':'draft');else{ls.set('wip',null);household(h.id)}},
     foot:`<div class="foot">${si>0?`<button class="btn sec" id="pv">← ${T('Back','వెనుకకు')}</button>`:''}
     <button class="btn sec" id="dr">💾 ${T('Save draft','డ్రాఫ్ట్ సేవ్')}</button>
     ${si<N?`<button class="btn" id="nx">${T('Next','తర్వాత')} →</button>`:`<button class="btn ok" id="sb">✔ ${T('Submit','సమర్పించు')}</button>`}</div>`});
   bind();
  }
- function set(k,v){d[k]=v;
+ function set(k,v){d[k]=v;dirty=true;
   if(k==='dob'&&v){const b=new Date(v),n=new Date();let a=n.getFullYear()-b.getFullYear();if(n<new Date(n.getFullYear(),b.getMonth(),b.getDate()))a--;d.age=Math.max(0,a);const e=document.querySelector('[data-k=age]');if(e)e.value=d.age}
-  if(k==='aad'||k==='mob'){d[k]=String(v).replace(/\D/g,'')}
+  if(k==='aad'||k==='mob'){d[k]=String(v).replace(/\D/g,'');if(k==='aad'){dupAad=null;dupChecked=''}}
   if(k==='voter'||k==='pass'){d[k]=String(v).toUpperCase()}
  }
  function bind(){
-  document.querySelectorAll('.st').forEach(b=>b.onclick=()=>{si=+b.dataset.s;render();scrollTo(0,0)});
+  document.querySelectorAll('.st,[data-ed]').forEach(b=>b.onclick=()=>{si=+b.dataset.s;render();scrollTo(0,0)});
   document.querySelectorAll('[data-k]').forEach(e=>{
    const f=ALLF.find(x=>x.k===e.dataset.k);
    e.onchange=()=>{set(f.k,e.value);const er=validate(f,d[f.k]);errs[f.k]=er;$('#e_'+f.k).textContent=er;if(['sel','grp','mem','date','num'].includes(f.t))rerender()};
-   if(f.t==='text'||f.t==='tel')e.oninput=()=>{set(f.k,e.value)};
+   if(['text','tel','dsel','num'].includes(f.t))e.oninput=()=>{set(f.k,e.value);wip()};
   });
-  document.querySelectorAll('[data-dk]').forEach(e=>e.onchange=()=>{const k=e.dataset.dk;if(e.value==='__o'){OTH[k]=1;d[k]=''}else{OTH[k]=0;d[k]=e.value}
+  document.querySelectorAll('[data-dk]').forEach(e=>e.onchange=()=>{dirty=true;const k=e.dataset.dk;if(e.value==='__o'){OTH[k]=1;d[k]=''}else{OTH[k]=0;d[k]=e.value}
    if(/_state$/.test(k)){const dk=k.replace('_state','_dist');if(d[dk]!==undefined){d[dk]='';OTH[dk]=0}}rerender();const t=document.querySelector(`[data-k="${k}"]`);if(t&&OTH[k])t.focus()});
-  document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const k=b.dataset.c;d[k]=d[k]===b.dataset.v?'':b.dataset.v;rerender()});
-  document.querySelectorAll('[data-mc]').forEach(b=>b.onclick=()=>{const k=b.dataset.mc,f=ALLF.find(x=>x.k===k);let a=Array.isArray(d[k])?d[k]:[];
+  document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{dirty=true;const k=b.dataset.c;d[k]=d[k]===b.dataset.v?'':b.dataset.v;rerender()});
+  document.querySelectorAll('[data-mc]').forEach(b=>b.onclick=()=>{dirty=true;const k=b.dataset.mc,f=ALLF.find(x=>x.k===k);let a=Array.isArray(d[k])?d[k]:[];
    if(a.includes(b.dataset.v))a=a.filter(x=>x!==b.dataset.v);else if(a.length<f.max)a=[...a,b.dataset.v];else toast(T('Maximum 3','గరిష్ఠం 3'));d[k]=a;rerender()});
-  document.querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();si=SECTIONS.findIndex(s=>s.f.some(f=>f.k===a.dataset.go));render()});
+  document.querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();const k=a.dataset.go;si=SECTIONS.findIndex(s=>s.f.some(f=>f.k===k));render();const w=$('#w_'+k);if(w){w.scrollIntoView({block:'center'});w.style.background='#fef9c3';w.style.borderRadius='10px'}});
   const pv=$('#pv');if(pv)pv.onclick=()=>{si--;render();scrollTo(0,0)};
   const nx=$('#nx');if(nx)nx.onclick=()=>{if(si===0&&!d.name){toast(T('Enter the name first','ముందుగా పేరు నమోదు చేయండి'));return}si++;render();scrollTo(0,0)};
   $('#dr').onclick=()=>store('draft');
-  const sbt=$('#sb');if(sbt)sbt.onclick=()=>{if(missing().length||invalid().length){toast(T('Answer all questions first','ముందుగా అన్ని ప్రశ్నలకు సమాధానం ఇవ్వండి'));return}store('complete')};
+  const sbt=$('#sb');if(sbt)sbt.onclick=()=>{if(missing().length||invalid().length||checks().length){toast(T('Fix the items shown in red first','ముందుగా ఎరుపులో చూపినవి సరిచేయండి'));return}store('complete')};
   const dm=$('#delm');if(dm)dm.onclick=async()=>{if(!confirm(T('Delete this member?','ఈ సభ్యుని తొలగించాలా?')))return;
    const{error,count}=await sb.from('members').delete({count:'exact'}).eq('id',m.id);if(error||!count){toast(T('Only the person who created it or the admin can delete','సృష్టించిన వారు లేదా అడ్మిన్ మాత్రమే తొలగించగలరు'));return}household(h.id)};
  }
@@ -518,8 +555,8 @@ function member(h,mem,mid){
   try{const s=await save('members',row);
    const all=[...mem.filter(x=>x.id!==m.id),row];
    const hs=all.every(x=>x.status==='complete')?'complete':'draft';
-   if(hs!==h.status||m.line_no===1){await save('households',{id:h.id,sec_code:h.sec_code,house_no:h.house_no,locality:h.locality,address:h.address,landmark:h.landmark,head_name:m.line_no===1?row.name:h.head_name,status:hs})}
-   toast(s==='ok'?T('Saved','సేవ్ అయింది'):T('Saved on phone – will upload when online','ఫోన్‌లో సేవ్ – ఆన్‌లైన్‌లో అప్‌లోడ్'));household(h.id);
+   if(hs!==h.status||d.rel==='Head'){await save('households',{id:h.id,sec_code:h.sec_code,house_no:h.house_no,locality:h.locality,address:h.address,landmark:h.landmark,head_name:d.rel==='Head'?row.name:h.head_name,status:hs})}
+   ls.set('wip',null);toast(s==='ok'?(st==='complete'?T('Submitted','సమర్పించబడింది'):T('Draft saved','డ్రాఫ్ట్ సేవ్ అయింది')):T('Saved on phone – will upload when online','ఫోన్‌లో సేవ్ – ఆన్‌లైన్‌లో అప్‌లోడ్'));household(h.id);
   }catch(e){toast(e.message)}
  }
  render();
