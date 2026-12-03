@@ -73,6 +73,13 @@ table.t th{color:var(--mut);font-size:12px}
 .credit{text-align:center;color:var(--mut);font-size:12px;margin:20px 0}
 .install{background:linear-gradient(135deg,#ecfeff,#eef2ff)}
 .grp{font-size:12px;color:var(--mut);font-weight:700;margin:8px 0 4px;width:100%}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.tile{position:relative;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:18px 10px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;box-shadow:0 1px 3px #0f172a10;font-size:14px;color:var(--ink)}
+.tile:active{transform:scale(.97)}.tile b{font-weight:700;text-align:center}
+.tic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:24px}
+.bdg{position:absolute;top:10px;right:12px;background:var(--bad);color:#fff;border-radius:999px;font-size:12px;font-weight:800;padding:2px 8px}
+.hero{display:flex;align-items:center;gap:14px}
+.secbox{border:1.5px solid var(--p2);border-radius:14px;padding:11px 14px;text-align:center;margin-bottom:12px;background:#fff;font-size:14px}
 .hide{display:none!important}
 </style>
 </head>
@@ -345,22 +352,50 @@ async function boot(){
 
 /* ---------- home ---------- */
 async function home(){
- VIEW={render:home};
- shell(T('GTL Census 2027','గుంతకల్లు జనగణన 2027'),esc(secName(ME.sec_code)),
- `<div class="card install hide" id="inst"><b>📲 ${T('Install this app','ఈ యాప్‌ను ఇన్‌స్టాల్ చేయండి')}</b><p class="hint" id="insth">${T('Add it to your home screen so it opens like an app and works offline.','హోమ్ స్క్రీన్‌కు జోడించండి – యాప్‌లా తెరుచుకుంటుంది, ఆఫ్‌లైన్‌లోనూ పనిచేస్తుంది.')}</p><button class="btn sec" id="instb">${T('Install','ఇన్‌స్టాల్')}</button></div>
- <div class="card"><h2>${T('My secretariat progress','నా సచివాలయం ప్రగతి')}</h2><div class="stats" id="sts">
- ${['hh','mem','done','mine'].map((k,i)=>`<div class="stat"><b id="s_${k}">–</b><span>${[T('Households','కుటుంబాలు'),T('People','వ్యక్తులు'),T('Completed','పూర్తి'),T('By me','నేను చేసినవి')][i]}</span></div>`).join('')}</div></div>
+ VIEW={render:home};FROMLIST=null;
+ const q=Q().length,adm=ME.role==='admin';
+ const tile=(id,ic,en,te,bg,badge)=>`<button class="tile" id="${id}"><span class="tic" style="background:${bg}">${ic}</span><b>${T(en,te)}</b>${badge?`<span class="bdg">${badge}</span>`:''}</button>`;
+ shell(T('GTL Census 2027','గుంతకల్లు జనగణన 2027'),esc(ME.name),
+ `<div class="card hero"><div class="logo" style="margin:0;width:54px;height:54px;font-size:26px">🏠</div><div><b style="font-size:16px">${T('Household Enumeration','గృహ గణన')}</b><div class="hint">${T('Guntakal Municipality','గుంతకల్లు మున్సిపాలిటీ')}</div></div></div>
+ <div class="secbox">🏛️ ${T('Secretariat','సచివాలయం')}: <b>${esc(secName(ME.sec_code))}</b></div>
  <div class="card hide" id="wipc" style="border:2px solid var(--warn)"><b>⏸ ${T('Unfinished form','పూర్తి కాని ఫారం')}</b><p class="hint" id="wipt"></p><div class="row"><button class="btn" id="wipgo">▶ ${T('Continue','కొనసాగించు')}</button><button class="btn sec" id="wipx">${T('Discard','వదిలేయి')}</button></div></div>
- <button class="btn full" id="nw" style="margin-bottom:12px;padding:15px">➕ ${T('Start new household','కొత్త కుటుంబం ప్రారంభించండి')}</button>
- <div class="card"><h2>${T('Households','కుటుంబాలు')}</h2><input class="i" id="sr" placeholder="🔍 ${T('Search house no. / street / name / Aadhaar','ఇంటి నం. / వీధి / పేరు / ఆధార్ వెతకండి')}"><div id="lst" style="margin-top:10px"></div><button class="btn sec full hide" id="more">${T('Load more','మరిన్ని')}</button></div>`);
- $('#nw').onclick=()=>household(null);
+ <div class="tiles">
+ ${tile('t_new','➕','New household','కొత్త కుటుంబం','#dcfce7')}
+ ${tile('t_upd','✏️','Update data','డేటా మార్చు','#fef3c7')}
+ ${tile('t_pen','⏳','Pending','పెండింగ్','#fee2e2')}
+ ${tile('t_sum','📊','Summary','సారాంశం','#e0e7ff')}
+ ${tile('t_syn','🔄','Sync','సింక్',q?'#fde68a':'#e0f2fe',q||'')}
+ ${adm?tile('t_adm','🛡️','Admin','అడ్మిన్','#f3e8ff'):tile('t_pw','🔑','Password','పాస్‌వర్డ్','#f1f5f9')}
+ </div>
+ <div class="card install hide" id="inst"><b>📲 ${T('Install this app','ఈ యాప్‌ను ఇన్‌స్టాల్ చేయండి')}</b><p class="hint" id="insth">${T('Add it to your home screen so it opens like an app and works offline.','హోమ్ స్క్రీన్‌కు జోడించండి – యాప్‌లా తెరుచుకుంటుంది, ఆఫ్‌లైన్‌లోనూ పనిచేస్తుంది.')}</p><button class="btn sec" id="instb">${T('Install','ఇన్‌స్టాల్')}</button></div>`);
+ $('#t_new').onclick=()=>household(null);
+ $('#t_upd').onclick=()=>hhList('all');
+ $('#t_pen').onclick=()=>hhList('draft');
+ $('#t_sum').onclick=()=>hhList('sum');
+ $('#t_syn').onclick=async()=>{if(!navigator.onLine)return toast(T('No internet. Forms stay safe on this phone.','ఇంటర్నెట్ లేదు. ఫారాలు ఫోన్‌లో భద్రంగా ఉన్నాయి.'));
+  const n=Q().length;if(!n){toast(T('Everything is uploaded ✔','అన్నీ అప్‌లోడ్ అయ్యాయి ✔'));return}await sync();if(Q().length)toast(T(`${Q().length} could not upload – try again`,`${Q().length} అప్‌లోడ్ కాలేదు – మళ్ళీ ప్రయత్నించండి`));home()};
+ if(adm)$('#t_adm').onclick=admin;else $('#t_pw').onclick=()=>changePw();
  const W=ls.get('wip',null);
  if(W&&W.m){$('#wipc').classList.remove('hide');
   $('#wipt').textContent=`${W.m.data.name||T('(no name yet)','(పేరు ఇంకా లేదు)')} · ${T('H.No','ఇం.నం')} ${W.h.house_no||''} · ${T('Section','విభాగం')} ${(W.si||0)+1} · ${new Date(W.t).toLocaleString('en-IN')}`;
   $('#wipgo').onclick=async()=>{const mem=await getMembers(W.h.id).catch(()=>[]);const hh=(await getHH(W.h.id).catch(()=>null))||W.h;member(hh,mem,null,W)};
   $('#wipx').onclick=()=>{if(confirm(T('Discard the unsaved changes?','సేవ్ కాని మార్పులు వదిలేయాలా?'))){ls.set('wip',null);home()}}}
  installCard();
- if(navigator.onLine)sb.rpc('my_stats').then(({data})=>{if(data)for(const k in data){const e=$('#s_'+k);if(e)e.textContent=data[k].toLocaleString('en-IN')}});
+}
+
+/* ---------- household lists: all / draft (pending) / sum (summary + completed) ---------- */
+let FROMLIST=null;
+async function hhList(mode){
+ FROMLIST=mode;VIEW={render:()=>hhList(mode)};
+ const title={all:T('Update data','డేటా మార్చు'),draft:T('Pending','పెండింగ్'),sum:T('Summary','సారాంశం')}[mode];
+ shell(title,esc(secName(ME.sec_code)),
+ `${mode==='sum'?`<div class="card"><h2>${T('My secretariat progress','నా సచివాలయం ప్రగతి')}</h2><div class="stats">
+ ${['hh','mem','done','mine'].map((k,i)=>`<div class="stat"><b id="s_${k}">–</b><span>${[T('Households','కుటుంబాలు'),T('People','వ్యక్తులు'),T('People completed','పూర్తైన వ్యక్తులు'),T('Entered by me','నేను చేసినవి')][i]}</span></div>`).join('')}</div>
+ <div class="meter" style="margin-top:10px"><i id="pbar" style="width:0;background:var(--ok)"></i></div><p class="hint" id="ptx"></p></div>`:''}
+ ${mode==='draft'?`<p class="hint">${T('Households with at least one person not yet submitted.','కనీసం ఒక్కరు సమర్పించని కుటుంబాలు.')}</p>`:''}
+ <div class="card"><h2>${mode==='sum'?T('Completed households','పూర్తైన కుటుంబాలు'):T('Households','కుటుంబాలు')}</h2><input class="i" id="sr" placeholder="🔍 ${T('Search house no. / street / name / Aadhaar','ఇంటి నం. / వీధి / పేరు / ఆధార్ వెతకండి')}"><div id="lst" style="margin-top:10px"></div><button class="btn sec full hide" id="more">${T('Load more','మరిన్ని')}</button></div>`,{back:home});
+ if(mode==='sum'&&navigator.onLine)sb.rpc('my_stats').then(({data})=>{if(!data)return;for(const k in data){const e=$('#s_'+k);if(e)e.textContent=data[k].toLocaleString('en-IN')}
+   const pc=data.mem?Math.round(data.done/data.mem*100):0;$('#pbar').style.width=pc+'%';$('#ptx').textContent=`${pc}% ${T('of entered people submitted','నమోదైన వారిలో సమర్పించినవారు')}`});
  let page=0,term='';
  const load=async(reset)=>{
   if(reset){page=0;$('#lst').innerHTML=''}
@@ -372,15 +407,16 @@ async function home(){
     const col=/^\d+$/.test(term)?'aadhaar':'name';
     const m=await sb.from('members').select('household_id').ilike(col,col==='aadhaar'?term+'%':'%'+term+'%').limit(50);ids=(m.data||[]).map(x=>x.household_id);
    }
-   let qq=sb.from('households').select('*').eq('sec_code',ME.sec_code).order('updated_at',{ascending:false}).range(page*30,page*30+29);
-   if(ME.role==='admin')qq=sb.from('households').select('*').order('updated_at',{ascending:false}).range(page*30,page*30+29);
+   let qq=sb.from('households').select('*').order('updated_at',{ascending:false}).range(page*30,page*30+29);
+   if(ME.role!=='admin')qq=qq.eq('sec_code',ME.sec_code);
+   if(mode==='draft')qq=qq.eq('status','draft');if(mode==='sum')qq=qq.eq('status','complete');
    if(term){const t=term.replace(/[%,()]/g,'');qq=qq.or(`house_no.ilike.%${t}%,locality.ilike.%${t}%,address.ilike.%${t}%`+(ids&&ids.length?`,id.in.(${ids.join(',')})`:''))}
    const r=await qq;rows=r.data||[];$('#more').classList.toggle('hide',rows.length<30);
   }
-  if(page===0)rows=[...pend.filter(p=>!rows.some(r=>r.id===p.id)).map(p=>({...p,_q:1})),...rows];
+  if(page===0&&mode!=='sum')rows=[...pend.filter(p=>!rows.some(r=>r.id===p.id)).map(p=>({...p,_q:1})),...rows];
   $('#lst').insertAdjacentHTML('beforeend',rows.map(h=>`<div class="li" data-id="${h.id}"><div class="av">${esc((h.house_no||'#').slice(0,4))}</div>
    <div class="t"><b>${T('H.No','ఇం.నం')} ${esc(h.house_no||'—')} · ${esc(h.locality||'')}</b><small>${esc(h.head_name||'')} ${h.members_count?`· ${h.members_count} ${T('members','సభ్యులు')}`:''} ${ME.role==='admin'?'· '+esc(secName(h.sec_code)):''}</small></div>
-   <span class="tag ${h._q?'q':h.status==='complete'?'c':'d'}">${h._q?T('Not uploaded','అప్‌లోడ్ కాలేదు'):h.status==='complete'?T('Done','పూర్తి'):T('Draft','డ్రాఫ్ట్')}</span></div>`).join('')||(page===0?`<p class="hint">${navigator.onLine?T('No households yet. Tap “Start new household”.','ఇంకా కుటుంబాలు లేవు.'):T('Offline – only forms saved on this phone are shown.','ఆఫ్‌లైన్ – ఈ ఫోన్‌లో సేవ్ చేసినవి మాత్రమే.')}</p>`:''));
+   <span class="tag ${h._q?'q':h.status==='complete'?'c':'d'}">${h._q?T('Not uploaded','అప్‌లోడ్ కాలేదు'):h.status==='complete'?T('Done','పూర్తి'):T('Pending','పెండింగ్')}</span></div>`).join('')||(page===0?`<p class="hint">${navigator.onLine?T('Nothing here yet.','ఇక్కడ ఇంకా ఏమీ లేవు.'):T('Offline – only forms saved on this phone are shown.','ఆఫ్‌లైన్ – ఈ ఫోన్‌లో సేవ్ చేసినవి మాత్రమే.')}</p>`:''));
   document.querySelectorAll('#lst .li').forEach(e=>e.onclick=()=>household(e.dataset.id));
  };
  let tm;$('#sr').oninput=e=>{clearTimeout(tm);tm=setTimeout(()=>{term=e.target.value.trim();load(true)},400)};
@@ -417,7 +453,7 @@ async function household(id){
  ${mem.map(m=>`<div class="li" data-m="${m.id}"><div class="av">${m.line_no}</div><div class="t"><b>${esc(m.name||'—')}</b><small>${esc(T(m.data.rel||'',(REL.find(r=>r[0]===m.data.rel)||[])[1]))} · ${esc(m.data.sex||'')} ${m.data.age!=null&&m.data.age!==''?'· '+m.data.age+T(' yrs',' సం.'):''}</small></div>
  <span class="tag ${m._q?'q':m.status==='complete'?'c':'d'}">${m._q?T('Not uploaded','అప్‌లోడ్ కాలేదు'):m.status==='complete'?'✏️ '+T('Done','పూర్తి'):'▶ '+T('Continue','కొనసాగించు')}</span></div>`).join('')+(mem.length?(()=>{const hc=mem.filter(m=>m.data.rel==='Head').length;return hc===1?'':`<p class="err">⛔ ${hc?T('More than one Head of Household','ఒకరి కంటే ఎక్కువ యజమానులు'):T('No Head of Household','కుటుంబ యజమాని లేరు')}</p>`})():'')||`<p class="hint">${T('Add the Head of Household first.','ముందుగా కుటుంబ యజమానిని జోడించండి.')}</p>`}
  <button class="btn full" id="addm">➕ ${mem.length?T('Add member','సభ్యుని జోడించండి'):T('Add Head of Household','కుటుంబ యజమానిని జోడించండి')}</button>
- ${!h._new?`<br><br><button class="btn bad full" id="delh">🗑 ${T('Delete household','కుటుంబం తొలగించండి')}</button>`:''}</div>`,{back:home});
+ ${!h._new?`<br><br><button class="btn bad full" id="delh">🗑 ${T('Delete household','కుటుంబం తొలగించండి')}</button>`:''}</div>`,{back:()=>FROMLIST?hhList(FROMLIST):home()});
  const read=()=>({id:h.id,sec_code:$('#sec').value,house_no:$('#hn').value.trim(),locality:$('#lc').value.trim(),address:$('#ad').value.trim(),landmark:$('#lm').value.trim(),head_name:h.head_name||null,
    status:mem.length&&mem.every(m=>m.status==='complete')?'complete':'draft'});
  $('#svh').onclick=async()=>{const r=read();if(!r.house_no){toast(T('Enter house number','ఇంటి నంబరు నమోదు చేయండి'));return}
@@ -429,7 +465,7 @@ async function household(id){
    if(!confirm(T('Delete this household and all its members?','ఈ కుటుంబం, సభ్యులందరినీ తొలగించాలా?')))return;
    const{error,count}=await sb.from('households').delete({count:'exact'}).eq('id',h.id);
    if(error||!count){toast(T('Only the person who created it or the admin can delete','సృష్టించిన వారు లేదా అడ్మిన్ మాత్రమే తొలగించగలరు'));return}
-   setQ(Q().filter(x=>x.row.id!==h.id&&x.row.household_id!==h.id));home()};
+   setQ(Q().filter(x=>x.row.id!==h.id&&x.row.household_id!==h.id));FROMLIST?hhList(FROMLIST):home()};
  }
 }
 
