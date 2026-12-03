@@ -80,3 +80,9 @@ Open the app: https://bloforms.github.io/wardprofile/
 Shared polling-day tracker for Gulapalyam: mark who has voted, with an approximate Sarpanch and Ward member choice, ward-wise totals and Excel export.
 
 Open the app: https://bloforms.github.io/vote/
+
+# GTL Census 2027 – Guntakal household survey
+
+Staff login survey of the 40 Census 2027 household questions for the 35 Guntakal ward secretariats, Telugu/English, works offline, admin dashboard and Excel export. Office use only.
+
+Open the app: https://bloforms.github.io/gtlcensus/

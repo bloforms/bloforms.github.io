@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GTL Census 2027</title>
+<meta name="theme-color" content="#4338ca">
+<meta name="apple-mobile-web-app-title" content="GTL Census">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+Telugu:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<style>
+:root{--p:#4338ca;--p2:#6366f1;--pl:#eef2ff;--ac:#0ea5e9;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--bg:#f1f5f9;--card:#fff;--r:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,'Noto Sans Telugu',system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+.hdr{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#312e81,#4338ca 55%,#0ea5e9);color:#fff;padding:12px 14px calc(12px);display:flex;align-items:center;gap:10px;box-shadow:0 4px 18px #312e8140}
+.hdr h1{font-size:17px;margin:0;flex:1;font-weight:800;letter-spacing:.2px}
+.hdr small{display:block;font-weight:500;opacity:.85;font-size:12px}
+.ib{background:#ffffff26;border:0;color:#fff;border-radius:12px;padding:8px 10px;cursor:pointer;font-weight:700}
+.lang{background:#fff;color:var(--p);border-radius:20px;padding:6px 12px;border:0;font-weight:800;cursor:pointer}
+main{max-width:760px;margin:0 auto;padding:14px 12px 120px}
+.card{background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:0 1px 3px #0f172a14,0 8px 24px #0f172a08;border:1px solid #fff}
+.card h2{margin:0 0 10px;font-size:16px}
+.btn{border:0;border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer;background:var(--p);color:#fff;display:inline-flex;gap:8px;align-items:center;justify-content:center}
+.btn.sec{background:var(--pl);color:var(--p)}
+.btn.ok{background:var(--ok)}.btn.bad{background:#fee2e2;color:var(--bad)}
+.btn.full{width:100%}.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:120px}
+label.f{display:block;margin:14px 0 6px;font-weight:600;font-size:14px}
+.qn{display:inline-block;min-width:28px;padding:1px 7px;margin-right:6px;border-radius:8px;background:var(--pl);color:var(--p);font-size:12px;font-weight:800;text-align:center}
+.hint{color:var(--mut);font-size:12px;font-weight:400;margin-top:2px}
+input.i,select.i,textarea.i{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;outline:none}
+input.i:focus,select.i:focus{border-color:var(--p2);box-shadow:0 0 0 3px #6366f126}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:14px}
+.chip.on{background:var(--p);border-color:var(--p);color:#fff}
+.err{color:var(--bad);font-size:12px;margin-top:4px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat{background:linear-gradient(160deg,#eef2ff,#e0f2fe);border-radius:14px;padding:10px;text-align:center}
+.stat b{display:block;font-size:20px;color:var(--p)}.stat span{font-size:11px;color:var(--mut)}
+.li{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:14px;margin-bottom:8px;background:#fff;cursor:pointer}
+.li .av{width:38px;height:38px;border-radius:12px;background:var(--pl);color:var(--p);display:grid;place-items:center;font-weight:800;flex:none}
+.li .t{flex:1;min-width:0}.li .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .t small{color:var(--mut)}
+.tag{font-size:11px;font-weight:700;border-radius:8px;padding:3px 8px}
+.tag.d{background:#fef3c7;color:#92400e}.tag.c{background:#dcfce7;color:#166534}.tag.q{background:#e0f2fe;color:#075985}
+.steps{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none;position:sticky;top:70px;background:var(--bg);z-index:10}
+.steps::-webkit-scrollbar{display:none}
+.st{flex:none;border:0;border-radius:12px;padding:8px 12px;background:#fff;font-weight:700;font-size:13px;cursor:pointer;color:var(--mut);box-shadow:0 1px 2px #0001}
+.st.on{background:var(--p);color:#fff}.st.dn{color:var(--ok)}
+.prog{height:6px;background:#e2e8f0;border-radius:6px;overflow:hidden;margin-bottom:10px}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--p2),var(--ac))}
+.secT{display:flex;align-items:center;gap:10px;margin-bottom:4px}.secT .ic{font-size:24px}
+.secT h2{margin:0}
+.foot{position:fixed;bottom:0;left:0;right:0;background:#fffffff2;backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;z-index:30}
+.foot .btn{flex:1}
+.net{font-size:11px;padding:3px 8px;border-radius:10px;background:#dcfce7;color:#166534;font-weight:700}.net.off{background:#fee2e2;color:#991b1b}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:12px;z-index:99;font-weight:600;max-width:90%;text-align:center}
+.menu{position:fixed;inset:0;background:#0f172a66;z-index:50;display:flex}
+.menu nav{background:#fff;width:270px;max-width:80%;height:100%;padding:18px;overflow:auto}
+.menu nav button{display:block;width:100%;text-align:left;background:none;border:0;padding:13px 10px;border-radius:10px;font-weight:600;cursor:pointer}
+.menu nav button:hover{background:var(--pl)}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 20% 10%,#6366f1,#312e81 60%)}
+.login .card{width:100%;max-width:380px}
+.logo{width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,#4338ca,#0ea5e9);display:grid;place-items:center;color:#fff;font-size:30px;margin:0 auto 10px}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
+table.t th{color:var(--mut);font-size:12px}
+.meter{height:12px;border-radius:8px;background:#e2e8f0;overflow:hidden}.meter i{display:block;height:100%}
+.credit{text-align:center;color:var(--mut);font-size:12px;margin:20px 0}
+.install{background:linear-gradient(135deg,#ecfeff,#eef2ff)}
+.grp{font-size:12px;color:var(--mut);font-weight:700;margin:8px 0 4px;width:100%}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const SB_URL='https://nulftaufqsuquasnbxrb.supabase.co', SB_KEY='sb_publishable_Zci9d5IEtcWN4YVCKderxQ_1Wzyzwmf', DOM='@gtlcensus.in';
+const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+let L=localStorage.getItem('lang')||'te';
+const T=(en,te)=>L==='te'&&te?te:en;
+const $=s=>document.querySelector(s), app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+const uid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c=='x'?r:(r&3|8)).toString(16)});
+
+/* ---------- reference lists ---------- */
+let SECS=ls.get('secs',[]);
+const STATES='Andhra Pradesh,Arunachal Pradesh,Assam,Bihar,Chhattisgarh,Goa,Gujarat,Haryana,Himachal Pradesh,Jharkhand,Karnataka,Kerala,Madhya Pradesh,Maharashtra,Manipur,Meghalaya,Mizoram,Nagaland,Odisha,Punjab,Rajasthan,Sikkim,Tamil Nadu,Telangana,Tripura,Uttar Pradesh,Uttarakhand,West Bengal,Andaman & Nicobar Islands,Chandigarh,Dadra & Nagar Haveli and Daman & Diu,Delhi,Jammu & Kashmir,Ladakh,Lakshadweep,Puducherry'.split(',');
+const APD='Anantapur,Sri Sathya Sai,Kurnool,Nandyal,YSR Kadapa,Annamayya,Chittoor,Tirupati,SPSR Nellore,Prakasam,Bapatla,Guntur,Palnadu,NTR,Krishna,Eluru,West Godavari,East Godavari,Konaseema,Kakinada,Alluri Sitarama Raju,Anakapalli,Visakhapatnam,Vizianagaram,Parvathipuram Manyam,Srikakulam'.split(',');
+const COUNTRIES='Bangladesh,Nepal,Sri Lanka,Pakistan,Bhutan,Myanmar,China,United Arab Emirates,Saudi Arabia,Kuwait,Qatar,Oman,Bahrain,Malaysia,Singapore,United States,United Kingdom,Canada,Australia,Other'.split(',');
+const LANGS='Telugu,Urdu,Kannada,Hindi,English,Tamil,Marathi,Lambadi,Malayalam,Odia,Bengali,Gujarati,Punjabi,Sanskrit,Other'.split(',');
+const SCS='Adi Andhra,Adi Dravida,Arundhatiya,Bindla,Chalavadi,Chambhar,Dakkal,Dandasi,Ellamalawar,Ghasi,Godari,Jambuvulu,Madiga,Madiga Dasu,Mala,Mala Dasari,Mala Jangam,Mala Masti,Mala Sale,Mala Sanyasi,Mang,Manne,Mehtar,Mochi,Paidi,Pamidi,Relli,Samagara,Sindhollu'.split(',');
+const STS='Bagata,Chenchu,Gadabas,Gond,Goudu,Jatapus,Kammara,Kattunayakan,Kolam,Konda Dhoras,Konda Kapus,Kondareddis,Kondhs,Kotia,Koya,Lambadi (Sugali),Yenadi,Yerukula,Savaras,Valmiki'.split(',');
+const DL={states:STATES,apd:APD,countries:COUNTRIES,langs:LANGS,scs:SCS,sts:STS};
+
+/* options: [value(en), te] */
+const O=a=>a.map(x=>Array.isArray(x)?x:[x,x]);
+const YN=O([['Yes','అవును'],['No','కాదు']]);
+const REL=O([['Head','కుటుంబ యజమాని'],['Wife/Husband','భార్య/భర్త'],['Son','కుమారుడు'],['Daughter','కుమార్తె'],['Son-in-law','అల్లుడు'],['Daughter-in-law','కోడలు'],['Grandchild','మనుమడు/మనుమరాలు'],['Father/Mother','తండ్రి/తల్లి'],['Father/Mother-in-law','మామ/అత్త'],['Brother/Sister','సోదరుడు/సోదరి'],['Brother/Sister-in-law','బావ/మరిది/వదిన/మరదలు'],['Nephew/Niece','మేనల్లుడు/మేనకోడలు'],['Other relative','ఇతర బంధువు'],['Servant/Employee','పనివారు/ఉద్యోగి'],['Non-relative','బంధువు కాని వారు']]);
+const SEX=O([['Male','పురుషుడు'],['Female','స్త్రీ'],['Transgender person','ట్రాన్స్‌జెండర్']]);
+const MAR=O([['Never Married','ఎప్పుడూ వివాహం కాలేదు'],['Currently Married','ప్రస్తుతం వివాహితులు'],['Widowed','వితంతువు/విధురుడు'],['Separated','విడిగా ఉంటున్నారు'],['Divorced','విడాకులు']]);
+const RELIG=O([['Hindu','హిందూ'],['Muslim','ముస్లిం'],['Christian','క్రైస్తవ'],['Sikh','సిక్కు'],['Buddhist','బౌద్ధ'],['Jain','జైన'],['Other','ఇతర']]);
+const DIS=O([['In Seeing','చూపు'],['In Hearing','వినికిడి'],['In Speech','మాట'],['In Mobility','కదలిక'],['Intellectual disability','మేధో వైకల్యం'],['Mental illness','మానసిక అనారోగ్యం'],['Due to acid attack','యాసిడ్ దాడి వల్ల'],['Due to chronic neurological disease','దీర్ఘకాలిక నరాల వ్యాధి వల్ల'],['Due to blood disorder','రక్త రుగ్మత వల్ల']]);
+const ATT=[{g:['Attending','చదువుతున్నారు'],o:O([['School','పాఠశాల'],['College','కళాశాల'],['Vocational','వృత్తి విద్య'],['Professional','ప్రొఫెషనల్'],['Special Institution for disabled','దివ్యాంగుల ప్రత్యేక సంస్థ'],['Literacy Centre','అక్షరాస్యతా కేంద్రం'],['Other Institution','ఇతర సంస్థ']])},{g:['Not attending','చదవడం లేదు'],o:O([['Attended before','గతంలో చదివారు'],['Never attended','ఎప్పుడూ చదవలేదు']])}];
+const EDU=O([['Pre-primary','ప్రీ-ప్రైమరీ'],['Class 1 – 12','1 – 12 తరగతి'],['I.T.I.','ఐ.టి.ఐ.'],['Diploma/certificate','డిప్లొమా/సర్టిఫికేట్'],['Bachelor/ undergraduate','డిగ్రీ'],['PG Diploma','పీజీ డిప్లొమా'],['Masters/ Post graduate','పీజీ'],['M. Phil','ఎం.ఫిల్'],['Doctorate & above','డాక్టరేట్ & పైన']]);
+const STREAM=O([['Arts/Social science','ఆర్ట్స్/సామాజిక శాస్త్రం'],['Science','సైన్స్'],['Commerce','కామర్స్'],['Engineering & Technology','ఇంజనీరింగ్ & టెక్నాలజీ'],['IT & Computer','ఐటీ & కంప్యూటర్'],['Language','భాష'],['Medical science','వైద్య శాస్త్రం'],['Education','విద్య'],['Management','మేనేజ్‌మెంట్'],['Law','న్యాయ శాస్త్రం'],['Agriculture & allied activity','వ్యవసాయం & అనుబంధ'],['Other','ఇతర']]);
+const WORK=O([['Main worker','ప్రధాన కార్మికులు (6 నెలలు లేదా ఎక్కువ)'],['Marginal worker','ఉపాంత కార్మికులు (3–6 నెలలు)'],['Semi-marginal worker','పాక్షిక ఉపాంత (3 నెలల కంటే తక్కువ)'],['Non-worker','పని చేయలేదు']]);
+const ECAT=O([['Cultivator','సాగుదారు'],['Agricultural Labourer','వ్యవసాయ కూలీ'],['Worker in household industry','గృహ పరిశ్రమ కార్మికులు'],['Other: Plantation, livestock, forestry, fishing, hunting & allied','ఇతర: తోటలు, పశుసంపద, అటవీ, చేపలు & అనుబంధ'],['Other: Manufacturing','ఇతర: తయారీ'],['Other: Construction','ఇతర: నిర్మాణం'],['Other: Services','ఇతర: సేవలు'],['Other activities','ఇతర కార్యకలాపాలు']]);
+const COW=O([['Employer','యజమాని'],['Employee','ఉద్యోగి'],['Single worker','స్వయం ఉపాధి'],['Family worker','కుటుంబ కార్మికులు']]);
+const NONEC=O([['Student','విద్యార్థి'],['Household duties','ఇంటి పనులు'],['Dependent','ఆధారపడినవారు'],['Pensioner','పింఛనుదారు'],['Rentier','అద్దె ఆదాయం'],['Other','ఇతర']]);
+const SEEK=O([['Yes – Full time work','అవును – పూర్తి సమయం'],['Yes – Part time work','అవును – పాక్షిక సమయం'],['No','కాదు']]);
+const MODE=O([['On foot','కాలినడక'],['Bicycle','సైకిల్'],['Moped/Scooter/Motor Cycle','మోపెడ్/స్కూటర్/బైక్'],['Car/Jeep/Van','కారు/జీపు/వ్యాన్'],['Tempo/Autorickshaw/Taxi','ఆటో/టాక్సీ'],['Bus','బస్సు'],['Train/Metro rail','రైలు/మెట్రో'],['Water Transport','జల రవాణా'],['Any other','ఇతర'],['No Travel','ప్రయాణం లేదు']]);
+const REASON=O([['Work/Employment','పని/ఉద్యోగం'],['Business','వ్యాపారం'],['Education','చదువు'],['Marriage','వివాహం'],['Moved after birth','పుట్టిన తర్వాత వచ్చారు'],['Moved with Household','కుటుంబంతో వచ్చారు'],['Natural Calamities','ప్రకృతి వైపరీత్యాలు'],['Any Other','ఇతర']]);
+const WHERE=O([['Within India','భారతదేశంలో'],['Outside India','విదేశంలో']]);
+const RU=O([['Rural','గ్రామీణ'],['Urban','పట్టణ']]);
+const PERM=O([['Same as present address','ప్రస్తుత చిరునామాయే'],['Same as head of household','కుటుంబ యజమాని చిరునామాయే'],['Different','వేరే చిరునామా']]);
+const CASTEOPT=O([['Enter name of the Caste','కులం పేరు నమోదు'],['Does not want to declare Caste','కులం చెప్పడానికి ఇష్టం లేదు'],['No Caste','కులం లేదు']]);
+const NAT=O([['India','భారతదేశం'],['Any other Country','ఇతర దేశం']]);
+
+/* ---------- visibility helpers ---------- */
+const ageOf=d=>{const a=+d.age;return isNaN(a)||d.age===''||d.age==null?null:a};
+const worker=d=>['Main worker','Marginal worker','Semi-marginal worker'].includes(d.work);
+const otherW=d=>worker(d)&&/^Other/.test(d.ecat||'');
+const hhiOrOther=d=>worker(d)&&(d.ecat==='Worker in household industry'||/^Other/.test(d.ecat||''));
+const everMarried=d=>d.mar&&d.mar!=='Never Married';
+const isWoman=d=>d.sex==='Female'&&['Currently Married','Widowed','Divorced','Separated'].includes(d.mar);
+const scOk=d=>['Hindu','Sikh','Buddhist'].includes(d.relig);
+const notMem=k=>d=>!d[k]||d[k]==='__none';
+const higherEdu=d=>['I.T.I.','Diploma/certificate','Bachelor/ undergraduate','PG Diploma','Masters/ Post graduate','M. Phil','Doctorate & above'].includes(d.edu)||(d.edu==='Class 1 – 12'&&+d.edu_class>=11);
+
+/* ---------- the 40 questions in 7 sections ---------- */
+const SECTIONS=[
+{ic:'👤',en:'Personal details',te:'వ్యక్తిగత వివరాలు',f:[
+ {k:'name',q:'1',en:'Name of the person',te:'వ్యక్తి పేరు',t:'text',h:['Start with Head of Household','కుటుంబ యజమానితో ప్రారంభించండి']},
+ {k:'rel',q:'2',en:'Relationship to head',te:'యజమానితో సంబంధం',t:'sel',o:REL},
+ {k:'sex',q:'3',en:'Sex',te:'లింగం',t:'chips',o:SEX},
+ {k:'dob',q:'4a',en:'Date of Birth',te:'పుట్టిన తేదీ',t:'date',opt:1,h:['If not known, leave blank and enter age','తెలియకపోతే ఖాళీగా ఉంచి వయస్సు నమోదు చేయండి']},
+ {k:'age',q:'4b',en:'Age (completed years)',te:'వయస్సు (పూర్తయిన సంవత్సరాలు)',t:'num',max:120},
+ {k:'mar',q:'5',en:'Current Marital Status',te:'ప్రస్తుత వైవాహిక స్థితి',t:'chips',o:MAR},
+ {k:'agemar',q:'6',en:'Age at Marriage',te:'వివాహ సమయంలో వయస్సు',t:'num',max:99,s:everMarried},
+ {k:'spouse',q:'7',en:'Spouse Name',te:'జీవిత భాగస్వామి పేరు',t:'mem',s:d=>d.mar==='Currently Married',h:['Pick from household, or choose “Not in household” and type','కుటుంబ సభ్యుల నుండి ఎంచుకోండి, లేకపోతే పేరు రాయండి']},
+ {k:'spouse_name',en:'Spouse name (not in household)',te:'భాగస్వామి పేరు',t:'text',s:d=>d.mar==='Currently Married'&&d.spouse==='__none'},
+ {k:'nat',q:'8',en:'Nationality as declared',te:'జాతీయత',t:'chips',o:NAT},
+ {k:'nat_other',en:'Country name',te:'దేశం పేరు',t:'text',dl:'countries',s:d=>d.nat==='Any other Country'},
+ {k:'relig',q:'9',en:'Religion',te:'మతం',t:'chips',o:RELIG},
+ {k:'relig_other',en:'Name of the Religion',te:'మతం పేరు',t:'text',s:d=>d.relig==='Other'}]},
+{ic:'👪',en:'Caste & Parents',te:'కులం & తల్లిదండ్రులు',f:[
+ {k:'sc',q:'10a',en:'Is this person Scheduled Caste (SC)?',te:'ఈ వ్యక్తి షెడ్యూల్డ్ కులం (SC)నా?',t:'chips',o:YN,s:scOk,h:['SC only among Hindus, Sikhs and Buddhists','SC హిందూ, సిక్కు, బౌద్ధులలో మాత్రమే']},
+ {k:'sc_name',en:'Name of the Scheduled Caste',te:'షెడ్యూల్డ్ కులం పేరు',t:'text',dl:'scs',s:d=>scOk(d)&&d.sc==='Yes'},
+ {k:'st',q:'10b',en:'Is this person Scheduled Tribe (ST)?',te:'ఈ వ్యక్తి షెడ్యూల్డ్ తెగ (ST)నా?',t:'chips',o:YN,s:d=>!(scOk(d)&&d.sc==='Yes')},
+ {k:'st_name',en:'Name of the Scheduled Tribe',te:'షెడ్యూల్డ్ తెగ పేరు',t:'text',dl:'sts',s:d=>!(scOk(d)&&d.sc==='Yes')&&d.st==='Yes'},
+ {k:'caste_opt',q:'10c',en:'If not SC/ST',te:'SC/ST కాకపోతే',t:'chips',o:CASTEOPT,s:d=>!(scOk(d)&&d.sc==='Yes')&&d.st==='No'},
+ {k:'caste',en:'Name of the Caste',te:'కులం పేరు',t:'text',s:d=>d.st==='No'&&d.caste_opt==='Enter name of the Caste'&&!(scOk(d)&&d.sc==='Yes')},
+ {k:'f_mem',q:'11',en:"Father's Particulars",te:'తండ్రి వివరాలు',t:'mem',h:['If father is in this household select him, else choose “Not in household”','తండ్రి ఈ కుటుంబంలో ఉంటే ఎంచుకోండి']},
+ {k:'f_name',en:"Father's name",te:'తండ్రి పేరు',t:'text',s:notMem('f_mem')},
+ {k:'f_dob',en:"Father's date of birth",te:'తండ్రి పుట్టిన తేదీ',t:'date',opt:1,s:notMem('f_mem')},
+ {k:'f_pob',en:"Father's place of birth (State/District/Village/Town or Country)",te:'తండ్రి జన్మస్థలం',t:'text',opt:1,s:notMem('f_mem')},
+ {k:'f_rel',en:"Father's religion",te:'తండ్రి మతం',t:'sel',o:RELIG,opt:1,s:notMem('f_mem')},
+ {k:'m_mem',q:'12',en:"Mother's Particulars",te:'తల్లి వివరాలు',t:'mem',h:['If mother is in this household select her, else choose “Not in household”','తల్లి ఈ కుటుంబంలో ఉంటే ఎంచుకోండి']},
+ {k:'m_name',en:"Mother's name",te:'తల్లి పేరు',t:'text',s:notMem('m_mem')},
+ {k:'m_dob',en:"Mother's date of birth",te:'తల్లి పుట్టిన తేదీ',t:'date',opt:1,s:notMem('m_mem')},
+ {k:'m_pob',en:"Mother's place of birth (State/District/Village/Town or Country)",te:'తల్లి జన్మస్థలం',t:'text',opt:1,s:notMem('m_mem')},
+ {k:'m_rel',en:"Mother's religion",te:'తల్లి మతం',t:'sel',o:RELIG,opt:1,s:notMem('m_mem')}]},
+{ic:'🗣️',en:'Disability & Languages',te:'వైకల్యం & భాషలు',f:[
+ {k:'dis',q:'13a',en:'Does this person have any disability?',te:'ఈ వ్యక్తికి ఏదైనా వైకల్యం ఉందా?',t:'chips',o:YN},
+ {k:'dis_t',q:'13b',en:'Type of disability (maximum 3)',te:'వైకల్యం రకం (గరిష్ఠం 3)',t:'multi',max:3,o:DIS,s:d=>d.dis==='Yes'},
+ {k:'mt',q:'14a',en:'Mother tongue',te:'మాతృభాష',t:'text',dl:'langs'},
+ {k:'l2',q:'14b',en:'Other language 1 (most proficient)',te:'ఇతర భాష 1',t:'text',dl:'langs',opt:1},
+ {k:'l3',q:'14c',en:'Other language 2',te:'ఇతర భాష 2',t:'text',dl:'langs',opt:1}]},
+{ic:'🎓',en:'Literacy & Education',te:'అక్షరాస్యత & విద్య',f:[
+ {k:'lit',q:'15a',en:'Literacy Status (age 7 & above)',te:'అక్షరాస్యత (7 సంవత్సరాలు పైబడినవారు)',t:'chips',o:O([['Literate','అక్షరాస్యులు'],['Illiterate','నిరక్షరాస్యులు']]),s:d=>ageOf(d)==null||ageOf(d)>=7},
+ {k:'dlit',q:'15b',en:'Digitally literate?',te:'డిజిటల్ అక్షరాస్యులా?',t:'chips',o:YN,s:d=>d.lit==='Literate'},
+ {k:'att',q:'16',en:'Status of attendance in educational institution',te:'విద్యాసంస్థలో హాజరు స్థితి',t:'grp',o:ATT},
+ {k:'edu',q:'17a',en:'Highest educational level',te:'అత్యున్నత విద్యార్హత',t:'sel',o:EDU,s:d=>d.lit==='Literate'},
+ {k:'edu_class',en:'Which class (1–12)?',te:'ఏ తరగతి (1–12)?',t:'num',max:12,s:d=>d.lit==='Literate'&&d.edu==='Class 1 – 12'},
+ {k:'stream',q:'17b',en:'Stream/Discipline (Class 11 or higher)',te:'స్ట్రీమ్/విభాగం (11వ తరగతి లేదా పైన)',t:'sel',o:STREAM,s:d=>d.lit==='Literate'&&higherEdu(d)}]},
+{ic:'💼',en:'Work',te:'పని వివరాలు',f:[
+ {k:'work',q:'18',en:'Worked any time during last year',te:'గత సంవత్సరం ఎప్పుడైనా పని చేశారా',t:'chips',o:WORK},
+ {k:'ecat',q:'19',en:'Category of economic activity',te:'ఆర్థిక కార్యకలాపాల వర్గం',t:'sel',o:ECAT,s:worker},
+ {k:'occ',q:'20',en:'Occupation (actual work done)',te:'వృత్తి (చేసే అసలు పని)',t:'text',s:hhiOrOther},
+ {k:'ind',q:'21',en:'Nature of industry, trade or service',te:'పరిశ్రమ/వ్యాపారం/సేవ స్వభావం',t:'text',s:hhiOrOther},
+ {k:'cow',q:'22',en:'Class of worker',te:'కార్మికుని తరగతి',t:'chips',o:COW,s:hhiOrOther},
+ {k:'nonec',q:'23',en:'Non-economic activity',te:'ఆర్థికేతర కార్యకలాపం',t:'chips',o:NONEC,s:d=>['Marginal worker','Semi-marginal worker','Non-worker'].includes(d.work)},
+ {k:'seek',q:'24',en:'Seeking or available for work',te:'పని కోసం చూస్తున్నారా',t:'chips',o:SEEK,s:d=>['Marginal worker','Semi-marginal worker','Non-worker'].includes(d.work)},
+ {k:'dist',q:'25a(i)',en:'One-way distance to place of work (Km)',te:'పని ప్రదేశానికి దూరం (కి.మీ.)',t:'num',max:999,s:otherW},
+ {k:'tt_h',q:'25a(ii)',en:'Travel time – hours',te:'ప్రయాణ సమయం – గంటలు',t:'num',max:24,s:otherW},
+ {k:'tt_m',en:'Travel time – minutes',te:'ప్రయాణ సమయం – నిమిషాలు',t:'num',max:59,s:otherW},
+ {k:'mode',q:'25b',en:'Mode of travel to place of work',te:'పని ప్రదేశానికి ప్రయాణ విధానం',t:'sel',o:MODE,s:otherW}]},
+{ic:'🧭',en:'Migration & Address',te:'వలస & చిరునామా',f:[
+ {k:'born_out',q:'26',en:'Born outside this village/town (Guntakal)?',te:'ఈ పట్టణం (గుంతకల్లు) బయట జన్మించారా?',t:'chips',o:YN},
+ {k:'b_w',en:'Birth place',te:'జన్మస్థలం',t:'chips',o:WHERE,s:d=>d.born_out==='Yes'},
+ {k:'b_state',en:'State',te:'రాష్ట్రం',t:'text',dl:'states',s:d=>d.born_out==='Yes'&&d.b_w==='Within India'},
+ {k:'b_dist',en:'District',te:'జిల్లా',t:'text',dl:'apd',s:d=>d.born_out==='Yes'&&d.b_w==='Within India'},
+ {k:'b_vill',en:'Village/Town (with locality)',te:'గ్రామం/పట్టణం',t:'text',s:d=>d.born_out==='Yes'&&d.b_w==='Within India'},
+ {k:'b_country',en:'Country',te:'దేశం',t:'text',dl:'countries',s:d=>d.born_out==='Yes'&&d.b_w==='Outside India'},
+ {k:'migr',q:'27',en:'Has this person come to this town from elsewhere?',te:'ఈ వ్యక్తి వేరే చోట నుండి ఈ పట్టణానికి వచ్చారా?',t:'chips',o:YN},
+ {k:'l_w',q:'27a',en:'Place of last residence',te:'చివరి నివాస స్థలం',t:'chips',o:WHERE,s:d=>d.migr==='Yes'},
+ {k:'l_state',en:'State',te:'రాష్ట్రం',t:'text',dl:'states',s:d=>d.migr==='Yes'&&d.l_w==='Within India'},
+ {k:'l_dist',en:'District',te:'జిల్లా',t:'text',dl:'apd',s:d=>d.migr==='Yes'&&d.l_w==='Within India'},
+ {k:'l_vill',en:'Village/Town (with locality)',te:'గ్రామం/పట్టణం',t:'text',s:d=>d.migr==='Yes'&&d.l_w==='Within India'},
+ {k:'l_country',en:'Country',te:'దేశం',t:'text',dl:'countries',s:d=>d.migr==='Yes'&&d.l_w==='Outside India'},
+ {k:'l_ru',q:'27b',en:'Status of last residence at time of migration',te:'వలస సమయంలో చివరి నివాసం',t:'chips',o:RU,s:d=>d.migr==='Yes'},
+ {k:'reason',q:'28',en:'Reason for migration',te:'వలసకు కారణం',t:'sel',o:REASON,s:d=>d.migr==='Yes'},
+ {k:'dur',q:'29',en:'Years of stay in this town since migration (00 if less than a year)',te:'వలస తర్వాత ఇక్కడ ఉన్న సంవత్సరాలు (ఏడాది లోపు అయితే 00)',t:'num',max:120,s:d=>d.migr==='Yes'},
+ {k:'perm',q:'30',en:'Permanent Residential Address',te:'శాశ్వత నివాస చిరునామా',t:'chips',o:PERM},
+ {k:'p_state',en:'State (or Country if outside India)',te:'రాష్ట్రం (విదేశమైతే దేశం)',t:'text',dl:'states',s:d=>d.perm==='Different'},
+ {k:'p_dist',en:'District',te:'జిల్లా',t:'text',dl:'apd',s:d=>d.perm==='Different'},
+ {k:'p_town',en:'Town/Village',te:'పట్టణం/గ్రామం',t:'text',s:d=>d.perm==='Different'},
+ {k:'p_house',en:'House Number & Locality',te:'ఇంటి నంబరు & ప్రాంతం',t:'text',s:d=>d.perm==='Different'}]},
+{ic:'🍼',en:'Fertility',te:'సంతానోత్పత్తి',na:d=>!isWoman(d),f:[
+ {k:'cs_d',q:'31',en:'Children surviving at present – Daughters',te:'ప్రస్తుతం జీవించి ఉన్న పిల్లలు – కుమార్తెలు',t:'num',max:30,s:isWoman},
+ {k:'cs_s',en:'Children surviving at present – Sons',te:'ప్రస్తుతం జీవించి ఉన్న పిల్లలు – కుమారులు',t:'num',max:30,s:isWoman},
+ {k:'eb_d',q:'32',en:'Children ever born alive – Daughters',te:'సజీవంగా జన్మించిన పిల్లలు – కుమార్తెలు',t:'num',max:30,s:isWoman},
+ {k:'eb_s',en:'Children ever born alive – Sons',te:'సజీవంగా జన్మించిన పిల్లలు – కుమారులు',t:'num',max:30,s:isWoman},
+ {k:'ly_d',q:'33',en:'Born alive during last one year – Daughters',te:'గత ఏడాదిలో జన్మించిన – కుమార్తెలు',t:'num',max:5,s:d=>d.sex==='Female'&&d.mar==='Currently Married'},
+ {k:'ly_s',en:'Born alive during last one year – Sons',te:'గత ఏడాదిలో జన్మించిన – కుమారులు',t:'num',max:5,s:d=>d.sex==='Female'&&d.mar==='Currently Married'}]},
+{ic:'🪪',en:'Other particulars',te:'ఇతర వివరాలు',f:[
+ {k:'cov',q:'34',en:'Covid-19 vaccination taken?',te:'కోవిడ్-19 టీకా తీసుకున్నారా?',t:'chips',o:YN},
+ {k:'cov_place',en:'Place of vaccination (State/District or Country)',te:'టీకా తీసుకున్న ప్రదేశం',t:'text',dl:'states',s:d=>d.cov==='Yes'},
+ {k:'bank',q:'35',en:'Total number of Bank Accounts',te:'మొత్తం బ్యాంకు ఖాతాలు',t:'num',max:9},
+ {k:'mob_y',q:'36',en:'Mobile Number available?',te:'మొబైల్ నంబరు ఉందా?',t:'chips',o:YN},
+ {k:'mob',en:'Mobile number',te:'మొబైల్ నంబరు',t:'tel',v:'mob',s:d=>d.mob_y==='Yes'},
+ {k:'aad_y',q:'37',en:'Aadhaar Number available?',te:'ఆధార్ నంబరు ఉందా?',t:'chips',o:YN},
+ {k:'aad',en:'Aadhaar number',te:'ఆధార్ నంబరు',t:'tel',v:'aad',s:d=>d.aad_y==='Yes'},
+ {k:'voter_y',q:'38',en:'Voter ID Number available?',te:'ఓటర్ ఐడీ ఉందా?',t:'chips',o:YN},
+ {k:'voter',en:'Voter ID number',te:'ఓటర్ ఐడీ నంబరు',t:'text',v:'voter',s:d=>d.voter_y==='Yes'},
+ {k:'pass_y',q:'39',en:'Indian Passport holder?',te:'భారత పాస్‌పోర్ట్ ఉందా?',t:'chips',o:YN},
+ {k:'pass',en:'Passport number',te:'పాస్‌పోర్ట్ నంబరు',t:'text',v:'pass',s:d=>d.pass_y==='Yes'},
+ {k:'dl',q:'40',en:'Driving License available?',te:'డ్రైవింగ్ లైసెన్స్ ఉందా?',t:'chips',o:YN}]}
+];
+const ALLF=SECTIONS.flatMap(s=>s.f);
+
+/* Aadhaar Verhoeff */
+const VD=[[0,1,2,3,4,5,6,7,8,9],[1,2,3,4,0,6,7,8,9,5],[2,3,4,0,1,7,8,9,5,6],[3,4,0,1,2,8,9,5,6,7],[4,0,1,2,3,9,5,6,7,8],[5,9,8,7,6,0,4,3,2,1],[6,5,9,8,7,1,0,4,3,2],[7,6,5,9,8,2,1,0,4,3],[8,7,6,5,9,3,2,1,0,4],[9,8,7,6,5,4,3,2,1,0]],VP=[[0,1,2,3,4,5,6,7,8,9],[1,5,7,6,2,8,3,0,9,4],[5,8,0,3,7,9,6,1,4,2],[8,9,1,6,0,4,3,5,2,7],[9,4,5,3,1,2,7,6,8,0],[4,2,8,6,5,7,3,9,0,1],[2,7,9,3,8,0,6,4,1,5],[7,0,4,6,9,1,3,2,5,8]];
+const verhoeff=n=>{let c=0;n.split('').reverse().forEach((x,i)=>{c=VD[c][VP[i%8][+x]]});return c===0};
+function validate(f,v){
+ if(v==null||v==='')return '';
+ if(f.v==='aad'&&!(/^[2-9]\d{11}$/.test(v)&&verhoeff(v)))return T('Invalid Aadhaar number','ఆధార్ నంబరు సరిగా లేదు');
+ if(f.v==='mob'&&!/^[6-9]\d{9}$/.test(v))return T('Enter 10-digit mobile','10 అంకెల మొబైల్ నమోదు చేయండి');
+ if(f.v==='voter'&&!/^[A-Z]{3}\d{7}$/i.test(v))return T('Voter ID looks like ABC1234567','ఓటర్ ఐడీ ఇలా ఉండాలి ABC1234567');
+ if(f.v==='pass'&&!/^[A-Z]\d{7}$/i.test(v))return T('Passport looks like A1234567','పాస్‌పోర్ట్ ఇలా ఉండాలి A1234567');
+ if(f.t==='num'&&(isNaN(+v)||+v<0||(f.max!=null&&+v>f.max)))return T('Check the number','సంఖ్య సరిచూడండి');
+ return '';
+}
+
+/* ---------- state ---------- */
+let ME=null, NET=navigator.onLine, VIEW={};
+const Q=()=>ls.get('queue',[]), setQ=q=>{ls.set('queue',q);hdrNet()};
+async function sync(){
+ if(!navigator.onLine)return;let q=Q();if(!q.length)return;
+ q.sort((a,b)=>(a.t==='households'?0:1)-(b.t==='households'?0:1));
+ const left=[];
+ for(const it of q){const{error}=await sb.from(it.t).upsert(it.row);if(error){left.push(it);console.warn(error)}}
+ setQ(left);if(q.length-left.length)toast(T(`Uploaded ${q.length-left.length} saved forms`,`${q.length-left.length} ఫారాలు అప్‌లోడ్ అయ్యాయి`));
+}
+async function save(t,row){
+ const q=Q().filter(x=>!(x.t===t&&x.row.id===row.id));
+ if(navigator.onLine){const{error}=await sb.from(t).upsert(row);if(!error){setQ(q);return 'ok'}console.warn(error);
+   if(error.code&&!/fetch|network/i.test(error.message)){throw error}}
+ q.push({t,row});setQ(q);return 'queued';
+}
+window.addEventListener('online',()=>{NET=true;hdrNet();sync()});
+window.addEventListener('offline',()=>{NET=false;hdrNet()});
+function hdrNet(){const n=$('#net');if(!n)return;const q=Q().length;n.className='net'+(navigator.onLine?'':' off');n.textContent=(navigator.onLine?T('Online','ఆన్‌లైన్'):T('Offline','ఆఫ్‌లైన్'))+(q?` · ${q} ⏳`:'')}
+
+/* ---------- shell ---------- */
+function shell(title,sub,body,opts={}){
+ app.innerHTML=`<div class="hdr">${opts.back?`<button class="ib" id="bk">←</button>`:`<button class="ib" id="mn">☰</button>`}
+ <h1>${title}<small>${sub||''}</small></h1><span id="net" class="net"></span><button class="lang" id="lg">${L==='te'?'EN':'తె'}</button></div>
+ <main>${body}<div class="credit">Designed by Sivananda Pujari</div></main>${opts.foot||''}`;
+ hdrNet();
+ $('#lg').onclick=()=>{L=L==='te'?'en':'te';localStorage.setItem('lang',L);VIEW.render&&VIEW.render()};
+ if(opts.back)$('#bk').onclick=opts.back; else $('#mn').onclick=menu;
+}
+function menu(){
+ const m=document.createElement('div');m.className='menu';
+ m.innerHTML=`<nav><div class="logo">🏠</div><p style="text-align:center;margin:0 0 4px"><b>${esc(ME.name)}</b></p><p class="hint" style="text-align:center;margin-bottom:14px">${esc(secName(ME.sec_code))}</p>
+ <button data-a="home">🏠 ${T('Home','హోమ్')}</button>
+ <button data-a="new">➕ ${T('New household','కొత్త కుటుంబం')}</button>
+ <button data-a="sync">🔄 ${T('Upload saved forms','సేవ్ చేసిన ఫారాలు అప్‌లోడ్')}</button>
+ ${ME.role==='admin'?`<button data-a="admin">🛡️ ${T('Admin dashboard','అడ్మిన్ డ్యాష్‌బోర్డ్')}</button>`:''}
+ <button data-a="pw">🔑 ${T('Change password','పాస్‌వర్డ్ మార్చండి')}</button>
+ <button data-a="out">🚪 ${T('Sign out','సైన్ అవుట్')}</button></nav><div style="flex:1"></div>`;
+ m.onclick=e=>{const a=e.target.dataset.a;if(e.target===m||a)m.remove();
+  if(a==='home')home();if(a==='new')household(null);if(a==='sync')sync().then(home);if(a==='admin')admin();if(a==='pw')changePw();
+  if(a==='out'){if(Q().length&&!confirm(T('Some forms are not uploaded yet. Sign out anyway?','కొన్ని ఫారాలు ఇంకా అప్‌లోడ్ కాలేదు. అయినా సైన్ అవుట్?')))return;sb.auth.signOut().then(()=>{ls.set('me',null);login()})}};
+ document.body.appendChild(m);
+}
+const secName=c=>{const s=SECS.find(x=>x.code===c);return s?`${s.name} (${c})`:c||''};
+
+/* ---------- login ---------- */
+function login(){
+ VIEW={render:login};
+ app.innerHTML=`<div class="login"><div class="card"><div class="logo">🏠</div>
+ <h2 style="text-align:center;margin:0">${T('GTL Census 2027','గుంతకల్లు జనగణన 2027')}</h2>
+ <p class="hint" style="text-align:center">${T('Guntakal Municipality – Household Survey (office use only)','గుంతకల్లు మున్సిపాలిటీ – గృహ సర్వే (కార్యాలయ ఉపయోగం మాత్రమే)')}</p>
+ <label class="f">${T('Mobile number','మొబైల్ నంబరు')}</label><input class="i" id="mb" inputmode="numeric" maxlength="10" placeholder="98xxxxxxxx">
+ <label class="f">${T('Password','పాస్‌వర్డ్')}</label><input class="i" id="pw" type="password">
+ <div id="er" class="err"></div><br><button class="btn full" id="go">${T('Sign in','సైన్ ఇన్')}</button>
+ <p style="text-align:center;margin-top:14px"><button class="lang" id="lg" style="background:var(--pl)">${L==='te'?'English':'తెలుగు'}</button></p>
+ <div class="credit">Designed by Sivananda Pujari</div></div></div>`;
+ $('#lg').onclick=()=>{L=L==='te'?'en':'te';localStorage.setItem('lang',L);login()};
+ $('#go').onclick=async()=>{const m=$('#mb').value.replace(/\D/g,''),p=$('#pw').value;
+  if(m.length!==10){$('#er').textContent=T('Enter 10-digit mobile number','10 అంకెల మొబైల్ నంబరు నమోదు చేయండి');return}
+  $('#go').disabled=true;const{error}=await sb.auth.signInWithPassword({email:m+DOM,password:p});$('#go').disabled=false;
+  if(error){$('#er').textContent=navigator.onLine?T('Wrong mobile number or password','మొబైల్ లేదా పాస్‌వర్డ్ తప్పు'):T('Internet needed for first sign in','మొదటి సైన్ ఇన్‌కు ఇంటర్నెట్ అవసరం');return}
+  boot();};
+}
+async function changePw(force){
+ VIEW={render:()=>changePw(force)};
+ shell(T('Change password','పాస్‌వర్డ్ మార్చండి'),force?T('Please set your own password','మీ సొంత పాస్‌వర్డ్ పెట్టండి'):'',
+ `<div class="card"><label class="f">${T('New password (min 8 characters)','కొత్త పాస్‌వర్డ్ (కనీసం 8 అక్షరాలు)')}</label><input class="i" id="p1" type="password">
+ <label class="f">${T('Repeat new password','మళ్ళీ నమోదు చేయండి')}</label><input class="i" id="p2" type="password"><div id="er" class="err"></div><br>
+ <button class="btn full" id="sv">${T('Save password','పాస్‌వర్డ్ సేవ్')}</button></div>`,{back:force?null:home});
+ if(force)$('#mn').style.visibility='hidden';
+ $('#sv').onclick=async()=>{const a=$('#p1').value,b=$('#p2').value;
+  if(a.length<8){$('#er').textContent=T('At least 8 characters','కనీసం 8 అక్షరాలు');return}
+  if(a!==b){$('#er').textContent=T('Passwords do not match','పాస్‌వర్డ్‌లు సరిపోలలేదు');return}
+  const{error}=await sb.auth.updateUser({password:a});if(error){$('#er').textContent=error.message;return}
+  await sb.rpc('password_changed');ME.must_change=false;ls.set('me',ME);toast(T('Password changed','పాస్‌వర్డ్ మార్చబడింది'));home();};
+}
+
+/* ---------- boot ---------- */
+async function boot(){
+ const{data:{session}}=await sb.auth.getSession();
+ if(!session){return login()}
+ ME=ls.get('me',null);
+ if(navigator.onLine){
+  const{data,error}=await sb.from('staff').select('*').eq('id',session.user.id).maybeSingle();
+  if(data){ME=data;ls.set('me',ME)}else if(!error){await sb.auth.signOut();toast(T('Account not found','ఖాతా లేదు'));return login()}
+  const s=await sb.from('secretariats').select('*').order('code');if(s.data){SECS=s.data;ls.set('secs',SECS)}
+  sync();
+ }
+ if(!ME)return login();
+ if(!ME.active){await sb.auth.signOut();toast(T('Account disabled','ఖాతా నిలిపివేయబడింది'));return login()}
+ if(ME.must_change&&navigator.onLine)return changePw(true);
+ home();
+}
+
+/* ---------- home ---------- */
+async function home(){
+ VIEW={render:home};
+ shell(T('GTL Census 2027','గుంతకల్లు జనగణన 2027'),esc(secName(ME.sec_code)),
+ `<div class="card install hide" id="inst"><b>📲 ${T('Install this app','ఈ యాప్‌ను ఇన్‌స్టాల్ చేయండి')}</b><p class="hint" id="insth">${T('Add it to your home screen so it opens like an app and works offline.','హోమ్ స్క్రీన్‌కు జోడించండి – యాప్‌లా తెరుచుకుంటుంది, ఆఫ్‌లైన్‌లోనూ పనిచేస్తుంది.')}</p><button class="btn sec" id="instb">${T('Install','ఇన్‌స్టాల్')}</button></div>
+ <div class="card"><h2>${T('My secretariat progress','నా సచివాలయం ప్రగతి')}</h2><div class="stats" id="sts">
+ ${['hh','mem','done','mine'].map((k,i)=>`<div class="stat"><b id="s_${k}">–</b><span>${[T('Households','కుటుంబాలు'),T('People','వ్యక్తులు'),T('Completed','పూర్తి'),T('By me','నేను చేసినవి')][i]}</span></div>`).join('')}</div></div>
+ <button class="btn full" id="nw" style="margin-bottom:12px;padding:15px">➕ ${T('Start new household','కొత్త కుటుంబం ప్రారంభించండి')}</button>
+ <div class="card"><h2>${T('Households','కుటుంబాలు')}</h2><input class="i" id="sr" placeholder="🔍 ${T('Search house no. / street / name / Aadhaar','ఇంటి నం. / వీధి / పేరు / ఆధార్ వెతకండి')}"><div id="lst" style="margin-top:10px"></div><button class="btn sec full hide" id="more">${T('Load more','మరిన్ని')}</button></div>`);
+ $('#nw').onclick=()=>household(null);
+ installCard();
+ if(navigator.onLine)sb.rpc('my_stats').then(({data})=>{if(data)for(const k in data){const e=$('#s_'+k);if(e)e.textContent=data[k].toLocaleString('en-IN')}});
+ let page=0,term='';
+ const load=async(reset)=>{
+  if(reset){page=0;$('#lst').innerHTML=''}
+  const pend=Q().filter(x=>x.t==='households').map(x=>x.row);
+  let rows=[];
+  if(navigator.onLine){
+   let ids=null;
+   if(term&&/^[A-Za-zఀ-౿ ]{3,}$|^\d{4,12}$/.test(term)){
+    const col=/^\d+$/.test(term)?'aadhaar':'name';
+    const m=await sb.from('members').select('household_id').ilike(col,col==='aadhaar'?term+'%':'%'+term+'%').limit(50);ids=(m.data||[]).map(x=>x.household_id);
+   }
+   let qq=sb.from('households').select('*').eq('sec_code',ME.sec_code).order('updated_at',{ascending:false}).range(page*30,page*30+29);
+   if(ME.role==='admin')qq=sb.from('households').select('*').order('updated_at',{ascending:false}).range(page*30,page*30+29);
+   if(term){const t=term.replace(/[%,()]/g,'');qq=qq.or(`house_no.ilike.%${t}%,locality.ilike.%${t}%,address.ilike.%${t}%`+(ids&&ids.length?`,id.in.(${ids.join(',')})`:''))}
+   const r=await qq;rows=r.data||[];$('#more').classList.toggle('hide',rows.length<30);
+  }
+  if(page===0)rows=[...pend.filter(p=>!rows.some(r=>r.id===p.id)).map(p=>({...p,_q:1})),...rows];
+  $('#lst').insertAdjacentHTML('beforeend',rows.map(h=>`<div class="li" data-id="${h.id}"><div class="av">${esc((h.house_no||'#').slice(0,4))}</div>
+   <div class="t"><b>${T('H.No','ఇం.నం')} ${esc(h.house_no||'—')} · ${esc(h.locality||'')}</b><small>${esc(h.head_name||'')} ${h.members_count?`· ${h.members_count} ${T('members','సభ్యులు')}`:''} ${ME.role==='admin'?'· '+esc(secName(h.sec_code)):''}</small></div>
+   <span class="tag ${h._q?'q':h.status==='complete'?'c':'d'}">${h._q?T('Not uploaded','అప్‌లోడ్ కాలేదు'):h.status==='complete'?T('Done','పూర్తి'):T('Draft','డ్రాఫ్ట్')}</span></div>`).join('')||(page===0?`<p class="hint">${navigator.onLine?T('No households yet. Tap “Start new household”.','ఇంకా కుటుంబాలు లేవు.'):T('Offline – only forms saved on this phone are shown.','ఆఫ్‌లైన్ – ఈ ఫోన్‌లో సేవ్ చేసినవి మాత్రమే.')}</p>`:''));
+  document.querySelectorAll('#lst .li').forEach(e=>e.onclick=()=>household(e.dataset.id));
+ };
+ let tm;$('#sr').oninput=e=>{clearTimeout(tm);tm=setTimeout(()=>{term=e.target.value.trim();load(true)},400)};
+ $('#more').onclick=()=>{page++;load()};
+ load(true);
+}
+
+/* ---------- household ---------- */
+async function getHH(id){
+ const p=Q().find(x=>x.t==='households'&&x.row.id===id);if(p)return p.row;
+ if(!navigator.onLine)return null;const{data}=await sb.from('households').select('*').eq('id',id).maybeSingle();return data;
+}
+async function getMembers(hid){
+ let rows=[];if(navigator.onLine){const{data}=await sb.from('members').select('*').eq('household_id',hid).order('line_no');rows=data||[]}
+ for(const p of Q().filter(x=>x.t==='members'&&x.row.household_id===hid)){const i=rows.findIndex(r=>r.id===p.row.id);if(i>=0)rows[i]={...p.row,_q:1};else rows.push({...p.row,_q:1})}
+ return rows.sort((a,b)=>a.line_no-b.line_no);
+}
+async function household(id){
+ let h=id?await getHH(id):{id:uid(),sec_code:ME.sec_code,status:'draft',_new:1};
+ if(!h){toast(T('Not available offline','ఆఫ్‌లైన్‌లో అందుబాటులో లేదు'));return home()}
+ const mem=h._new?[]:await getMembers(h.id);
+ VIEW={render:()=>household(id||h.id)};
+ const secOpts=SECS.map(s=>`<option value="${s.code}" ${s.code===h.sec_code?'selected':''}>${esc(s.name)} (${s.code})</option>`).join('');
+ shell(h._new?T('New household','కొత్త కుటుంబం'):T('Household','కుటుంబం')+' '+esc(h.house_no||''),esc(secName(h.sec_code)),
+ `<div class="card"><h2>🏠 ${T('Household details','కుటుంబ వివరాలు')}</h2>
+ <label class="f">${T('Secretariat name','సచివాలయం పేరు')}</label><select class="i" id="sec" ${ME.role==='admin'?'':'disabled'}>${secOpts}</select>
+ ${ME.role==='admin'?'':`<div class="hint">${T('Set from your login. Only the admin can change it.','మీ లాగిన్ ప్రకారం. అడ్మిన్ మాత్రమే మార్చగలరు.')}</div>`}
+ <div class="row"><div><label class="f">${T('House number','ఇంటి నంబరు')}</label><input class="i" id="hn" value="${esc(h.house_no||'')}"></div>
+ <div><label class="f">${T('Street / Locality','వీధి / ప్రాంతం')}</label><input class="i" id="lc" value="${esc(h.locality||'')}"></div></div>
+ <label class="f">${T('Full address','పూర్తి చిరునామా')}</label><input class="i" id="ad" value="${esc(h.address||'')}">
+ <label class="f">${T('Landmark','గుర్తు')}</label><input class="i" id="lm" value="${esc(h.landmark||'')}">
+ <br><br><button class="btn full" id="svh">💾 ${T('Save household','కుటుంబం సేవ్')}</button></div>
+ <div class="card ${h._new?'hide':''}"><h2>👥 ${T('Members','సభ్యులు')} (${mem.length})</h2>
+ ${mem.map(m=>`<div class="li" data-m="${m.id}"><div class="av">${m.line_no}</div><div class="t"><b>${esc(m.name||'—')}</b><small>${esc(T(m.data.rel||'',(REL.find(r=>r[0]===m.data.rel)||[])[1]))} · ${esc(m.data.sex||'')} ${m.data.age!=null&&m.data.age!==''?'· '+m.data.age+T(' yrs',' సం.'):''}</small></div>
+ <span class="tag ${m._q?'q':m.status==='complete'?'c':'d'}">${m._q?T('Not uploaded','అప్‌లోడ్ కాలేదు'):m.status==='complete'?T('Done','పూర్తి'):T('Draft','డ్రాఫ్ట్')}</span></div>`).join('')||`<p class="hint">${T('Add the Head of Household first.','ముందుగా కుటుంబ యజమానిని జోడించండి.')}</p>`}
+ <button class="btn full" id="addm">➕ ${mem.length?T('Add member','సభ్యుని జోడించండి'):T('Add Head of Household','కుటుంబ యజమానిని జోడించండి')}</button>
+ ${!h._new?`<br><br><button class="btn bad full" id="delh">🗑 ${T('Delete household','కుటుంబం తొలగించండి')}</button>`:''}</div>`,{back:home});
+ const read=()=>({id:h.id,sec_code:$('#sec').value,house_no:$('#hn').value.trim(),locality:$('#lc').value.trim(),address:$('#ad').value.trim(),landmark:$('#lm').value.trim(),head_name:h.head_name||null,
+   status:mem.length&&mem.every(m=>m.status==='complete')?'complete':'draft'});
+ $('#svh').onclick=async()=>{const r=read();if(!r.house_no){toast(T('Enter house number','ఇంటి నంబరు నమోదు చేయండి'));return}
+  try{const s=await save('households',r);toast(s==='ok'?T('Saved','సేవ్ అయింది'):T('Saved on phone – will upload when online','ఫోన్‌లో సేవ్ అయింది – ఆన్‌లైన్‌లో అప్‌లోడ్'));household(h.id)}catch(e){toast(e.message)}};
+ if(!h._new){
+  $('#addm').onclick=()=>member(h,mem,null);
+  document.querySelectorAll('[data-m]').forEach(e=>e.onclick=()=>member(h,mem,e.dataset.m));
+  const dh=$('#delh');if(dh)dh.onclick=async()=>{if(!navigator.onLine){toast(T('Internet needed to delete','తొలగించడానికి ఇంటర్నెట్ అవసరం'));return}
+   if(!confirm(T('Delete this household and all its members?','ఈ కుటుంబం, సభ్యులందరినీ తొలగించాలా?')))return;
+   const{error,count}=await sb.from('households').delete({count:'exact'}).eq('id',h.id);
+   if(error||!count){toast(T('Only the person who created it or the admin can delete','సృష్టించిన వారు లేదా అడ్మిన్ మాత్రమే తొలగించగలరు'));return}
+   setQ(Q().filter(x=>x.row.id!==h.id&&x.row.household_id!==h.id));home()};
+ }
+}
+
+/* ---------- member form ---------- */
+function member(h,mem,mid){
+ const ex=mem.find(m=>m.id===mid);
+ const m=ex?JSON.parse(JSON.stringify(ex)):{id:uid(),household_id:h.id,sec_code:h.sec_code,line_no:(mem.reduce((a,x)=>Math.max(a,x.line_no||0),0)+1),data:{},status:'draft'};
+ const d=m.data;if(!ex&&m.line_no===1)d.rel='Head';if(!ex&&!d.nat)d.nat='India';
+ const others=mem.filter(x=>x.id!==m.id);
+ let si=0;const errs={};
+ const vis=f=>!f.s||f.s(d);
+ const label=f=>T(f.en,f.te);
+ const opt=o=>T(o[0],o[1]);
+ function field(f){
+  const v=d[f.k]??'';const q=f.q?`<span class="qn">${f.q}</span>`:'';
+  const hint=f.h?`<div class="hint">${T(f.h[0],f.h[1])}</div>`:'';
+  let inp='';
+  if(f.t==='text'||f.t==='tel')inp=`<input class="i" data-k="${f.k}" value="${esc(v)}" ${f.t==='tel'?'inputmode="numeric" maxlength="12"':''} ${f.dl?`list="dl_${f.dl}"`:''} autocomplete="off">`;
+  else if(f.t==='num')inp=`<input class="i" data-k="${f.k}" value="${esc(v)}" inputmode="numeric" type="number" min="0" ${f.max!=null?`max="${f.max}"`:''}>`;
+  else if(f.t==='date')inp=`<input class="i" data-k="${f.k}" value="${esc(v)}" type="date" max="${new Date().toISOString().slice(0,10)}">`;
+  else if(f.t==='sel')inp=`<select class="i" data-k="${f.k}"><option value="">— ${T('Select','ఎంచుకోండి')} —</option>${f.o.map(o=>`<option value="${esc(o[0])}" ${o[0]===v?'selected':''}>${esc(opt(o))}</option>`).join('')}</select>`;
+  else if(f.t==='grp')inp=`<select class="i" data-k="${f.k}"><option value="">— ${T('Select','ఎంచుకోండి')} —</option>${f.o.map(g=>`<optgroup label="${esc(T(g.g[0],g.g[1]))}">${g.o.map(o=>`<option value="${esc(o[0])}" ${o[0]===v?'selected':''}>${esc(opt(o))}</option>`).join('')}</optgroup>`).join('')}</select>`;
+  else if(f.t==='chips')inp=`<div class="chips">${f.o.map(o=>`<button type="button" class="chip ${o[0]===v?'on':''}" data-c="${f.k}" data-v="${esc(o[0])}">${esc(opt(o))}</button>`).join('')}</div>`;
+  else if(f.t==='multi'){const a=Array.isArray(v)?v:[];inp=`<div class="chips">${f.o.map(o=>`<button type="button" class="chip ${a.includes(o[0])?'on':''}" data-mc="${f.k}" data-v="${esc(o[0])}">${esc(opt(o))}</button>`).join('')}</div>`}
+  else if(f.t==='mem')inp=`<select class="i" data-k="${f.k}"><option value="">— ${T('Select','ఎంచుకోండి')} —</option>${others.map(o=>`<option value="${o.id}" ${o.id===v?'selected':''}>${o.line_no}. ${esc(o.name||'')}</option>`).join('')}<option value="__none" ${v==='__none'?'selected':''}>${T('Not in household','ఈ కుటుంబంలో లేరు')}</option></select>`;
+  return `<div id="w_${f.k}"><label class="f">${q}${label(f)}${f.opt?` <span class="hint">(${T('optional','ఐచ్ఛికం')})</span>`:''}</label>${inp}${hint}<div class="err" id="e_${f.k}">${errs[f.k]||''}</div></div>`;
+ }
+ const missing=()=>ALLF.filter(f=>vis(f)&&!f.opt&&!(f.k==='dob')&&(d[f.k]==null||d[f.k]===''||(Array.isArray(d[f.k])&&!d[f.k].length)));
+ const invalid=()=>ALLF.filter(f=>vis(f)&&validate(f,d[f.k]));
+ function render(){
+  VIEW={render};
+  const N=SECTIONS.length;const s=si<N?SECTIONS[si]:null;
+  const steps=SECTIONS.map((x,i)=>`<button class="st ${i===si?'on':''} ${x.f.filter(vis).every(f=>f.opt||d[f.k]!=null&&d[f.k]!=='')?'dn':''}" data-s="${i}">${x.ic} ${T(x.en,x.te)}</button>`).join('')+`<button class="st ${si===N?'on':''}" data-s="${N}">✅ ${T('Review','సమీక్ష')}</button>`;
+  let body;
+  if(s){const fs=s.f.filter(vis);
+   body=`<div class="card"><div class="secT"><span class="ic">${s.ic}</span><h2>${T(s.en,s.te)}</h2></div>
+   ${s.na&&s.na(d)?`<p class="hint">${T('Not applicable for this person (only for ever-married women).','ఈ వ్యక్తికి వర్తించదు (వివాహిత స్త్రీలకు మాత్రమే).')}</p>`:fs.map(field).join('')}</div>`;
+  }else{const mi=missing(),iv=invalid();
+   body=`<div class="card"><div class="secT"><span class="ic">✅</span><h2>${T('Review & submit','సమీక్ష & సమర్పణ')}</h2></div>
+   <p><b>${esc(d.name||'—')}</b> · ${esc(d.rel||'')} · ${esc(d.sex||'')} · ${d.age??''}</p>
+   ${mi.length?`<p class="err">⚠️ ${T('Unanswered','సమాధానం ఇవ్వనివి')}: ${mi.map(f=>`<a href="#" data-go="${f.k}">${f.q||''} ${esc(label(f))}</a>`).join(', ')}</p>`:`<p style="color:var(--ok)">✔ ${T('All questions answered','అన్ని ప్రశ్నలకు సమాధానం ఇచ్చారు')}</p>`}
+   ${iv.length?`<p class="err">⚠️ ${T('Check','సరిచూడండి')}: ${iv.map(f=>esc(label(f))).join(', ')}</p>`:''}
+   <p class="hint">${T('“Save draft” keeps it for later. “Submit” marks this person complete.','“డ్రాఫ్ట్ సేవ్” తర్వాత పూర్తి చేయడానికి. “సమర్పించు” పూర్తైనట్లు గుర్తిస్తుంది.')}</p>
+   ${ex&&navigator.onLine?`<button class="btn bad full" id="delm">🗑 ${T('Delete this member','ఈ సభ్యుని తొలగించండి')}</button>`:''}</div>`;
+  }
+  const pct=Math.round(si/N*100);
+  shell(`${m.line_no}. ${esc(d.name||T('New member','కొత్త సభ్యుడు'))}`,`${T('H.No','ఇం.నం')} ${esc(h.house_no||'')} · ${esc(secName(h.sec_code))}`,
+   `<div class="steps">${steps}</div><div class="prog"><i style="width:${pct}%"></i></div>${body}
+   ${Object.entries(DL).map(([k,a])=>`<datalist id="dl_${k}">${a.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`).join('')}`,
+   {back:()=>{if(confirm(T('Leave without saving?','సేవ్ చేయకుండా వెళ్ళాలా?')))household(h.id)},
+    foot:`<div class="foot">${si>0?`<button class="btn sec" id="pv">← ${T('Back','వెనుకకు')}</button>`:''}
+    <button class="btn sec" id="dr">💾 ${T('Save draft','డ్రాఫ్ట్ సేవ్')}</button>
+    ${si<N?`<button class="btn" id="nx">${T('Next','తర్వాత')} →</button>`:`<button class="btn ok" id="sb">✔ ${T('Submit','సమర్పించు')}</button>`}</div>`});
+  bind();
+ }
+ function set(k,v){d[k]=v;
+  if(k==='dob'&&v){const b=new Date(v),n=new Date();let a=n.getFullYear()-b.getFullYear();if(n<new Date(n.getFullYear(),b.getMonth(),b.getDate()))a--;d.age=Math.max(0,a);const e=document.querySelector('[data-k=age]');if(e)e.value=d.age}
+  if(k==='aad'||k==='mob'){d[k]=String(v).replace(/\D/g,'')}
+  if(k==='voter'||k==='pass'){d[k]=String(v).toUpperCase()}
+ }
+ function bind(){
+  document.querySelectorAll('.st').forEach(b=>b.onclick=()=>{si=+b.dataset.s;render();scrollTo(0,0)});
+  document.querySelectorAll('[data-k]').forEach(e=>{
+   const f=ALLF.find(x=>x.k===e.dataset.k);
+   e.onchange=()=>{set(f.k,e.value);const er=validate(f,d[f.k]);errs[f.k]=er;$('#e_'+f.k).textContent=er;if(['sel','grp','mem','date','num'].includes(f.t))rerender()};
+   if(f.t==='text'||f.t==='tel')e.oninput=()=>{set(f.k,e.value)};
+  });
+  document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const k=b.dataset.c;d[k]=d[k]===b.dataset.v?'':b.dataset.v;rerender()});
+  document.querySelectorAll('[data-mc]').forEach(b=>b.onclick=()=>{const k=b.dataset.mc,f=ALLF.find(x=>x.k===k);let a=Array.isArray(d[k])?d[k]:[];
+   if(a.includes(b.dataset.v))a=a.filter(x=>x!==b.dataset.v);else if(a.length<f.max)a=[...a,b.dataset.v];else toast(T('Maximum 3','గరిష్ఠం 3'));d[k]=a;rerender()});
+  document.querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();si=SECTIONS.findIndex(s=>s.f.some(f=>f.k===a.dataset.go));render()});
+  const pv=$('#pv');if(pv)pv.onclick=()=>{si--;render();scrollTo(0,0)};
+  const nx=$('#nx');if(nx)nx.onclick=()=>{if(si===0&&!d.name){toast(T('Enter the name first','ముందుగా పేరు నమోదు చేయండి'));return}si++;render();scrollTo(0,0)};
+  $('#dr').onclick=()=>store('draft');
+  const sbt=$('#sb');if(sbt)sbt.onclick=()=>{if(missing().length||invalid().length){toast(T('Answer all questions first','ముందుగా అన్ని ప్రశ్నలకు సమాధానం ఇవ్వండి'));return}store('complete')};
+  const dm=$('#delm');if(dm)dm.onclick=async()=>{if(!confirm(T('Delete this member?','ఈ సభ్యుని తొలగించాలా?')))return;
+   const{error,count}=await sb.from('members').delete({count:'exact'}).eq('id',m.id);if(error||!count){toast(T('Only the person who created it or the admin can delete','సృష్టించిన వారు లేదా అడ్మిన్ మాత్రమే తొలగించగలరు'));return}household(h.id)};
+ }
+ function rerender(){const y=scrollY;render();scrollTo(0,y)}
+ async function store(st){
+  if(!d.name){toast(T('Enter the name first','ముందుగా పేరు నమోదు చేయండి'));si=0;return render()}
+  // clear answers of hidden questions so data stays clean
+  for(const f of ALLF)if(!vis(f)&&d[f.k]!==undefined)delete d[f.k];
+  const row={id:m.id,household_id:h.id,sec_code:h.sec_code,line_no:m.line_no,name:d.name.trim(),aadhaar:d.aad||null,mobile:d.mob||null,data:d,status:st};
+  try{const s=await save('members',row);
+   const all=[...mem.filter(x=>x.id!==m.id),row];
+   const hs=all.every(x=>x.status==='complete')?'complete':'draft';
+   if(hs!==h.status||m.line_no===1){await save('households',{id:h.id,sec_code:h.sec_code,house_no:h.house_no,locality:h.locality,address:h.address,landmark:h.landmark,head_name:m.line_no===1?row.name:h.head_name,status:hs})}
+   toast(s==='ok'?T('Saved','సేవ్ అయింది'):T('Saved on phone – will upload when online','ఫోన్‌లో సేవ్ – ఆన్‌లైన్‌లో అప్‌లోడ్'));household(h.id);
+  }catch(e){toast(e.message)}
+ }
+ render();
+}
+
+/* ---------- admin ---------- */
+async function admin(){
+ if(ME.role!=='admin')return home();
+ VIEW={render:admin};
+ shell(T('Admin dashboard','అడ్మిన్ డ్యాష్‌బోర్డ్'),T('All 35 secretariats','35 సచివాలయాలు'),
+ `<div class="card"><h2>💽 ${T('Database used','డేటాబేస్ వినియోగం')}</h2><div class="meter"><i id="mt" style="width:0"></i></div><p class="hint" id="mtx">…</p></div>
+ <div class="card"><h2>📊 ${T('Progress by secretariat','సచివాలయాల వారీ ప్రగతి')}</h2><div style="overflow:auto"><table class="t" id="tb"><tr><td>…</td></tr></table></div></div>
+ <div class="card"><h2>👥 ${T('Import staff logins from Excel','Excel నుండి సిబ్బంది లాగిన్లు')}</h2>
+ <p class="hint">${T('Upload the “Sachivalayam Secretaries Details” sheet (.xlsx). Columns needed: Secretariat Code, Employee Name, Designation, Mobile Number. Existing mobiles are updated, not duplicated.','“సచివాలయ కార్యదర్శుల వివరాలు” షీట్ (.xlsx) అప్‌లోడ్ చేయండి. కాలమ్‌లు: Secretariat Code, Employee Name, Designation, Mobile Number.')}</p>
+ <p class="hint">${T('Each new login gets its own random first password. After import, an Excel list of mobile + first password downloads – share each person their own password only.','ప్రతి కొత్త లాగిన్‌కు వేరే యాదృచ్ఛిక మొదటి పాస్‌వర్డ్. దిగుమతి తర్వాత మొబైల్ + పాస్‌వర్డ్ Excel డౌన్‌లోడ్ అవుతుంది – ప్రతి ఒక్కరికీ వారి పాస్‌వర్డ్ మాత్రమే ఇవ్వండి.')}</p>
+ <input type="file" id="xf" accept=".xlsx,.xls,.csv"><div id="imr" class="hint" style="margin-top:8px"></div></div>
+ <div class="card"><h2>🔑 ${T('Reset a staff password','సిబ్బంది పాస్‌వర్డ్ రీసెట్')}</h2>
+ <div class="row"><input class="i" id="rm" placeholder="${T('Mobile number','మొబైల్ నంబరు')}" inputmode="numeric"><button class="btn sec" id="rb">${T('Reset password','పాస్‌వర్డ్ రీసెట్')}</button></div><div id="rr" style="margin-top:8px;font-weight:700"></div></div>
+ <div class="card"><h2>⬇️ ${T('Backup / Export to Excel','Excel‌కు బ్యాకప్')}</h2><p class="hint">${T('Download every household and member. Do this every week and keep the file safe – it contains Aadhaar numbers.','అన్ని కుటుంబాలు, సభ్యులను డౌన్‌లోడ్ చేయండి. ప్రతి వారం చేయండి – ఇందులో ఆధార్ నంబర్లు ఉంటాయి, భద్రంగా ఉంచండి.')}</p>
+ <select class="i" id="xs"><option value="">${T('All secretariats','అన్ని సచివాలయాలు')}</option>${SECS.map(s=>`<option value="${s.code}">${esc(s.name)} (${s.code})</option>`).join('')}</select><br><br>
+ <button class="btn full" id="xb">⬇️ ${T('Download Excel','Excel డౌన్‌లోడ్')}</button><div id="xr" class="hint"></div></div>`,{back:home});
+ if(!navigator.onLine){$('#mtx').textContent=T('Internet needed','ఇంటర్నెట్ అవసరం');return}
+ sb.rpc('admin_stats').then(({data,error})=>{if(error){toast(error.message);return}
+  const p=Math.min(100,data.db_mb/500*100);$('#mt').style.width=p+'%';$('#mt').style.background=p>80?'var(--bad)':p>60?'var(--warn)':'var(--ok)';
+  $('#mtx').textContent=`${data.db_mb} MB / 500 MB (${p.toFixed(0)}%) · ${T('Staff logins','సిబ్బంది లాగిన్లు')}: ${data.staff}`;
+  const tot={staff:0,hh:0,mem:0,done:0};
+  $('#tb').innerHTML=`<tr><th>${T('Secretariat','సచివాలయం')}</th><th>${T('Staff','సిబ్బంది')}</th><th>${T('Households','కుటుంబాలు')}</th><th>${T('People','వ్యక్తులు')}</th><th>${T('Done','పూర్తి')}</th></tr>`+
+   data.by_sec.map(r=>{for(const k in tot)tot[k]+=r[k];return `<tr><td>${esc(r.name)}<br><small class="hint">${r.code}</small></td><td>${r.staff}</td><td>${r.hh}</td><td>${r.mem}</td><td>${r.done}</td></tr>`}).join('')+
+   `<tr style="font-weight:800"><td>${T('Total','మొత్తం')}</td><td>${tot.staff}</td><td>${tot.hh}</td><td>${tot.mem}</td><td>${tot.done}</td></tr>`;
+ });
+ $('#rb').onclick=async()=>{const mb=$('#rm').value.replace(/\D/g,'');if(mb.length!==10)return toast(T('Enter 10-digit mobile','10 అంకెల మొబైల్'));
+  const np=rpw();const{error}=await sb.rpc('admin_reset_pw',{p_mobile:mb,new_pw:np});
+  $('#rr').textContent=error?error.message:`${mb} → ${np}  (${T('tell this person; they must change it at sign in','ఈ వ్యక్తికి చెప్పండి; సైన్ ఇన్‌లో మార్చాలి')})`};
+ $('#xf').onchange=async e=>{const file=e.target.files[0];if(!file)return;
+  $('#imr').textContent=T('Reading file…','ఫైల్ చదువుతోంది…');await loadXLSX();
+  const wb=XLSX.read(await file.arrayBuffer());let rows=[];
+  for(const sn of wb.SheetNames){const a=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:''});
+   const hi=a.findIndex(r=>r.some(c=>/secretariat\s*code/i.test(c))&&r.some(c=>/mobile/i.test(c)));if(hi<0)continue;
+   const H=a[hi].map(c=>String(c).toLowerCase());const ci=re=>H.findIndex(c=>re.test(c));
+   const cc=ci(/secretariat\s*code/),cn=ci(/employee\s*name|^name/),cd=ci(/designation/),cm=ci(/mobile/);
+   for(const r of a.slice(hi+1)){const code=String(r[cc]).trim();if(!/^\d{8}$/.test(code))continue;rows.push({sec_code:code,name:String(r[cn]).trim(),designation:String(r[cd]).trim(),mobile:String(r[cm]).replace(/\D/g,'').slice(-10)})}}
+  if(!rows.length){$('#imr').textContent=T('No rows found. Check the column names.','వరుసలు కనబడలేదు. కాలమ్ పేర్లు సరిచూడండి.');return}
+  rows.forEach(r=>r.pw=rpw());let c=0,u=0,made=[];for(let i=0;i<rows.length;i+=40){$('#imr').textContent=`${T('Creating logins','లాగిన్లు సృష్టిస్తోంది')} ${i}/${rows.length}…`;
+   const{data,error}=await sb.rpc('admin_import_staff',{rows:rows.slice(i,i+40)});if(error){$('#imr').textContent=error.message;return}c+=data.created;u+=data.updated;made.push(...(data.new_mobiles||[]))}
+  const cred=rows.filter(r=>made.includes(r.mobile)).map(r=>({Secretariat:secName(r.sec_code),Name:r.name,Designation:r.designation,'Mobile (login)':r.mobile,'First password':r.pw}));
+  if(cred.length){const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(cred),'Logins');XLSX.writeFile(wb,`GTL_Census_logins_${new Date().toISOString().slice(0,10)}.xlsx`)}
+  $('#imr').innerHTML=`✔ ${T('New logins','కొత్త లాగిన్లు')}: <b>${c}</b> · ${T('Updated','అప్‌డేట్')}: <b>${u}</b> · ${T('Skipped (bad mobile/code)','వదిలేసినవి')}: <b>${rows.length-c-u}</b>`;admin()};
+ $('#xb').onclick=async()=>{await loadXLSX();const sc=$('#xs').value;const out={hh:[],mem:[]};
+  for(const t of ['households','members']){let from=0;for(;;){$('#xr').textContent=`${t} ${from}…`;let q=sb.from(t).select('*').order('created_at').range(from,from+999);if(sc)q=q.eq('sec_code',sc);
+   const{data,error}=await q;if(error){$('#xr').textContent=error.message;return}out[t==='households'?'hh':'mem'].push(...data);if(data.length<1000)break;from+=1000}}
+  const names=Object.fromEntries(out.mem.map(m=>[m.id,m.name]));const hmap=Object.fromEntries(out.hh.map(h=>[h.id,h]));
+  const keys=ALLF.map(f=>f.k);
+  const mrows=out.mem.map(m=>{const h=hmap[m.household_id]||{};const r={Secretariat:secName(m.sec_code),'House No':h.house_no,Locality:h.locality,Address:h.address,'Line No':m.line_no,Status:m.status};
+   for(const k of keys){let v=m.data[k];if(['spouse','f_mem','m_mem'].includes(k)&&v)v=v==='__none'?'Not in household':names[v]||v;if(Array.isArray(v))v=v.join('; ');const f=ALLF.find(x=>x.k===k);r[(f.q?f.q+' ':'')+f.en]=v??''}
+   r['Updated']=m.updated_at;return r});
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(mrows),'Members');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(out.hh.map(h=>({Secretariat:secName(h.sec_code),'House No':h.house_no,Locality:h.locality,Address:h.address,Landmark:h.landmark,Members:h.members_count,Status:h.status,Updated:h.updated_at}))),'Households');
+  XLSX.writeFile(wb,`GTL_Census_${sc||'All'}_${new Date().toISOString().slice(0,10)}.xlsx`);$('#xr').textContent=`✔ ${out.hh.length} ${T('households','కుటుంబాలు')}, ${out.mem.length} ${T('people','వ్యక్తులు')}`};
+}
+const rpw=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789',v=crypto.getRandomValues(new Uint32Array(8));return Array.from(v,x=>a[x%a.length]).join('')};
+function loadXLSX(){return window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';s.onload=ok;s.onerror=()=>{toast('Internet needed');no()};document.head.appendChild(s)})}
+
+/* ---------- install card ---------- */
+let deferred=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;installCard()});
+function installCard(){const c=$('#inst');if(!c)return;
+ if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return c.classList.add('hide');
+ c.classList.remove('hide');const ios=/iphone|ipad/i.test(navigator.userAgent);
+ $('#instb').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;c.classList.add('hide')}
+  else toast(ios?T('Tap Share → Add to Home Screen','షేర్ → Add to Home Screen నొక్కండి'):T('Chrome menu ⋮ → Install app / Add to Home screen','Chrome మెనూ ⋮ → Install app నొక్కండి'))};}
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js');
+
+boot();
+</script>
+</body>
+</html>
