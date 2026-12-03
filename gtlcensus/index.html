@@ -525,6 +525,14 @@ async function admin(){
  shell(T('Admin dashboard','అడ్మిన్ డ్యాష్‌బోర్డ్'),T('All 35 secretariats','35 సచివాలయాలు'),
  `<div class="card"><h2>💽 ${T('Database used','డేటాబేస్ వినియోగం')}</h2><div class="meter"><i id="mt" style="width:0"></i></div><p class="hint" id="mtx">…</p></div>
  <div class="card"><h2>📊 ${T('Progress by secretariat','సచివాలయాల వారీ ప్రగతి')}</h2><div style="overflow:auto"><table class="t" id="tb"><tr><td>…</td></tr></table></div></div>
+ <div class="card"><h2>➕ ${T('Add a staff login','సిబ్బంది లాగిన్ జోడించండి')}</h2>
+ <label class="f">${T('Name','పేరు')}</label><input class="i" id="an">
+ <label class="f">${T('Mobile number (login ID)','మొబైల్ నంబరు (లాగిన్ ఐడీ)')}</label><input class="i" id="am" inputmode="numeric" maxlength="10">
+ <label class="f">${T('Designation','హోదా')}</label><select class="i" id="ad2">${DESIGS.map(d=>`<option>${d}</option>`).join('')}</select>
+ <label class="f">${T('Secretariat','సచివాలయం')}</label><select class="i" id="as">${SECS.map(s=>`<option value="${s.code}" ${s.code===ME.sec_code?'selected':''}>${esc(s.name)} (${s.code})</option>`).join('')}</select>
+ <label class="f">${T('Role','పాత్ర')}</label><div class="chips"><button type="button" class="chip on" data-role="enumerator">${T('Surveyor','సర్వేయర్')}</button><button type="button" class="chip" data-role="admin">${T('Admin (sees all secretariats)','అడ్మిన్ (అన్ని సచివాలయాలు)')}</button></div>
+ <br><button class="btn full" id="ab">➕ ${T('Create login','లాగిన్ సృష్టించండి')}</button>
+ <div id="ar" style="margin-top:10px;font-weight:700"></div></div>
  <div class="card"><h2>👥 ${T('Import staff logins from Excel','Excel నుండి సిబ్బంది లాగిన్లు')}</h2>
  <p class="hint">${T('Upload the “Sachivalayam Secretaries Details” sheet (.xlsx). Columns needed: Secretariat Code, Employee Name, Designation, Mobile Number. Existing mobiles are updated, not duplicated.','“సచివాలయ కార్యదర్శుల వివరాలు” షీట్ (.xlsx) అప్‌లోడ్ చేయండి. కాలమ్‌లు: Secretariat Code, Employee Name, Designation, Mobile Number.')}</p>
  <p class="hint">${T('Each new login gets its own random first password. After import, an Excel list of mobile + first password downloads – share each person their own password only.','ప్రతి కొత్త లాగిన్‌కు వేరే యాదృచ్ఛిక మొదటి పాస్‌వర్డ్. దిగుమతి తర్వాత మొబైల్ + పాస్‌వర్డ్ Excel డౌన్‌లోడ్ అవుతుంది – ప్రతి ఒక్కరికీ వారి పాస్‌వర్డ్ మాత్రమే ఇవ్వండి.')}</p>
@@ -560,6 +568,15 @@ async function admin(){
   const cred=rows.filter(r=>made.includes(r.mobile)).map(r=>({Secretariat:secName(r.sec_code),Name:r.name,Designation:r.designation,'Mobile (login)':r.mobile,'First password':r.pw}));
   if(cred.length){const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(cred),'Logins');XLSX.writeFile(wb,`GTL_Census_logins_${new Date().toISOString().slice(0,10)}.xlsx`)}
   $('#imr').innerHTML=`✔ ${T('New logins','కొత్త లాగిన్లు')}: <b>${c}</b> · ${T('Updated','అప్‌డేట్')}: <b>${u}</b> · ${T('Skipped (bad mobile/code)','వదిలేసినవి')}: <b>${rows.length-c-u}</b>`;admin()};
+ let role='enumerator';document.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{role=b.dataset.role;document.querySelectorAll('[data-role]').forEach(x=>x.classList.toggle('on',x===b))});
+ $('#ab').onclick=async()=>{const mb=$('#am').value.replace(/\D/g,''),nm=$('#an').value.trim();
+  if(nm.length<2)return toast(T('Enter the name','పేరు నమోదు చేయండి'));if(!/^[6-9]\d{9}$/.test(mb))return toast(T('Enter 10-digit mobile','10 అంకెల మొబైల్'));
+  if(role==='admin'&&!confirm(T('Make this person an ADMIN? They will see all secretariats and Aadhaar data.','ఈ వ్యక్తిని అడ్మిన్ చేయాలా? అన్ని సచివాలయాలు, ఆధార్ డేటా చూడగలరు.')))return;
+  const pw=rpw();$('#ab').disabled=true;const{data,error}=await sb.rpc('admin_add_staff',{p_mobile:mb,p_name:nm,p_desig:$('#ad2').value,p_sec:$('#as').value,p_role:role,p_pw:pw});$('#ab').disabled=false;
+  if(error)return $('#ar').textContent=error.message;
+  if(data==='exists')return $('#ar').textContent=T('This mobile already has a login. Use “Reset password” below if needed.','ఈ మొబైల్‌కు ఇప్పటికే లాగిన్ ఉంది. అవసరమైతే కింద “పాస్‌వర్డ్ రీసెట్” వాడండి.');
+  $('#ar').innerHTML=`✔ ${T('Login created','లాగిన్ సృష్టించబడింది')}: <br>${esc(nm)} · ${mb} → <span style="font-size:18px;color:var(--p)">${pw}</span><br><small class="hint">${T('Give this first password to this person only. They must change it at first sign in.','ఈ మొదటి పాస్‌వర్డ్ ఈ వ్యక్తికి మాత్రమే ఇవ్వండి. మొదటి సైన్ ఇన్‌లో మార్చాలి.')}</small>`;
+  $('#an').value='';$('#am').value=''};
  $('#dlp').onclick=async()=>{await loadXLSX();const{data,error}=await sb.from('first_passwords').select('mobile,pw,staff(name,designation,sec_code)').order('mobile');
   if(error)return toast(error.message);if(!data.length)return toast(T('Everyone has set their own password','అందరూ సొంత పాస్‌వర్డ్ పెట్టారు'));
   const rows=data.map(r=>({Secretariat:secName(r.staff?.sec_code),Code:r.staff?.sec_code,Name:r.staff?.name,Designation:r.staff?.designation,'Mobile (login)':r.mobile,'First password':r.pw})).sort((a,b)=>(a.Code+a.Name).localeCompare(b.Code+b.Name));
@@ -576,6 +593,7 @@ async function admin(){
   XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(out.hh.map(h=>({Secretariat:secName(h.sec_code),'House No':h.house_no,Locality:h.locality,Address:h.address,Landmark:h.landmark,Members:h.members_count,Status:h.status,Updated:h.updated_at}))),'Households');
   XLSX.writeFile(wb,`GTL_Census_${sc||'All'}_${new Date().toISOString().slice(0,10)}.xlsx`);$('#xr').textContent=`✔ ${out.hh.length} ${T('households','కుటుంబాలు')}, ${out.mem.length} ${T('people','వ్యక్తులు')}`};
 }
+const DESIGS=['WARD ADMINISTRATIVE SECRETARY','WARD AMENITIES SECRETARY','WARD EDUCATION & DATA PROCESSING SECRETARY','WARD WELFARE & DEVELOPMENT SECRETARY','WARD PLANNING & REGULATION SECRETARY','WARD SANITATION & ENVIRONMENT SECRETARY','WARD REVENUE SECRETARY','WARD HEALTH SECRETARY','WARD WOMEN PROTECTION SECRETARY (MAHILA POLICE)','WARD ENERGY SECRETARY','COMMISSIONER','MUNICIPAL STAFF','OTHER'];
 const rpw=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789',v=crypto.getRandomValues(new Uint32Array(8));return Array.from(v,x=>a[x%a.length]).join('')};
 function loadXLSX(){return window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';s.onload=ok;s.onerror=()=>{toast('Internet needed');no()};document.head.appendChild(s)})}
 
