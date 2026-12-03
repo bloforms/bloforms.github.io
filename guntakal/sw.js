@@ -1,4 +1,4 @@
-const CACHE='guntakal-guide-v5';
+const CACHE='guntakal-guide-v6';
 const FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png'];
 const FONTS='https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;500;600&family=Public+Sans:wght@400;500;600;700;800&display=swap';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES).then(()=>c.add(FONTS).catch(()=>{}))).then(()=>self.skipWaiting()));});
