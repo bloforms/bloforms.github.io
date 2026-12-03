@@ -230,29 +230,6 @@
       `a² + b² = (a + b)² − 2ab\n= ${S}² − 2 × ${P} = ${S*S} − ${2*P} = ${ans}.`,
       `a² + b² = (a + b)² − 2ab`)});
 
-  add(A,'approx','Approximation',['Bank','SSC'],r=>{
-    const p=r.pick([20,25,40,50,60,75]),b=r.pick([400,600,800,1200,1600]),x=r.int(11,25),y=r.int(6,15);
-    const ans=p*b/100+x*y;const dp=()=>(r.int(1,4)/100)*(r.f()<.5?-1:1);
-    const P=(p+dp()).toFixed(2),B=(b+r.pick([1,-1,2,-2])),X=(x+dp()).toFixed(2),Y=(y+dp()).toFixed(2);
-    return Q(`Find the approximate value of ?\n${P}% of ${B} + ${X} × ${Y} ≈ ?`,
-      opts(r,ans,[ans+20,ans-15,ans+40,p*b/100],String),
-      `Round off: ${P}% ≈ ${p}%, ${B} ≈ ${b}, ${X} ≈ ${x}, ${Y} ≈ ${y}.\n${p}% of ${b} = ${p*b/100}\n${x} × ${y} = ${x*y}\nTotal ≈ ${ans}.`,
-      `Round every number to the nearest easy value before calculating`)});
-
-  add(A,'quad','Quadratic Equations',['Bank'],r=>{
-    let a1,a2,b1,b2;
-    const roots=()=>{const s=r.f()<.5?-1:1;return [s*r.int(1,9),(r.f()<.5?-1:1)*r.int(1,9)]};
-    [a1,a2]=roots();[b1,b2]=roots();
-    const eq=(v,p,q)=>{const s=-(p+q),pr=p*q;const t=(c,x)=>c===0?'':(c>0?' + ':' − ')+(Math.abs(c)===1&&x?'':Math.abs(c))+x;return `${v}²${t(s,v)}${t(pr,'')||''} = 0`};
-    const xs=[a1,a2],ys=[b1,b2];
-    let rel;const minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys);
-    if(minx===maxx&&miny===maxy&&minx===miny)rel='x = y';else if(minx>maxy)rel='x > y';else if(maxx<miny)rel='x < y';else if(minx>=maxy)rel='x ≥ y';else if(maxx<=miny)rel='x ≤ y';else rel='No relation can be established';
-    const all=['x > y','x < y','x ≥ y','x ≤ y','x = y','No relation can be established'];
-    const O=opts(r,rel,r.shuf(all.filter(s=>s!==rel)));
-    return Q(`Solve and find the relation between x and y:\nI. ${eq('x',a1,a2)}\nII. ${eq('y',b1,b2)}`,O,
-      `I. Roots of x: ${a1} and ${a2}\nII. Roots of y: ${b1} and ${b2}\nCompare every x with every y → ${rel}.`,
-      `Roots are the numbers whose sum = −(middle coefficient) and product = constant; just compare signs and sizes`)});
-
   // ---------------- REASONING ----------------
   const R=[];
 
@@ -269,18 +246,6 @@
       opts(r,ans,[ans+1,ans-2,ans+(s[5]-s[4]),ans+3],String),
       `Pattern: ${rule}.\nSo the next term = ${ans}.`,
       `First check differences; if they grow fast, check × and squares/cubes`)});
-
-  add(R,'wrongno','Wrong Number Series',['Bank','SSC'],r=>{
-    const type=r.int(0,2);let s=[],rule='';
-    if(type===0){const a=r.int(3,20),d=r.int(2,6),k=r.int(1,3);s=[a];for(let i=0;i<6;i++)s.push(s[i]+d+k*i);rule=`differences increase by ${k}`}
-    if(type===1){const a=r.int(2,9),m=2,c=r.int(1,4);s=[a];for(let i=0;i<6;i++)s.push(s[i]*m+c);rule=`each term × 2 + ${c}`}
-    if(type===2){const a=r.int(2,10);s=[a];for(let i=0;i<6;i++)s.push(s[i]*(i+1)+ (i%2?1:0));rule=`× 1, × 2 + 1, × 3, × 4 + 1, … (multiplier grows by 1, +1 on alternate steps)`}
-    const w=r.int(2,6);const right=s[w];const bad=right+r.pick([1,2,-1,3,-2,4]);const shown=s.slice();shown[w]=bad;
-    const others=r.shuf(shown.filter((_,i)=>i!==w&&i!==0)).slice(0,3);
-    return Q(`Find the wrong number in the series:\n${shown.join(', ')}`,
-      opts(r,bad,others,String),
-      `Rule: ${rule}.\nThe correct term should be ${right}, but ${bad} is given.\nSo ${bad} is wrong.`,
-      `Apply the rule from the first term forward; the first mismatch is the wrong number`)});
 
   add(R,'lseries','Letter Series',['SSC','Groups','Bank'],r=>{
     const type=r.int(0,2);let shown,ans,rule;
@@ -425,24 +390,6 @@
     return Q(`Statements:\n1. ${s1}\n2. ${s2}\nConclusions:\nI. ${c1}\nII. ${c2}`,
       opts(r,ans,pool.filter(x=>x!==ans)),E[ans],`All + All = All; All + No = No; Some + All = Some; Some + Some / Some + No (2nd) = no definite conclusion`)});
 
-  add(R,'ineq','Inequality',['Bank'],r=>{
-    const L=r.shuf(['A','B','C','D','E','F','G','H','K','M','P','R']).slice(0,5);
-    const ops=[];for(let i=0;i<4;i++)ops.push(r.pick(['>','≥','=','<','≤','>','<']));
-    const stmt=L.map((x,i)=>x+(i<4?' '+ops[i]+' ':'')).join('');
-    const rel=(i,j)=>{if(i>j){const x=rel(j,i);return x==='>'?'<':x==='<'?'>':x==='≥'?'≤':x==='≤'?'≥':x}
-      const seg=ops.slice(i,j);const up=seg.every(o=>['>','≥','='].includes(o)),dn=seg.every(o=>['<','≤','='].includes(o));
-      if(seg.every(o=>o==='='))return '=';if(up)return seg.includes('>')?'>':'≥';if(dn)return seg.includes('<')?'<':'≤';return null};
-    const test=(i,j,o)=>{const t=rel(i,j);if(!t)return false;if(o===t)return true;if(o==='≥'&&(t==='>'||t==='='))return false;if(o==='≤'&&(t==='<'||t==='='))return false;return false};
-    const mkc=()=>{let i,j;do{i=r.int(0,4);j=r.int(0,4)}while(i===j);const t=rel(i,j);if(t&&t!=='='&&r.f()<.55)return [i,j,t];const bad={'>':['≥'],'<':['≤'],'=':['≥','≤'],'≥':[],'≤':[]};const c=['>','<','≥','≤'].filter(x=>x!==t&&!(t&&bad[t].includes(x)));return [i,j,r.pick(c)]};
-    const c1=mkc(),c2=mkc();const t1=test(...c1),t2=test(...c2);
-    const ans=t1&&t2?'Both I and II follow':t1?'Only I follows':t2?'Only II follows':'Neither I nor II follows';
-    const pool=['Only I follows','Only II follows','Both I and II follow','Neither I nor II follows'];
-    const cs=c=>`${L[c[0]]} ${c[2]} ${L[c[1]]}`;
-    const why=c=>{const t=rel(c[0],c[1]);return `${cs(c)}: ${t?'actual relation is '+L[c[0]]+' '+t+' '+L[c[1]]:'no definite relation (signs face opposite ways)'} → ${test(...c)?'true':'false'}`};
-    return Q(`Statement: ${stmt}\nConclusions:\nI. ${cs(c1)}\nII. ${cs(c2)}`,
-      opts(r,ans,pool.filter(x=>x!==ans)),`${why(c1)}\n${why(c2)}\nSo: ${ans}.`,
-      `Follow the chain between the two letters: all signs in one direction → definite; any '>' or '<' makes it strict; opposite signs → no relation`)});
-
   add(R,'matrix','Missing Number',['SSC','Groups','Bank'],r=>{
     const RU=[['third = (first)² + second',(a,b)=>a*a+b],['third = (first + second) × 2',(a,b)=>(a+b)*2],['third = first × second + first',(a,b)=>a*b+a],['third = first² − second²',(a,b)=>a*a-b*b],['third = first × second − (first + second)',(a,b)=>a*b-a-b]];
     const [nm,f]=r.pick(RU);const rows=[];for(let i=0;i<3;i++){let a=r.int(3,9),b=r.int(1,a-1);rows.push([a,b,f(a,b)])}
@@ -494,7 +441,7 @@
   function gen(g,r){for(let i=0;i<20;i++){try{const x=g.fn(r);if(x&&x.o.length===4&&x.a>=0&&!x.o.some(s=>/NaN|undefined|Infinity/.test(s)))return Object.assign(x,{t:g.t,sec:g.sec,ex:g.ex,id:g.id})}catch(e){}}return null}
   function buildPaper(date){
     const r=RNG('AD25|'+date);const ar=r.shuf(ALL.filter(g=>g.sec==='Arithmetic')),re=r.shuf(ALL.filter(g=>g.sec==='Reasoning'));
-    const out=[];for(const g of ar){if(out.length>=12)break;const x=gen(g,r);if(x)out.push(x)}
+    const out=[];for(const g of ar){if(out.length>=17)break;const x=gen(g,r);if(x)out.push(x)}
     for(const g of re){if(out.length>=25)break;const x=gen(g,r);if(x)out.push(x)}
     return out;
   }
