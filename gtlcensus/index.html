@@ -139,22 +139,22 @@ const SECTIONS=[
 {ic:'👤',en:'Personal details',te:'వ్యక్తిగత వివరాలు',f:[
  {k:'name',q:'1',en:'Name of the person',te:'వ్యక్తి పేరు',t:'text',h:['Start with Head of Household','కుటుంబ యజమానితో ప్రారంభించండి']},
  {k:'rel',q:'2',en:'Relationship to head',te:'యజమానితో సంబంధం',t:'sel',o:REL},
- {k:'sex',q:'3',en:'Sex',te:'లింగం',t:'chips',o:SEX},
+ {k:'sex',q:'3',en:'Sex',te:'లింగం',t:'sel',o:SEX},
  {k:'dob',q:'4a',en:'Date of Birth',te:'పుట్టిన తేదీ',t:'date',opt:1,h:['If not known, leave blank and enter age','తెలియకపోతే ఖాళీగా ఉంచి వయస్సు నమోదు చేయండి']},
  {k:'age',q:'4b',en:'Age (completed years)',te:'వయస్సు (పూర్తయిన సంవత్సరాలు)',t:'num',max:120},
- {k:'mar',q:'5',en:'Current Marital Status',te:'ప్రస్తుత వైవాహిక స్థితి',t:'chips',o:MAR},
+ {k:'mar',q:'5',en:'Current Marital Status',te:'ప్రస్తుత వైవాహిక స్థితి',t:'sel',o:MAR},
  {k:'agemar',q:'6',en:'Age at Marriage',te:'వివాహ సమయంలో వయస్సు',t:'num',max:99,s:everMarried},
  {k:'spouse',q:'7',en:'Spouse Name',te:'జీవిత భాగస్వామి పేరు',t:'mem',s:d=>d.mar==='Currently Married',h:['Pick from household, or choose “Not in household” and type','కుటుంబ సభ్యుల నుండి ఎంచుకోండి, లేకపోతే పేరు రాయండి']},
  {k:'spouse_name',en:'Spouse name (not in household)',te:'భాగస్వామి పేరు',t:'text',s:d=>d.mar==='Currently Married'&&d.spouse==='__none'},
  {k:'nat',q:'8',en:'Nationality as declared',te:'జాతీయత',t:'chips',o:NAT},
- {k:'nat_other',en:'Country name',te:'దేశం పేరు',t:'text',dl:'countries',s:d=>d.nat==='Any other Country'},
- {k:'relig',q:'9',en:'Religion',te:'మతం',t:'chips',o:RELIG},
+ {k:'nat_other',en:'Country name',te:'దేశం పేరు',t:'dsel',dl:'countries',s:d=>d.nat==='Any other Country'},
+ {k:'relig',q:'9',en:'Religion',te:'మతం',t:'sel',o:RELIG},
  {k:'relig_other',en:'Name of the Religion',te:'మతం పేరు',t:'text',s:d=>d.relig==='Other'}]},
 {ic:'👪',en:'Caste & Parents',te:'కులం & తల్లిదండ్రులు',f:[
  {k:'sc',q:'10a',en:'Is this person Scheduled Caste (SC)?',te:'ఈ వ్యక్తి షెడ్యూల్డ్ కులం (SC)నా?',t:'chips',o:YN,s:scOk,h:['SC only among Hindus, Sikhs and Buddhists','SC హిందూ, సిక్కు, బౌద్ధులలో మాత్రమే']},
- {k:'sc_name',en:'Name of the Scheduled Caste',te:'షెడ్యూల్డ్ కులం పేరు',t:'text',dl:'scs',s:d=>scOk(d)&&d.sc==='Yes'},
+ {k:'sc_name',en:'Name of the Scheduled Caste',te:'షెడ్యూల్డ్ కులం పేరు',t:'dsel',dl:'scs',s:d=>scOk(d)&&d.sc==='Yes'},
  {k:'st',q:'10b',en:'Is this person Scheduled Tribe (ST)?',te:'ఈ వ్యక్తి షెడ్యూల్డ్ తెగ (ST)నా?',t:'chips',o:YN,s:d=>!(scOk(d)&&d.sc==='Yes')},
- {k:'st_name',en:'Name of the Scheduled Tribe',te:'షెడ్యూల్డ్ తెగ పేరు',t:'text',dl:'sts',s:d=>!(scOk(d)&&d.sc==='Yes')&&d.st==='Yes'},
+ {k:'st_name',en:'Name of the Scheduled Tribe',te:'షెడ్యూల్డ్ తెగ పేరు',t:'dsel',dl:'sts',s:d=>!(scOk(d)&&d.sc==='Yes')&&d.st==='Yes'},
  {k:'caste_opt',q:'10c',en:'If not SC/ST',te:'SC/ST కాకపోతే',t:'chips',o:CASTEOPT,s:d=>!(scOk(d)&&d.sc==='Yes')&&d.st==='No'},
  {k:'caste',en:'Name of the Caste',te:'కులం పేరు',t:'text',s:d=>d.st==='No'&&d.caste_opt==='Enter name of the Caste'&&!(scOk(d)&&d.sc==='Yes')},
  {k:'f_mem',q:'11',en:"Father's Particulars",te:'తండ్రి వివరాలు',t:'mem',h:['If father is in this household select him, else choose “Not in household”','తండ్రి ఈ కుటుంబంలో ఉంటే ఎంచుకోండి']},
@@ -170,9 +170,9 @@ const SECTIONS=[
 {ic:'🗣️',en:'Disability & Languages',te:'వైకల్యం & భాషలు',f:[
  {k:'dis',q:'13a',en:'Does this person have any disability?',te:'ఈ వ్యక్తికి ఏదైనా వైకల్యం ఉందా?',t:'chips',o:YN},
  {k:'dis_t',q:'13b',en:'Type of disability (maximum 3)',te:'వైకల్యం రకం (గరిష్ఠం 3)',t:'multi',max:3,o:DIS,s:d=>d.dis==='Yes'},
- {k:'mt',q:'14a',en:'Mother tongue',te:'మాతృభాష',t:'text',dl:'langs'},
- {k:'l2',q:'14b',en:'Other language 1 (most proficient)',te:'ఇతర భాష 1',t:'text',dl:'langs',opt:1},
- {k:'l3',q:'14c',en:'Other language 2',te:'ఇతర భాష 2',t:'text',dl:'langs',opt:1}]},
+ {k:'mt',q:'14a',en:'Mother tongue',te:'మాతృభాష',t:'dsel',dl:'langs'},
+ {k:'l2',q:'14b',en:'Other language 1 (most proficient)',te:'ఇతర భాష 1',t:'dsel',dl:'langs',opt:1},
+ {k:'l3',q:'14c',en:'Other language 2',te:'ఇతర భాష 2',t:'dsel',dl:'langs',opt:1}]},
 {ic:'🎓',en:'Literacy & Education',te:'అక్షరాస్యత & విద్య',f:[
  {k:'lit',q:'15a',en:'Literacy Status (age 7 & above)',te:'అక్షరాస్యత (7 సంవత్సరాలు పైబడినవారు)',t:'chips',o:O([['Literate','అక్షరాస్యులు'],['Illiterate','నిరక్షరాస్యులు']]),s:d=>ageOf(d)==null||ageOf(d)>=7},
  {k:'dlit',q:'15b',en:'Digitally literate?',te:'డిజిటల్ అక్షరాస్యులా?',t:'chips',o:YN,s:d=>d.lit==='Literate'},
@@ -181,12 +181,12 @@ const SECTIONS=[
  {k:'edu_class',en:'Which class (1–12)?',te:'ఏ తరగతి (1–12)?',t:'num',max:12,s:d=>d.lit==='Literate'&&d.edu==='Class 1 – 12'},
  {k:'stream',q:'17b',en:'Stream/Discipline (Class 11 or higher)',te:'స్ట్రీమ్/విభాగం (11వ తరగతి లేదా పైన)',t:'sel',o:STREAM,s:d=>d.lit==='Literate'&&higherEdu(d)}]},
 {ic:'💼',en:'Work',te:'పని వివరాలు',f:[
- {k:'work',q:'18',en:'Worked any time during last year',te:'గత సంవత్సరం ఎప్పుడైనా పని చేశారా',t:'chips',o:WORK},
+ {k:'work',q:'18',en:'Worked any time during last year',te:'గత సంవత్సరం ఎప్పుడైనా పని చేశారా',t:'sel',o:WORK},
  {k:'ecat',q:'19',en:'Category of economic activity',te:'ఆర్థిక కార్యకలాపాల వర్గం',t:'sel',o:ECAT,s:worker},
  {k:'occ',q:'20',en:'Occupation (actual work done)',te:'వృత్తి (చేసే అసలు పని)',t:'text',s:hhiOrOther},
  {k:'ind',q:'21',en:'Nature of industry, trade or service',te:'పరిశ్రమ/వ్యాపారం/సేవ స్వభావం',t:'text',s:hhiOrOther},
- {k:'cow',q:'22',en:'Class of worker',te:'కార్మికుని తరగతి',t:'chips',o:COW,s:hhiOrOther},
- {k:'nonec',q:'23',en:'Non-economic activity',te:'ఆర్థికేతర కార్యకలాపం',t:'chips',o:NONEC,s:d=>['Marginal worker','Semi-marginal worker','Non-worker'].includes(d.work)},
+ {k:'cow',q:'22',en:'Class of worker',te:'కార్మికుని తరగతి',t:'sel',o:COW,s:hhiOrOther},
+ {k:'nonec',q:'23',en:'Non-economic activity',te:'ఆర్థికేతర కార్యకలాపం',t:'sel',o:NONEC,s:d=>['Marginal worker','Semi-marginal worker','Non-worker'].includes(d.work)},
  {k:'seek',q:'24',en:'Seeking or available for work',te:'పని కోసం చూస్తున్నారా',t:'chips',o:SEEK,s:d=>['Marginal worker','Semi-marginal worker','Non-worker'].includes(d.work)},
  {k:'dist',q:'25a(i)',en:'One-way distance to place of work (Km)',te:'పని ప్రదేశానికి దూరం (కి.మీ.)',t:'num',max:999,s:otherW},
  {k:'tt_h',q:'25a(ii)',en:'Travel time – hours',te:'ప్రయాణ సమయం – గంటలు',t:'num',max:24,s:otherW},
@@ -195,22 +195,22 @@ const SECTIONS=[
 {ic:'🧭',en:'Migration & Address',te:'వలస & చిరునామా',f:[
  {k:'born_out',q:'26',en:'Born outside this village/town (Guntakal)?',te:'ఈ పట్టణం (గుంతకల్లు) బయట జన్మించారా?',t:'chips',o:YN},
  {k:'b_w',en:'Birth place',te:'జన్మస్థలం',t:'chips',o:WHERE,s:d=>d.born_out==='Yes'},
- {k:'b_state',en:'State',te:'రాష్ట్రం',t:'text',dl:'states',s:d=>d.born_out==='Yes'&&d.b_w==='Within India'},
- {k:'b_dist',en:'District',te:'జిల్లా',t:'text',dl:'apd',s:d=>d.born_out==='Yes'&&d.b_w==='Within India'},
+ {k:'b_state',en:'State',te:'రాష్ట్రం',t:'dsel',dl:'states',s:d=>d.born_out==='Yes'&&d.b_w==='Within India'},
+ {k:'b_dist',en:'District',te:'జిల్లా',t:'dsel',dl:d=>d.b_state==='Andhra Pradesh'?'apd':null,s:d=>d.born_out==='Yes'&&d.b_w==='Within India'},
  {k:'b_vill',en:'Village/Town (with locality)',te:'గ్రామం/పట్టణం',t:'text',s:d=>d.born_out==='Yes'&&d.b_w==='Within India'},
- {k:'b_country',en:'Country',te:'దేశం',t:'text',dl:'countries',s:d=>d.born_out==='Yes'&&d.b_w==='Outside India'},
+ {k:'b_country',en:'Country',te:'దేశం',t:'dsel',dl:'countries',s:d=>d.born_out==='Yes'&&d.b_w==='Outside India'},
  {k:'migr',q:'27',en:'Has this person come to this town from elsewhere?',te:'ఈ వ్యక్తి వేరే చోట నుండి ఈ పట్టణానికి వచ్చారా?',t:'chips',o:YN},
  {k:'l_w',q:'27a',en:'Place of last residence',te:'చివరి నివాస స్థలం',t:'chips',o:WHERE,s:d=>d.migr==='Yes'},
- {k:'l_state',en:'State',te:'రాష్ట్రం',t:'text',dl:'states',s:d=>d.migr==='Yes'&&d.l_w==='Within India'},
- {k:'l_dist',en:'District',te:'జిల్లా',t:'text',dl:'apd',s:d=>d.migr==='Yes'&&d.l_w==='Within India'},
+ {k:'l_state',en:'State',te:'రాష్ట్రం',t:'dsel',dl:'states',s:d=>d.migr==='Yes'&&d.l_w==='Within India'},
+ {k:'l_dist',en:'District',te:'జిల్లా',t:'dsel',dl:d=>d.l_state==='Andhra Pradesh'?'apd':null,s:d=>d.migr==='Yes'&&d.l_w==='Within India'},
  {k:'l_vill',en:'Village/Town (with locality)',te:'గ్రామం/పట్టణం',t:'text',s:d=>d.migr==='Yes'&&d.l_w==='Within India'},
- {k:'l_country',en:'Country',te:'దేశం',t:'text',dl:'countries',s:d=>d.migr==='Yes'&&d.l_w==='Outside India'},
+ {k:'l_country',en:'Country',te:'దేశం',t:'dsel',dl:'countries',s:d=>d.migr==='Yes'&&d.l_w==='Outside India'},
  {k:'l_ru',q:'27b',en:'Status of last residence at time of migration',te:'వలస సమయంలో చివరి నివాసం',t:'chips',o:RU,s:d=>d.migr==='Yes'},
  {k:'reason',q:'28',en:'Reason for migration',te:'వలసకు కారణం',t:'sel',o:REASON,s:d=>d.migr==='Yes'},
  {k:'dur',q:'29',en:'Years of stay in this town since migration (00 if less than a year)',te:'వలస తర్వాత ఇక్కడ ఉన్న సంవత్సరాలు (ఏడాది లోపు అయితే 00)',t:'num',max:120,s:d=>d.migr==='Yes'},
  {k:'perm',q:'30',en:'Permanent Residential Address',te:'శాశ్వత నివాస చిరునామా',t:'chips',o:PERM},
- {k:'p_state',en:'State (or Country if outside India)',te:'రాష్ట్రం (విదేశమైతే దేశం)',t:'text',dl:'states',s:d=>d.perm==='Different'},
- {k:'p_dist',en:'District',te:'జిల్లా',t:'text',dl:'apd',s:d=>d.perm==='Different'},
+ {k:'p_state',en:'State (or Country if outside India)',dlx:'countries',te:'రాష్ట్రం (విదేశమైతే దేశం)',t:'dsel',dl:'states',s:d=>d.perm==='Different'},
+ {k:'p_dist',en:'District',te:'జిల్లా',t:'dsel',dl:d=>d.p_state==='Andhra Pradesh'?'apd':null,s:d=>d.perm==='Different'},
  {k:'p_town',en:'Town/Village',te:'పట్టణం/గ్రామం',t:'text',s:d=>d.perm==='Different'},
  {k:'p_house',en:'House Number & Locality',te:'ఇంటి నంబరు & ప్రాంతం',t:'text',s:d=>d.perm==='Different'}]},
 {ic:'🍼',en:'Fertility',te:'సంతానోత్పత్తి',na:d=>!isWoman(d),f:[
@@ -222,7 +222,7 @@ const SECTIONS=[
  {k:'ly_s',en:'Born alive during last one year – Sons',te:'గత ఏడాదిలో జన్మించిన – కుమారులు',t:'num',max:5,s:d=>d.sex==='Female'&&d.mar==='Currently Married'}]},
 {ic:'🪪',en:'Other particulars',te:'ఇతర వివరాలు',f:[
  {k:'cov',q:'34',en:'Covid-19 vaccination taken?',te:'కోవిడ్-19 టీకా తీసుకున్నారా?',t:'chips',o:YN},
- {k:'cov_place',en:'Place of vaccination (State/District or Country)',te:'టీకా తీసుకున్న ప్రదేశం',t:'text',dl:'states',s:d=>d.cov==='Yes'},
+ {k:'cov_place',en:'Place of vaccination (State/District or Country)',te:'టీకా తీసుకున్న ప్రదేశం',t:'dsel',dl:'states',s:d=>d.cov==='Yes'},
  {k:'bank',q:'35',en:'Total number of Bank Accounts',te:'మొత్తం బ్యాంకు ఖాతాలు',t:'num',max:9},
  {k:'mob_y',q:'36',en:'Mobile Number available?',te:'మొబైల్ నంబరు ఉందా?',t:'chips',o:YN},
  {k:'mob',en:'Mobile number',te:'మొబైల్ నంబరు',t:'tel',v:'mob',s:d=>d.mob_y==='Yes'},
@@ -433,7 +433,7 @@ function member(h,mem,mid){
  const m=ex?JSON.parse(JSON.stringify(ex)):{id:uid(),household_id:h.id,sec_code:h.sec_code,line_no:(mem.reduce((a,x)=>Math.max(a,x.line_no||0),0)+1),data:{},status:'draft'};
  const d=m.data;if(!ex&&m.line_no===1)d.rel='Head';if(!ex&&!d.nat)d.nat='India';
  const others=mem.filter(x=>x.id!==m.id);
- let si=0;const errs={};
+ let si=0;const errs={};const OTH={};
  const vis=f=>!f.s||f.s(d);
  const label=f=>T(f.en,f.te);
  const opt=o=>T(o[0],o[1]);
@@ -442,6 +442,11 @@ function member(h,mem,mid){
   const hint=f.h?`<div class="hint">${T(f.h[0],f.h[1])}</div>`:'';
   let inp='';
   if(f.t==='text'||f.t==='tel')inp=`<input class="i" data-k="${f.k}" value="${esc(v)}" ${f.t==='tel'?'inputmode="numeric" maxlength="12"':''} ${f.dl?`list="dl_${f.dl}"`:''} autocomplete="off">`;
+  else if(f.t==='dsel'){const key=typeof f.dl==='function'?f.dl(d):f.dl;
+   if(!key)inp=`<input class="i" data-k="${f.k}" value="${esc(v)}" autocomplete="off">`;
+   else{const list=[...DL[key],...(f.dlx?DL[f.dlx]:[])].filter((x,i,a)=>x!=='Other'&&a.indexOf(x)===i);const inL=list.includes(v);const oth=OTH[f.k]||(v&&!inL);
+    inp=`<select class="i" data-dk="${f.k}"><option value="">— ${T('Select','ఎంచుకోండి')} —</option>${list.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}<option value="__o" ${oth?'selected':''}>${T('Other – type','ఇతర – టైప్ చేయండి')}</option></select>`+
+    (oth?`<input class="i" style="margin-top:6px" data-k="${f.k}" value="${esc(inL?'':v)}" placeholder="${T('Type here','ఇక్కడ టైప్ చేయండి')}" autocomplete="off">`:'')}}
   else if(f.t==='num')inp=`<input class="i" data-k="${f.k}" value="${esc(v)}" inputmode="numeric" type="number" min="0" ${f.max!=null?`max="${f.max}"`:''}>`;
   else if(f.t==='date')inp=`<input class="i" data-k="${f.k}" value="${esc(v)}" type="date" max="${new Date().toISOString().slice(0,10)}">`;
   else if(f.t==='sel')inp=`<select class="i" data-k="${f.k}"><option value="">— ${T('Select','ఎంచుకోండి')} —</option>${f.o.map(o=>`<option value="${esc(o[0])}" ${o[0]===v?'selected':''}>${esc(opt(o))}</option>`).join('')}</select>`;
@@ -491,6 +496,8 @@ function member(h,mem,mid){
    e.onchange=()=>{set(f.k,e.value);const er=validate(f,d[f.k]);errs[f.k]=er;$('#e_'+f.k).textContent=er;if(['sel','grp','mem','date','num'].includes(f.t))rerender()};
    if(f.t==='text'||f.t==='tel')e.oninput=()=>{set(f.k,e.value)};
   });
+  document.querySelectorAll('[data-dk]').forEach(e=>e.onchange=()=>{const k=e.dataset.dk;if(e.value==='__o'){OTH[k]=1;d[k]=''}else{OTH[k]=0;d[k]=e.value}
+   if(/_state$/.test(k)){const dk=k.replace('_state','_dist');if(d[dk]!==undefined){d[dk]='';OTH[dk]=0}}rerender();const t=document.querySelector(`[data-k="${k}"]`);if(t&&OTH[k])t.focus()});
   document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const k=b.dataset.c;d[k]=d[k]===b.dataset.v?'':b.dataset.v;rerender()});
   document.querySelectorAll('[data-mc]').forEach(b=>b.onclick=()=>{const k=b.dataset.mc,f=ALLF.find(x=>x.k===k);let a=Array.isArray(d[k])?d[k]:[];
    if(a.includes(b.dataset.v))a=a.filter(x=>x!==b.dataset.v);else if(a.length<f.max)a=[...a,b.dataset.v];else toast(T('Maximum 3','గరిష్ఠం 3'));d[k]=a;rerender()});
