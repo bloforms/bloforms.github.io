@@ -154,6 +154,29 @@ select{background:var(--surface);border:1px solid var(--line);border-radius:8px;
 footer{color:var(--muted);font-size:12.5px;padding:10px 0 34px}
 footer p{margin:0 0 8px}
 .credit{font-weight:650;color:var(--ink)}
+.menubtn{flex:0 0 auto;color:var(--ink)}
+.dscrim{position:fixed;inset:0;background:rgba(5,15,25,.45);z-index:29}
+.drawer{position:fixed;top:0;bottom:0;left:0;width:min(300px,86vw);background:var(--surface);border-right:1px solid var(--line);z-index:30;overflow-y:auto;transform:translateX(-102%);transition:transform .22s ease;padding:calc(10px + env(safe-area-inset-top,0px)) 0 calc(20px + env(safe-area-inset-bottom,0px));box-shadow:4px 0 24px rgba(0,0,0,.18)}
+.drawer.open{transform:none}
+.dhead{display:flex;align-items:center;justify-content:space-between;padding:4px 14px 10px;border-bottom:1px solid var(--line)}
+.dhead b{font-size:17px}
+.dhead button{border:0;background:var(--bg);border-radius:50%;width:34px;height:34px;font-size:17px;cursor:pointer}
+.dgrp{padding:12px 14px 4px;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.dgrp .te{text-transform:none;letter-spacing:0;font-weight:500;margin-left:5px}
+.ditem{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;padding:8px 14px;cursor:pointer;border-left:4px solid transparent}
+.ditem:hover{background:var(--bg)}
+.ditem[aria-current="true"]{background:var(--accent-soft);border-left-color:var(--accent)}
+.ditem .di{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:17px;flex:none}
+.ditem .dn{flex:1;min-width:0;line-height:1.2}
+.ditem .dn span{display:block;font-weight:600;font-size:14px}
+.ditem .dn small{display:block;font-family:var(--font-te);color:var(--muted);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ditem .dc{font-size:12px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+@media (min-width:1100px){
+  .drawer{transform:none;box-shadow:none;width:280px;z-index:6}
+  .dscrim,.menubtn,.dhead button{display:none!important}
+  body{padding-left:280px}
+}
+@media (prefers-reduced-motion:reduce){.drawer{transition:none}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:14px;z-index:40}
 </style>
 </head>
@@ -174,6 +197,7 @@ footer p{margin:0 0 8px}
 
 <nav class="tabs pad" aria-label="Sections">
   <div class="inner" role="tablist">
+    <button class="tab menubtn" id="menuBtn" type="button" aria-label="Open category menu" aria-controls="drawer" aria-expanded="false">☰ Menu</button>
     <button class="tab" role="tab" data-tab="home" aria-selected="true">🏠 Categories</button>
     <button class="tab" role="tab" data-tab="all" aria-selected="false">📋 All places</button>
     <button class="tab" role="tab" data-tab="mine" aria-selected="false">⭐ My places</button>
@@ -277,6 +301,8 @@ footer p{margin:0 0 8px}
 </div>
 </main>
 
+<div class="dscrim" id="dscrim" hidden></div>
+<aside class="drawer" id="drawer" aria-label="Category menu"></aside>
 <div class="scrim" id="scrim" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Place details"></div></div>
 <div class="toast" id="toast" hidden></div>
 
@@ -385,6 +411,20 @@ function renderGroups(){
     var cs=CATS.filter(function(c){return c.grp===g[0]&&(c.id!=="other"||countCat("other"));});
     return '<div class="group"><h2>'+esc(g[1])+'<span class="te">'+esc(g[2])+'</span></h2><div class="cats">'+cs.map(function(c){
       return '<button type="button" class="tile" data-cat="'+c.id+'"><span class="ic" style="background:'+c.color+'22">'+c.ic+'</span><span class="en">'+esc(c.en)+'<span class="ct">'+countCat(c.id)+'</span></span><span class="tt">'+esc(c.te)+'</span></button>';}).join("")+"</div></div>";}).join("");}
+
+/* ---------- left menu ---------- */
+function renderDrawer(){
+  var cur=S.tab==="list"?(S.cat||(S.q?"":"__all")):(S.tab==="mine"?"__mine":"__home");
+  function item(id,ic,color,en,te,n){return '<button type="button" class="ditem" data-dcat="'+id+'" aria-current="'+(cur===id)+'"><span class="di" style="background:'+color+'22">'+ic+'</span><span class="dn"><span>'+esc(en)+'</span><small>'+esc(te)+'</small></span>'+(n!=null?'<span class="dc">'+n+'</span>':"")+"</button>";}
+  var h='<div class="dhead"><b>Categories</b><button type="button" id="dclose" aria-label="Close menu">✕</button></div>';
+  h+=item("__home","🏠","#0B5FA5","Home","హోమ్",null)+item("__all","📋","#0B5FA5","All places","అన్ని ప్రదేశాలు",DATA.length)+item("__mine","⭐","#D4A017","My places","నా ప్రదేశాలు",MINE.length);
+  GROUPS.forEach(function(g){
+    var cs=CATS.filter(function(c){return c.grp===g[0]&&(c.id!=="other"||countCat("other"));});
+    h+='<div class="dgrp">'+esc(g[1])+'<span class="te">'+esc(g[2])+"</span></div>"+cs.map(function(c){return item(c.id,c.ic,c.color,c.en,c.te,countCat(c.id));}).join("");});
+  $("drawer").innerHTML=h;}
+function openDrawer(){$("drawer").classList.add("open");$("dscrim").hidden=false;$("menuBtn").setAttribute("aria-expanded","true");var a=$("drawer").querySelector('[aria-current="true"]');if(a)a.scrollIntoView({block:"center"});}
+function closeDrawer(){$("drawer").classList.remove("open");$("dscrim").hidden=true;$("menuBtn").setAttribute("aria-expanded","false");}
+$("menuBtn").onclick=openDrawer;$("dscrim").onclick=closeDrawer;
 
 /* ---------- list ---------- */
 function rateHtml(d){
@@ -502,7 +542,7 @@ function openSheet(d){
   if(S.tab==="list"){renderList();buildMap();}}
 function closeSheet(){$("scrim").hidden=true;document.body.style.overflow="";}
 $("scrim").addEventListener("click",function(e){if(e.target===this)closeSheet();});
-document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSheet();});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeSheet();closeDrawer();}});
 
 /* ---------- navigation ---------- */
 function show(tab){
@@ -512,7 +552,8 @@ function show(tab){
   for(var i=0;i<t.length;i++){var v=t[i].getAttribute("data-tab");t[i].setAttribute("aria-selected",(v===tab&&tab!=="list")||(tab==="list"&&v==="all"&&!S.cat&&!S.q));}
   if(tab==="list"){renderHead();renderAreas();renderList();buildMap();fitVisible();applyView();}
   if(tab==="mine")renderMine();
-  if(tab==="home")renderGroups();}
+  if(tab==="home")renderGroups();
+  renderDrawer();}
 function openCat(id){S.cat=id;S.q="";$("q").value="";$("qx").hidden=true;S.area="all";S.sel=null;show("list");window.scrollTo(0,$("listview").offsetTop-60);
   try{history.pushState({v:1},"");}catch(e){}}
 window.addEventListener("popstate",function(){if(!$("scrim").hidden){closeSheet();return;}if(S.tab!=="home"){S.cat=null;S.q="";$("q").value="";show("home");}});
@@ -520,6 +561,13 @@ window.addEventListener("popstate",function(){if(!$("scrim").hidden){closeSheet(
 document.addEventListener("click",function(e){
   var t=e.target;if(!t.closest)return;
   var el;
+  if(t.closest("#dclose")){closeDrawer();return;}
+  if((el=t.closest(".ditem"))){var dc=el.getAttribute("data-dcat");closeDrawer();
+    if(dc==="__home"){S.cat=null;S.q="";$("q").value="";$("qx").hidden=true;show("home");window.scrollTo(0,0);}
+    else if(dc==="__all"){S.cat=null;S.q="";$("q").value="";$("qx").hidden=true;S.area="all";show("list");window.scrollTo(0,$("listview").offsetTop-60);}
+    else if(dc==="__mine"){S.cat=null;show("mine");window.scrollTo(0,$("mine").offsetTop-60);}
+    else openCat(dc);
+    return;}
   if((el=t.closest(".tile"))){openCat(el.getAttribute("data-cat"));return;}
   if((el=t.closest(".tab"))){var v=el.getAttribute("data-tab");if(v==="all"){S.cat=null;S.q="";$("q").value="";show("list");}else{S.cat=null;show(v);}return;}
   if(t.closest("[data-back]")){S.cat=null;S.q="";$("q").value="";$("qx").hidden=true;show("home");return;}
@@ -530,7 +578,7 @@ document.addEventListener("click",function(e){
     setView("map");S.sel=d.key;buildMap();if(hasLoc(d)){V.cx=X(d.lon);V.cy=Y(d.lat);V.z=Math.max(V.z,4);applyView();}
     $("layout").scrollIntoView({behavior:"smooth"});return;}
   if((el=t.closest("[data-edit]"))){closeSheet();editMine(el.getAttribute("data-edit"));return;}
-  if((el=t.closest("[data-del]"))){if(confirm("Delete this place from your phone?")){MINE=MINE.filter(function(m){return String(m.id)!==el.getAttribute("data-del");});saveMine(MINE);rebuild();renderStats();closeSheet();show(S.tab);toast("Deleted");}return;}
+  if((el=t.closest("[data-del]"))){if(confirm("Delete this place from your phone?")){MINE=MINE.filter(function(m){return String(m.id)!==el.getAttribute("data-del");});saveMine(MINE);rebuild();renderStats();renderDrawer();closeSheet();show(S.tab);toast("Deleted");}return;}
   if(t.closest("a"))return;
   if((el=t.closest(".pt"))&&!moved){openSheet(byKey(el.getAttribute("data-key")));return;}
   if((el=t.closest(".card"))){openSheet(byKey(el.getAttribute("data-key")));return;}
@@ -584,14 +632,14 @@ $("form").onsubmit=function(e){e.preventDefault();
   var rec={id:id,name:name,cat:cat,phone:$("fphone").value.trim(),area:$("farea").value.trim(),hours:$("fhours").value.trim(),addr:$("faddr").value.trim(),note:$("fnote").value.trim(),lat:fLoc?+fLoc.lat.toFixed(6):null,lon:fLoc?+fLoc.lon.toFixed(6):null,photo:fPhoto,saved:new Date().toISOString()};
   var i=MINE.map(function(m){return String(m.id);}).indexOf(String(id));
   var next=MINE.slice();if(i>=0)next[i]=rec;else next.push(rec);
-  if(!saveMine(next))return;MINE=next;rebuild();renderStats();resetForm();renderMine();toast(i>=0?"Changes saved":"Place saved ✓");};
+  if(!saveMine(next))return;MINE=next;rebuild();renderStats();renderDrawer();resetForm();renderMine();toast(i>=0?"Changes saved":"Place saved ✓");};
 $("expBtn").onclick=function(){
   var blob=new Blob([JSON.stringify({app:"guntakal-guide",version:1,places:MINE},null,1)],{type:"application/json"});
   var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="guntakal-my-places-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();};
 $("impFile").onchange=function(){var f=this.files&&this.files[0];if(!f)return;var r=new FileReader();
   r.onload=function(){try{var j=JSON.parse(r.result),arr=Array.isArray(j)?j:j.places;if(!Array.isArray(arr))throw 0;
     var have={};MINE.forEach(function(m){have[m.id]=1;});var add=arr.filter(function(m){return m&&m.name&&m.id&&!have[m.id];});
-    var next=MINE.concat(add);if(!saveMine(next))return;MINE=next;rebuild();renderStats();renderMine();toast(add.length+" places restored");}
+    var next=MINE.concat(add);if(!saveMine(next))return;MINE=next;rebuild();renderStats();renderDrawer();renderMine();toast(add.length+" places restored");}
     catch(err){toast("This is not a Guntakal Guide backup file");}};
   r.readAsText(f);this.value="";};
 
@@ -605,7 +653,7 @@ $("installBtn").onclick=function(){if(deferred){deferred.prompt();deferred=null;
 window.addEventListener("appinstalled",function(){$("installCard").hidden=true;});
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(function(){});
 
-fillCats();renderStats();renderGroups();
+fillCats();renderStats();renderGroups();renderDrawer();
 })();
 </script>
 </body>
