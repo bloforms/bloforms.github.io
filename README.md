@@ -86,3 +86,9 @@ Open the app: https://bloforms.github.io/vote/
 Staff login survey of the 40 Census 2027 household questions for the 35 Guntakal ward secretariats, Telugu/English, works offline, admin dashboard and Excel export. Office use only.
 
 Open the app: https://bloforms.github.io/gtlcensus/
+
+# Guntakal City Guide
+
+Important places of Guntakal in 29 categories (hospitals, schools, cement & steel, paints, mechanics, petrol bunks, banks, temples, function halls and more) with phone numbers, timings, map, call, WhatsApp and directions. Telugu / English, add your own places, works offline.
+
+Open the app: https://bloforms.github.io/guntakal/

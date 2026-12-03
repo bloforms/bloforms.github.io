@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Guntakal City Guide</title>
+<meta name="theme-color" content="#0A3F73">
+<meta name="description" content="Important places of Guntakal with phone numbers, timings, map and directions.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Guntakal Guide">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;500;600&family=Public+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+:root{
+  --bg:#F2F5F8;--surface:#FFFFFF;--ink:#12202E;--muted:#566677;--line:#D4DCE4;
+  --accent:#0B5FA5;--accent-soft:#DCEAF7;--band:#0A3F73;--band-ink:#FFFFFF;--band-muted:#BCD3EA;
+  --good:#1B7F52;--good-soft:#DDF1E8;--warn:#A85B00;--warn-soft:#FBEBD3;--call:#1B7F52;--wa:#128C4B;
+  --font-ui:"Public Sans","Noto Sans Telugu",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-te:"Noto Sans Telugu","Public Sans",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0D1621;--surface:#152231;--ink:#E7EEF5;--muted:#93A4B5;--line:#26384A;
+  --accent:#6DB2F0;--accent-soft:#19324A;--band:#0F2A44;--band-ink:#F2F7FC;--band-muted:#9FB9D3;
+  --good:#5CCB98;--good-soft:#163A2B;--warn:#F0A24A;--warn-soft:#3A2A12;--call:#2FA36B;--wa:#25B062;color-scheme:dark}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-ui);font-size:15px;line-height:1.5}
+.pad{padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
+.inner{max-width:1180px;margin:0 auto}
+.te{font-family:var(--font-te)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* banner */
+.band{background:var(--band);color:var(--band-ink);padding-top:calc(18px + env(safe-area-inset-top,0px));padding-bottom:18px}
+.eyebrow{color:var(--band-muted);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;margin:0 0 4px}
+.band h1{margin:0;font-size:clamp(26px,6vw,40px);line-height:1.05;letter-spacing:-.02em;font-weight:800}
+.te-title{font-family:var(--font-te);font-size:clamp(16px,3.4vw,21px);color:var(--band-muted);margin:4px 0 0}
+.search{margin-top:14px;max-width:640px;display:flex;align-items:center;background:var(--surface);border-radius:10px;padding:0 12px;border:2px solid transparent}
+.search:focus-within{border-color:var(--accent)}
+.search svg{flex:none;color:var(--muted)}
+.search input{flex:1;min-width:0;border:0;background:transparent;font-size:16px;padding:12px 8px;outline:none;color:var(--ink)}
+.search .x{border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer;padding:4px}
+.stats{display:flex;gap:16px;flex-wrap:wrap;color:var(--band-muted);font-size:13px;margin-top:12px}
+.stats b{color:var(--band-ink);font-weight:700;font-size:16px;margin-right:4px;font-variant-numeric:tabular-nums}
+
+/* tabs */
+.tabs{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.tabs .inner{display:flex;gap:4px;overflow-x:auto}
+.tab{flex:1 0 auto;border:0;background:none;padding:12px 14px;font-weight:650;font-size:14.5px;color:var(--muted);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+
+/* install */
+.install{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.install p{margin:0;flex:1 1 220px;font-size:14px;color:var(--muted)}
+.install b{color:var(--ink)}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:9px 14px;font-weight:650;font-size:14px;cursor:pointer;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.call{background:var(--call);border-color:var(--call);color:#fff}
+.btn.wa{background:var(--wa);border-color:var(--wa);color:#fff}
+.btn.sm{padding:6px 11px;font-size:13px}
+.btn.ghost{background:none}
+
+/* groups + tiles */
+.group{margin-top:18px}
+.group h2{font-size:12.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 8px;font-weight:700}
+.group h2 .te{text-transform:none;letter-spacing:0;font-weight:500;margin-left:6px}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.tile{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 11px;cursor:pointer;display:grid;grid-template-columns:34px minmax(0,1fr);gap:0 9px;align-items:center;min-height:62px}
+.tile:hover{border-color:var(--accent)}
+.tile .ic{grid-row:span 2;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-size:19px}
+.tile .en{font-weight:650;font-size:14px;line-height:1.2}
+.tile .tt{font-family:var(--font-te);font-size:12px;color:var(--muted);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile .ct{font-weight:700;color:var(--muted);font-size:12px;margin-left:4px;font-variant-numeric:tabular-nums}
+
+/* category view header */
+.cathead{margin-top:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cathead .ic{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;font-size:23px;flex:none}
+.cathead h2{margin:0;font-size:21px;line-height:1.2}
+.cathead .tt{font-family:var(--font-te);color:var(--muted);font-size:14px}
+.cathead .grow{flex:1 1 auto;min-width:150px}
+.toolbar{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:14px;max-width:100%}
+.chip{cursor:pointer;border-radius:999px;padding:7px 13px;border:1px solid var(--line);background:var(--surface);font-size:13.5px}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.count{color:var(--muted);font-size:13px;margin-left:auto}
+
+/* list + map */
+.layout{margin-top:12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:14px;align-items:start;padding-bottom:20px}
+.list{display:flex;flex-direction:column;gap:9px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 13px;display:flex;flex-direction:column;gap:5px;cursor:pointer;min-width:0}
+.card:hover{border-color:var(--accent)}
+.card.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.row1{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.card h3{margin:0;font-size:15.5px;line-height:1.3;font-weight:650;overflow-wrap:anywhere}
+.rate{flex:none;font-size:12.5px;font-weight:650;background:var(--good-soft);color:var(--good);border-radius:6px;padding:1px 7px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rate.mid{background:var(--warn-soft);color:var(--warn)}
+.rate.none{background:var(--bg);color:var(--muted);font-weight:500}
+.meta{color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:5px}
+.badge{font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--good-soft);color:var(--good);white-space:nowrap}
+.badge.mine{background:var(--accent-soft);color:var(--accent)}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:22px;color:var(--muted);text-align:center}
+.mapcol{position:sticky;top:56px;min-width:0}
+.mappanel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px;position:relative}
+.mapsvg{display:block;width:100%;height:auto;aspect-ratio:1/1;border-radius:8px;background:var(--bg);touch-action:none;cursor:grab;user-select:none}
+.zoom{position:absolute;top:16px;right:16px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:36px;height:36px;font-size:19px;background:var(--surface);border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.hint{color:var(--muted);font-size:12px;margin:6px 2px 0}
+.pt{cursor:pointer}
+.viewsw{display:none;gap:6px}
+@media (max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .mapcol{position:static}
+  .viewsw{display:inline-flex}
+  .layout[data-view="list"] .mapcol{display:none}
+  .layout[data-view="map"] .list{display:none}
+  .count{margin-left:0;width:100%}
+}
+
+/* detail sheet */
+.scrim{position:fixed;inset:0;background:rgba(5,15,25,.5);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--surface);width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 30px rgba(0,0,0,.25)}
+@media (min-width:700px){.scrim{align-items:center}.sheet{border-radius:16px}}
+.sheet .grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 10px}
+.sheet h3{margin:0;font-size:19px;line-height:1.25}
+.sheet .photo{width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-top:10px}
+.facts{margin:12px 0 0;display:grid;grid-template-columns:auto 1fr;gap:7px 12px;font-size:14px}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0;overflow-wrap:anywhere}
+.bigacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.bigacts .btn{padding:11px 10px}
+.closebar{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.closebar button{border:0;background:var(--bg);border-radius:50%;width:34px;height:34px;font-size:18px;cursor:pointer}
+
+/* my places form */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:14px}
+.panel h2{margin:0 0 4px;font-size:18px}
+.form{display:grid;gap:10px;margin-top:10px}
+.form label{display:grid;gap:4px;font-size:13px;color:var(--muted);font-weight:600}
+.form input,.form select,.form textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-size:15px;color:var(--ink);width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:480px){.two{grid-template-columns:1fr}}
+.gpsrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.prev{max-width:140px;border-radius:8px;display:block}
+.note{color:var(--muted);font-size:12.5px}
+
+footer{color:var(--muted);font-size:12.5px;padding:10px 0 34px}
+footer p{margin:0 0 8px}
+.credit{font-weight:650;color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:14px;z-index:40}
+</style>
+</head>
+<body>
+<header class="band pad">
+  <div class="inner">
+    <p class="eyebrow">Guntakal · Anantapur district · Andhra Pradesh</p>
+    <h1>Guntakal City Guide</h1>
+    <p class="te-title">గుంతకల్లు సిటీ గైడ్</p>
+    <label class="search" for="q">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Search shop, hospital, area, phone…" autocomplete="off" aria-label="Search places">
+      <button type="button" class="x" id="qx" aria-label="Clear search" hidden>×</button>
+    </label>
+    <div class="stats" id="stats"></div>
+  </div>
+</header>
+
+<nav class="tabs pad" aria-label="Sections">
+  <div class="inner" role="tablist">
+    <button class="tab" role="tab" data-tab="home" aria-selected="true">🏠 Categories</button>
+    <button class="tab" role="tab" data-tab="all" aria-selected="false">📋 All places</button>
+    <button class="tab" role="tab" data-tab="mine" aria-selected="false">⭐ My places</button>
+  </div>
+</nav>
+
+<main class="pad">
+<div class="inner">
+
+  <!-- HOME -->
+  <section id="home">
+    <div class="install" id="installCard" hidden>
+      <p><b>📲 Install app</b> — add Guntakal Guide to your home screen. The list opens even without internet.</p>
+      <button class="btn pri" id="installBtn" type="button">Install</button>
+    </div>
+    <div id="groups"></div>
+  </section>
+
+  <!-- LIST (category / all / search) -->
+  <section id="listview" hidden>
+    <div class="cathead" id="cathead"></div>
+    <div class="toolbar">
+      <select id="area" aria-label="Filter by area"></select>
+      <select id="sort" aria-label="Sort places">
+        <option value="reviews">Most reviewed</option>
+        <option value="rating">Highest rated</option>
+        <option value="name">Name A to Z</option>
+        <option value="near">Nearest bus stand</option>
+        <option value="me">Nearest to me</option>
+      </select>
+      <button class="chip" id="f24" type="button" aria-pressed="false">24 hours</button>
+      <button class="chip" id="fph" type="button" aria-pressed="false">Has phone</button>
+      <span class="viewsw" id="viewsw">
+        <button class="chip" type="button" data-view="list" aria-pressed="true">List</button>
+        <button class="chip" type="button" data-view="map" aria-pressed="false">Map</button>
+      </span>
+      <span class="count" id="count" aria-live="polite"></span>
+    </div>
+    <div class="layout" id="layout" data-view="list">
+      <div class="list" id="list"></div>
+      <aside class="mapcol" aria-label="Map">
+        <div class="mappanel">
+          <svg id="map" class="mapsvg" role="img" aria-label="Map of places in Guntakal" viewBox="0 0 600 600"></svg>
+          <div class="zoom">
+            <button type="button" id="zin" aria-label="Zoom in">+</button>
+            <button type="button" id="zout" aria-label="Zoom out">−</button>
+            <button type="button" id="zreset" aria-label="Show all" style="font-size:12px">All</button>
+          </div>
+          <p class="hint">Drag to move, + and − to zoom. Tap a dot for details. For streets, use "Google Maps" on a place.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- MY PLACES -->
+  <section id="mine" hidden>
+    <div class="panel">
+      <h2 id="formTitle">➕ Add a place</h2>
+      <p class="note">Add shops and offices that are missing. They are saved on this phone only and show up in the lists and search.</p>
+      <form class="form" id="form" autocomplete="off">
+        <input type="hidden" id="fid">
+        <label>Name of place *<input id="fname" required maxlength="120" placeholder="e.g. Sri Lakshmi Steel Traders"></label>
+        <div class="two">
+          <label>Category *<select id="fcat" required></select></label>
+          <label>Phone<input id="fphone" type="tel" inputmode="tel" maxlength="20" placeholder="98xxxxxxxx"></label>
+        </div>
+        <div class="two">
+          <label>Area<input id="farea" list="areas" maxlength="60" placeholder="e.g. Tilak Nagar"></label>
+          <label>Timings<input id="fhours" maxlength="60" placeholder="e.g. 9 AM to 9 PM"></label>
+        </div>
+        <datalist id="areas"></datalist>
+        <label>Address / landmark<input id="faddr" maxlength="160" placeholder="Door no, street, near…"></label>
+        <label>Notes<textarea id="fnote" rows="2" maxlength="300" placeholder="Owner name, items sold, etc."></textarea></label>
+        <div class="gpsrow">
+          <button type="button" class="btn sm" id="gpsBtn">📍 Use my current location</button>
+          <span id="gpsTxt">No location yet (stand at the place and tap).</span>
+        </div>
+        <label>Photo<input id="fphoto" type="file" accept="image/*"></label>
+        <img id="fprev" class="prev" alt="" hidden>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn pri" type="submit" id="saveBtn">Save place</button>
+          <button class="btn" type="button" id="cancelEdit" hidden>Cancel</button>
+        </div>
+      </form>
+    </div>
+    <div class="panel">
+      <h2>⭐ My saved places <span class="note" id="mineCount"></span></h2>
+      <div class="list" id="mineList" style="margin-top:10px"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+        <button class="btn sm" type="button" id="expBtn">⬇️ Backup (download)</button>
+        <label class="btn sm" style="cursor:pointer">⬆️ Restore backup<input type="file" id="impFile" accept=".json,application/json" hidden></label>
+      </div>
+      <p class="note">Use Backup before changing phones, then Restore on the new phone. You can also send the backup file to colleagues.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p>Place names, locations, timings and phone numbers come from Google Maps listings (collected Oct–Dec 2026) and may change. Please confirm by phone before travelling. Photos and reviews open in Google Maps. Small shops not listed on Google may be missing; add them in "My places".</p>
+    <p class="credit">Designed by Sivananda Pujari</p>
+  </footer>
+</div>
+</main>
+
+<div class="scrim" id="scrim" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Place details"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function(){
+"use strict";
+var BASE=[{"id":0,"name":"Sri Padmavathi Srinivasa Multispeciality Hospital","cat":"hospital","sub":"Hospital / nursing home - Multispeciality, gynaecology","area":"Hanumesh Nagar","lat":15.159364,"lon":77.376953,"rating":4.5,"n":144,"hours":"9 AM to 9 PM","h24":false,"phone":"","pid":"ChIJ89SFEfbltjsRQCAZR8ASbnQ","addr":""},{"id":1,"name":"Arka Multispeciality Hospital","cat":"hospital","sub":"Hospital / nursing home - Gynaecology, paediatrics","area":"P&T Colony","lat":15.166724,"lon":77.371094,"rating":5,"n":56,"hours":"Open 24 hours","h24":true,"phone":"","pid":"ChIJ2eLlYQDltjsR51T0Fxm0riY","addr":""},{"id":2,"name":"Sunlife Hospital","cat":"hospital","sub":"Hospital / nursing home - Emergency and critical care","area":"Tilak Nagar","lat":15.162009,"lon":77.382392,"rating":4.6,"n":16,"hours":"Open 24 hours","h24":true,"phone":"+91 80747 16100","pid":"ChIJuTuY4SHvtjsR6ZzIvxs2l-A","addr":""},{"id":3,"name":"Preethi Nursing Home","cat":"hospital","sub":"Hospital / nursing home - Gynaecology, surgery, fertility","area":"Tilak Nagar","lat":15.164731,"lon":77.37814,"rating":4.6,"n":244,"hours":"11 AM to 9 PM (Sun from 10 AM)","h24":false,"phone":"+91 85002 34640","pid":"ChIJmwJ9il_vtjsROKBZYr00i2k","addr":""},{"id":4,"name":"LifeLine Hospital","cat":"hospital","sub":"Hospital / nursing home - Orthopaedic and general surgery","area":"Tilak Nagar","lat":15.161701,"lon":77.383798,"rating":4.6,"n":99,"hours":"Open 24 hours","h24":true,"phone":"","pid":"ChIJBUX3R33vtjsRSqzcuMokehE","addr":""},{"id":5,"name":"Railway Hospital","cat":"hospital","sub":"Hospital / nursing home - Railway staff and public","area":"Shanti Nagar","lat":15.172627,"lon":77.36665,"rating":3.9,"n":15,"hours":"Open 24 hours","h24":true,"phone":"","pid":"ChIJsdXRwt_ltjsRgsLQ095wknc","addr":""},{"id":6,"name":"Divisional Railway Hospital OPD","cat":"hospital","sub":"Hospital / nursing home - Railway staff and public, OPD","area":"Aravinda Nagar","lat":15.172042,"lon":77.365969,"rating":4.1,"n":12,"hours":"Hours not listed","h24":false,"phone":"","pid":"ChIJ0ZqdAFHltjsRbWlNjnMouEI","addr":""},{"id":7,"name":"Government Hospital","cat":"hospital","sub":"Hospital / nursing home - Free government services","area":"Tilak Nagar","lat":15.162664,"lon":77.378461,"rating":3.4,"n":27,"hours":"Listed open Fridays only (check locally)","h24":false,"phone":"","pid":"ChIJx_7piPXltjsRqt04dK4en6U","addr":""},{"id":8,"name":"Swapna Nursing Home","cat":"hospital","sub":"Hospital / nursing home - Gynaecology, deliveries","area":"Tilak Nagar","lat":15.166101,"lon":77.379901,"rating":3.3,"n":42,"hours":"10 AM to 2 PM, 6 to 8 PM (Sun 24 hours)","h24":false,"phone":"","pid":"ChIJw9rM51_vtjsRV1lLqbbETLk","addr":""},{"id":9,"name":"Padmavati Nursing Home","cat":"hospital","sub":"Hospital / nursing home - Maternity care","area":"Hanumesh Nagar","lat":15.159673,"lon":77.377347,"rating":3.4,"n":16,"hours":"Open 24 hours","h24":true,"phone":"+91 94411 45356","pid":"ChIJvb5BEvbltjsRX7m5eHts4LY","addr":""},{"id":10,"name":"Ashok Hospital","cat":"hospital","sub":"Hospital / nursing home - General and orthopaedic care","area":"Tilak Nagar","lat":15.160786,"lon":77.380969,"rating":5,"n":19,"hours":"Open 24 hours","h24":true,"phone":"+91 96033 62673","pid":"ChIJWx-PoL_vtjsRyyi-5cV7K-U","addr":""},{"id":11,"name":"Vijetha Hospitals","cat":"hospital","sub":"Hospital / nursing home - General medicine, surgery, gynaecology","area":"Hanumesh Nagar","lat":15.163522,"lon":77.377752,"rating":4.4,"n":71,"hours":"Open 24 hours","h24":true,"phone":"+91 98850 19800","pid":"ChIJp-urMADltjsRFP_nuSgiQEU","addr":""},{"id":12,"name":"RT Guptha Hospital","cat":"hospital","sub":"Hospital / nursing home - Children's hospital, newborn care","area":"Tilak Nagar","lat":15.159726,"lon":77.380258,"rating":4.1,"n":321,"hours":"Open 24 hours","h24":true,"phone":"+91 73825 67105","pid":"ChIJu189zMTvtjsR6rObufSPzPo","addr":""},{"id":13,"name":"Guptha Children's Hospital","cat":"hospital","sub":"Hospital / nursing home - Children's hospital","area":"Tilak Nagar","lat":15.160084,"lon":77.380615,"rating":5,"n":5,"hours":"Open 24 hours","h24":true,"phone":"+91 73825 67105","pid":"ChIJbeLvz1LvtjsRRJwmk00PXPg","addr":""},{"id":14,"name":"Pragathi Hospital","cat":"hospital","sub":"Hospital / nursing home - General hospital","area":"Tilak Nagar","lat":15.166063,"lon":77.378216,"rating":3.4,"n":14,"hours":"Open 24 hours","h24":true,"phone":"+91 91103 75129","pid":"ChIJOUpvWgvltjsRjCQh6BM0es0","addr":""},{"id":15,"name":"Praja Hospital","cat":"hospital","sub":"Hospital / nursing home - General medicine","area":"Tilak Nagar","lat":15.164796,"lon":77.378552,"rating":5,"n":6,"hours":"9 AM to 9 PM","h24":false,"phone":"+91 85550 30533","pid":"ChIJi6VRzbjvtjsR2iH84Gg1VC0","addr":""},{"id":16,"name":"K B Hospital","cat":"hospital","sub":"Hospital / nursing home - General medicine, lab","area":"Tilak Nagar","lat":15.161702,"lon":77.378696,"rating":3.9,"n":31,"hours":"10 AM to 9 PM (Sun to 1 PM)","h24":false,"phone":"+91 95501 63755","pid":"ChIJ04ca7LPltjsRnY_tw5Kdw_I","addr":""},{"id":17,"name":"Pulse Clinic","cat":"hospital","sub":"Specialty clinic - Cardiology, ECG and echo","area":"Tilak Nagar","lat":15.161588,"lon":77.378859,"rating":4.1,"n":29,"hours":"10 AM to 2 PM, 5 to 9 PM","h24":false,"phone":"+91 70364 49448","pid":"ChIJS99dDFzvtjsROWU1EZR_6x4","addr":""},{"id":18,"name":"Balaji Eye Hospital","cat":"hospital","sub":"Specialty clinic - Eye surgery, cataract, optical","area":"Tilak Nagar","lat":15.160288,"lon":77.380911,"rating":4.4,"n":257,"hours":"9:30 AM to 2 PM, 5:30 to 8:30 PM (Sun closed)","h24":false,"phone":"+91 85522 23689","pid":"ChIJSYIN54rltjsRYZUxHUHiDj0","addr":""},{"id":19,"name":"AIRA Eye Clinic and Opticals","cat":"hospital","sub":"Specialty clinic - Eye clinic, optical","area":"Tilak Nagar","lat":15.161646,"lon":77.378661,"rating":4.7,"n":3,"hours":"9 AM to 9 PM","h24":false,"phone":"+91 78422 82714","pid":"ChIJBSD52lnvtjsRvy2x5W623bQ","addr":""},{"id":20,"name":"Manu Opticals & Eye Clinic","cat":"hospital","sub":"Specialty clinic - Eye clinic, optical","area":"SN Pet","lat":15.174087,"lon":77.38047,"rating":4.6,"n":19,"hours":"10 AM to 9 PM","h24":false,"phone":"+91 97035 54792","pid":"ChIJR1cB5YrltjsRAEo-SgPg52A","addr":""},{"id":21,"name":"Sri Venkateswara General and Eye Clinic","cat":"hospital","sub":"Specialty clinic - General and eye clinic","area":"Hanumesh Nagar","lat":15.161746,"lon":77.378363,"rating":3,"n":2,"hours":"Hours not listed","h24":false,"phone":"","pid":"ChIJieSf-BbltjsRIsGUM_XjIFI","addr":""},{"id":22,"name":"Ashok Ortho Clinic","cat":"hospital","sub":"Specialty clinic - Orthopaedics","area":"Tilak Nagar","lat":15.160689,"lon":77.38093,"rating":4.3,"n":103,"hours":"9 AM to 9 PM","h24":false,"phone":"+91 96033 62673","pid":"ChIJ-V9QNhXvtjsRUrwd-gUo7Gg","addr":""},{"id":23,"name":"Sumanth Orthopaedic Centre","cat":"hospital","sub":"Specialty clinic - Orthopaedics","area":"Hanumesh Nagar","lat":15.157408,"lon":77.378424,"rating":3.8,"n":15,"hours":"10 AM to 8 PM","h24":false,"phone":"+91 95020 00999","pid":"ChIJWzVFf1jvtjsR-PTctqWG9gk","addr":""},{"id":24,"name":"Sree Lakshmi Star Kids Clinic","cat":"hospital","sub":"Specialty clinic - Paediatrics","area":"Tilak Nagar","lat":15.162255,"lon":77.382139,"rating":5,"n":31,"hours":"7 AM to 9 PM","h24":false,"phone":"+91 99856 48471","pid":"ChIJK_rQypbvtjsRgYcJEeFf6qk","addr":""},{"id":25,"name":"Vijay Dental Specialities","cat":"hospital","sub":"Dental clinic - Dental","area":"Tilak Nagar","lat":15.166713,"lon":77.381786,"rating":4.5,"n":48,"hours":"9 AM to 2 PM, 4:30 to 8:30 PM","h24":false,"phone":"+91 88850 28829","pid":"ChIJ99rM51_vtjsRBobyicbhxDc","addr":""},{"id":26,"name":"Dr Kula Sekhar Dental Clinic","cat":"hospital","sub":"Dental clinic - Dental, root canal","area":"Tilak Nagar","lat":15.16057,"lon":77.380936,"rating":4.9,"n":57,"hours":"9 AM to 9 PM","h24":false,"phone":"+91 99080 41993","pid":"ChIJ0bw1psrvtjsR__1gXLSR-R0","addr":""},{"id":27,"name":"Prakash Dental Hospital","cat":"hospital","sub":"Dental clinic - Dental, root canal","area":"Hanumesh Nagar","lat":15.162819,"lon":77.377993,"rating":4.3,"n":100,"hours":"9 AM to 8:30 PM (Sun to 2 PM)","h24":false,"phone":"+91 85522 22224","pid":"ChIJCxu3aV_vtjsRNSi-rAz3C3s","addr":""},{"id":28,"name":"Sai Ganesh Dental Clinic","cat":"hospital","sub":"Dental clinic - Dental","area":"Tilak Nagar","lat":15.16479,"lon":77.378574,"rating":4.8,"n":25,"hours":"9:30 AM to 8:30 PM","h24":false,"phone":"+91 73825 83517","pid":"ChIJ-4ablW7vtjsR_xXIYzxXOMU","addr":""},{"id":29,"name":"Praja Dantha Vaidhyasala","cat":"hospital","sub":"Dental clinic - Dental","area":"Tilak Nagar","lat":15.167371,"lon":77.377704,"rating":5,"n":11,"hours":"9 AM to 8:30 PM","h24":false,"phone":"","pid":"ChIJN4yg42vltjsRcdt2oUeUrOk","addr":""},{"id":30,"name":"I Care CT Scan Centre","cat":"hospital","sub":"Diagnostics & scans - CT and other scans","area":"Tilak Nagar","lat":15.1656,"lon":77.379724,"rating":5,"n":149,"hours":"Open 24 hours","h24":true,"phone":"+91 91823 23947","pid":"ChIJWfwpOTrvtjsRJc7owONnFuU","addr":""},{"id":31,"name":"Abid Scan Center","cat":"hospital","sub":"Diagnostics & scans - Ultrasound and pregnancy scans","area":"Tilak Nagar","lat":15.16218,"lon":77.38242,"rating":4.3,"n":39,"hours":"8:30 AM to 8:30 PM (Sun to 3 PM)","h24":false,"phone":"+91 91218 25986","pid":"ChIJK-XmWLTvtjsRetzPQdeNIrw","addr":""},{"id":32,"name":"SV Diagnostic Center","cat":"hospital","sub":"Diagnostics & scans - Diagnostics","area":"Hanumesh Nagar","lat":15.166599,"lon":77.376241,"rating":5,"n":2,"hours":"7 AM to 3:15 PM, 5 to 10:30 PM","h24":false,"phone":"","pid":"ChIJmWYsWk_ltjsR4XjrxssVBcc","addr":""},{"id":33,"name":"Orbit Diagnostic Centre","cat":"hospital","sub":"Diagnostics & scans - Lab and ultrasound","area":"Tilak Nagar","lat":15.16049,"lon":77.380657,"rating":3.9,"n":21,"hours":"7 AM to 9 PM","h24":false,"phone":"+91 90321 67500","pid":"ChIJBQVLYwDvtjsRWso9k0GJvl0","addr":""},{"id":34,"name":"Pragna Diagnostics","cat":"hospital","sub":"Diagnostics & scans - Pathology lab","area":"Tilak Nagar","lat":15.161957,"lon":77.38386,"rating":5,"n":10,"hours":"6:30 AM to 8 PM","h24":false,"phone":"+91 80747 14100","pid":"ChIJl_blY4DvtjsR6AQf6BYuXjk","addr":""},{"id":35,"name":"Hotel Ashoka Paradise","cat":"lodge","sub":"Lodge","area":"Tilak Nagar","lat":15.166461,"lon":77.377607,"rating":4.0,"n":1302,"hours":"","h24":false,"phone":"+91 63012 41073","pid":"ChIJf_s-sorltjsRsmZImbyXYiI","addr":""},{"id":36,"name":"Hotel Orange Grand","cat":"lodge","sub":"Lodge","area":"Tilak Nagar","lat":15.162041,"lon":77.382456,"rating":3.9,"n":200,"hours":"Open 24 hours","h24":true,"phone":"","pid":"ChIJmejyIUrvtjsRNXV0oYVeM3g","addr":""},{"id":37,"name":"SK Lodge","cat":"lodge","sub":"Lodge","area":"Hanumesh Nagar","lat":15.161081,"lon":77.378362,"rating":4.9,"n":62,"hours":"","h24":false,"phone":"+91 91216 66106","pid":"ChIJjSNrXCDltjsR-tYMurtcQt8","addr":""},{"id":38,"name":"Hotel Lepakshi","cat":"lodge","sub":"Lodge","area":"Tilak Nagar","lat":15.164336,"lon":77.377725,"rating":3.9,"n":223,"hours":"","h24":false,"phone":"","pid":"ChIJQeXPpG_ltjsRIiXSva1nlI4","addr":""},{"id":39,"name":"Mayuri Lodge","cat":"lodge","sub":"Lodge","area":"Hanumesh Nagar","lat":15.164399,"lon":77.377212,"rating":3.5,"n":313,"hours":"","h24":false,"phone":"+91 94402 05114","pid":"ChIJy4MjbPXltjsRnD5ptDFq7S4","addr":""},{"id":40,"name":"Sree Pallavi Hotel","cat":"restaurant","sub":"Vegetarian restaurant","area":"Tilak Nagar","lat":15.166994,"lon":77.376896,"rating":3.6,"n":551,"hours":"6:30 AM to 10:00 PM","h24":false,"phone":"+91 98668 76756","pid":"ChIJHcXex4rltjsRHkCnU6VeZD4","addr":""},{"id":41,"name":"Mamas Multi-cuisine AC Family Restaurant","cat":"restaurant","sub":"Multi-cuisine restaurant","area":"Donimukkala (Old Guntakal)","lat":15.153602,"lon":77.373532,"rating":4.4,"n":49,"hours":"11:30 AM to 10:30 PM","h24":false,"phone":"+91 91601 61600","pid":"ChIJA2619WTltjsRmsJfIuC2rMk","addr":""},{"id":42,"name":"Pavithra Hotel","cat":"restaurant","sub":"South Indian restaurant","area":"Anjaman Colony","lat":15.168937,"lon":77.374502,"rating":3.8,"n":2105,"hours":"11:30 AM to 10:05 PM","h24":false,"phone":"","pid":"ChIJCwvhCYvltjsRfoikim3r4z8","addr":""},{"id":43,"name":"Swamy Vegetarian Refreshment Stall","cat":"restaurant","sub":"Station refreshment stall","area":"Aravinda Nagar","lat":15.167268,"lon":77.373672,"rating":4.2,"n":29,"hours":"6:00 AM to 9:00 PM","h24":false,"phone":"+91 98485 72527","pid":"ChIJ16Kw3I_ltjsRVI9-W8eGsr8","addr":""},{"id":44,"name":"Sri Bhavan Hotel","cat":"restaurant","sub":"Tiffin hotel","area":"Anjaman Colony","lat":15.168995,"lon":77.374922,"rating":5.0,"n":2,"hours":"","h24":false,"phone":"","pid":"ChIJJ56mVQDltjsRPKFIZ_a9I88","addr":""},{"id":45,"name":"St. Mary's English Medium School","cat":"school","sub":"School","area":"Aravinda Nagar","lat":15.169437,"lon":77.372063,"rating":5.0,"n":6,"hours":"8:46 AM to 4:00 PM (Mon to Sat); Sun: Closed","h24":false,"phone":"","pid":"ChIJR8pWY4zltjsRLV7q0W9IMBo","addr":""},{"id":46,"name":"Indian E.M. School","cat":"school","sub":"School","area":"Rajendra Nagar","lat":15.165931,"lon":77.379813,"rating":4.8,"n":26,"hours":"7:00 AM to 7:00 PM (Mon to Sat); Sun: Closed","h24":false,"phone":"","pid":"ChIJraL3Y_XltjsR6_LjWgoJqJI","addr":""},{"id":47,"name":"Penguin Montessori International School","cat":"school","sub":"School (Montessori)","area":"Tilak Nagar","lat":15.168723,"lon":77.376995,"rating":4.7,"n":96,"hours":"Mornings and early afternoons (Sun closed)","h24":false,"phone":"+91 95906 33388","pid":"ChIJu4TMAovltjsRogrfNlCVxKQ","addr":""},{"id":48,"name":"Markaz Public School (MPS)","cat":"school","sub":"School","area":"Bhagya Nagar","lat":15.164113,"lon":77.373467,"rating":0,"n":0,"hours":"9:00 AM to 4:00 PM (Mon to Sat); Sun: Closed","h24":false,"phone":"","pid":"ChIJxRRxODDltjsR7AzKMNaAGR4","addr":""},{"id":49,"name":"Sri Chaitanya School","cat":"school","sub":"School","area":"Tilak Nagar","lat":15.165163,"lon":77.381607,"rating":0,"n":0,"hours":"8:00 AM to 5:30 PM (Mon to Sat); Sun: Closed","h24":false,"phone":"+91 90009 61100","pid":"ChIJ_YAMNnPvtjsRS4ChcPZo59M","addr":""},{"id":50,"name":"SASTRA Jr. College","cat":"college","sub":"Junior college","area":"Rajendra Nagar","lat":15.160619,"lon":77.379656,"rating":4.3,"n":36,"hours":"","h24":false,"phone":"+91 63001 82221","pid":"ChIJ-dEotVjvtjsRN9gF6hBVyP8","addr":""},{"id":51,"name":"S.S.G.S Intermediate College","cat":"college","sub":"Junior college","area":"Hanumesh Nagar","lat":15.160086,"lon":77.37574,"rating":4.4,"n":50,"hours":"8:00 AM to 6:00 PM","h24":false,"phone":"","pid":"ChIJBx6dfvbltjsR5qR-8eg8UNQ","addr":""},{"id":52,"name":"Narayana Junior College, Guntakal","cat":"college","sub":"Junior college","area":"Tilak Nagar","lat":15.166076,"lon":77.379253,"rating":4.7,"n":125,"hours":"8:00 AM to 5:30 PM (Mon to Sat); Sun: Closed","h24":false,"phone":"+91 92917 10506","pid":"ChIJ8Ymh1SfvtjsRtVgLEqZPaWw","addr":""},{"id":53,"name":"SSGS Degree College (Autonomous)","cat":"college","sub":"Degree college","area":"Koya Nagar","lat":15.178336,"lon":77.385249,"rating":4.3,"n":331,"hours":"9:00 AM to 4:00 PM (Mon to Sat); Sun: Closed","h24":false,"phone":"+91 75699 58353","pid":"ChIJuVEFX3vvtjsRwtXg1bv4HoE","addr":""},{"id":54,"name":"Sri Sai Baba D.Ed. College","cat":"college","sub":"D.Ed college","area":"Rajendra Nagar","lat":15.162234,"lon":77.392386,"rating":4.0,"n":14,"hours":"","h24":false,"phone":"+91 97012 63319","pid":"ChIJTZdTdkPvtjsRuEkCfAZd2FQ","addr":""},{"id":55,"name":"APSRTC Bus Stand","cat":"transport","sub":"Bus stand","area":"Tilak Nagar","lat":15.161269,"lon":77.37934,"rating":3.3,"n":3330,"hours":"Open 24 hours","h24":true,"phone":"+91 866 257 0005","pid":"ChIJfe9mPLzZtjsRwLUikcQX5KI","addr":""},{"id":56,"name":"APSRTC Bus Depot","cat":"transport","sub":"Bus depot","area":"Donimukkala (Old Guntakal)","lat":15.149098,"lon":77.375065,"rating":3.8,"n":91,"hours":"","h24":false,"phone":"+91 85522 23399","pid":"ChIJnUF1KfnltjsRyAT1DwQm6Fk","addr":""},{"id":57,"name":"HBF Lorry Transport","cat":"transport","sub":"Goods transport","area":"Donimukkala (Old Guntakal)","lat":15.151963,"lon":77.372227,"rating":5.0,"n":3,"hours":"9:00 AM to 6:00 PM (Mon to Fri); Sat: 9:00 AM to 2:00 PM; Sun: Closed","h24":false,"phone":"","pid":"ChIJfbpPSADltjsRr3dN3EDaxvo","addr":""},{"id":58,"name":"Sri Rama Linganawara Lorry Transport (SLRT)","cat":"transport","sub":"Goods transport","area":"Donimukkala (Old Guntakal)","lat":15.155383,"lon":77.378928,"rating":3.0,"n":2,"hours":"6:00 AM to 9:00 PM","h24":false,"phone":"+91 98660 93986","pid":"ChIJ5-L4BFjvtjsRajACN1ZIxFg","addr":""},{"id":59,"name":"Charan Travels","cat":"transport","sub":"Travels","area":"SN Pet","lat":15.171738,"lon":77.379977,"rating":4.9,"n":112,"hours":"Open 24 hours","h24":true,"phone":"+91 89196 31500","pid":"ChIJtW3Xz2PltjsRyNk5xQG8DaY","addr":""},{"id":60,"name":"MSS Transport","cat":"transport","sub":"Goods transport","area":"Tilak Nagar","lat":15.161189,"lon":77.386064,"rating":3.0,"n":2,"hours":"","h24":false,"phone":"+91 93634 08181","pid":"ChIJgRt2BwDvtjsR_SGql36ZJ64","addr":""},{"id":61,"name":"Navata Road Transport","cat":"transport","sub":"Goods transport","area":"Hanumesh Nagar","lat":15.165061,"lon":77.377041,"rating":3.2,"n":32,"hours":"10:00 AM to 10:00 PM","h24":false,"phone":"+91 92480 17125","pid":"ChIJs9kr3j7vtjsRCRgs3pQGTzA","addr":""},{"id":62,"name":"Sri Anjaneya Swamy Temple (Old Guntakal)","cat":"temple","sub":"Hindu temple","area":"Donimukkala (Old Guntakal)","lat":15.155888,"lon":77.383078,"rating":4.6,"n":36,"hours":"","h24":false,"phone":"","pid":"ChIJIe5F71nvtjsRtF6SD_oiNAo","addr":""},{"id":63,"name":"Sri Subramanyeswara Swami Temple","cat":"temple","sub":"Hindu temple","area":"SN Pet","lat":15.173734,"lon":77.378493,"rating":4.8,"n":17,"hours":"","h24":false,"phone":"","pid":"ChIJGwatdWLvtjsRQ98LqlbWMyU","addr":""},{"id":64,"name":"Markandeya Temple","cat":"temple","sub":"Hindu temple","area":"BSS Colony","lat":15.165605,"lon":77.384672,"rating":4.4,"n":95,"hours":"","h24":false,"phone":"+91 70935 74824","pid":"ChIJl_Gf5l3vtjsRlxGBcKjXKj0","addr":""},{"id":65,"name":"Sri Gunthakallappa Swamy Devalayam","cat":"temple","sub":"Hindu temple","area":"Donimukkala (Old Guntakal)","lat":15.155784,"lon":77.378987,"rating":4.1,"n":42,"hours":"5:45 AM to 8:30 PM","h24":false,"phone":"","pid":"ChIJ_VvDDljvtjsRxXl1xct55JA","addr":""},{"id":66,"name":"Housing Board Municipal Park","cat":"park","sub":"Municipal park","area":"Housing Board Colony","lat":15.154682,"lon":77.375333,"rating":4.2,"n":433,"hours":"9 AM to 9 PM as listed","h24":false,"phone":"","pid":"ChIJ2SbVf_fltjsRSW6fKALbxaw","addr":""},{"id":67,"name":"DRM Office Park","cat":"park","sub":"Garden","area":"V.V. Nagar","lat":15.172198,"lon":77.375545,"rating":4.2,"n":110,"hours":"","h24":false,"phone":"","pid":"ChIJGeFoyRHltjsRJh8foToYzDk","addr":""},{"id":68,"name":"Dr. Y.S. Rajasekhar Reddy Garden","cat":"park","sub":"Garden","area":"Koya Nagar","lat":15.18187,"lon":77.381332,"rating":4.1,"n":41,"hours":"","h24":false,"phone":"","pid":"ChIJI61lhtrvtjsRP9wQyIozvfI","addr":""},{"id":69,"name":"Sri Vivekananda theme park","cat":"park","sub":"Park","area":"Housing Board Colony","lat":15.154848,"lon":77.375405,"rating":4.3,"n":105,"hours":"5:00 to 11:00 AM, 4:00 to 8:00 PM","h24":false,"phone":"","pid":"ChIJY_-gf_fltjsRPonLpe4NqSU","addr":""},{"id":70,"name":"Park View Garden & Family Restaurant","cat":"restaurant","sub":"Family restaurant and garden","area":"Koya Nagar","lat":15.178592,"lon":77.381611,"rating":4.0,"n":411,"hours":"12:00 to 10:30 PM","h24":false,"phone":"+91 78925 63027","pid":"ChIJKxZIdJDvtjsRhuXSyt2Ll_Q","addr":""},{"id":71,"name":"Guntakal Junction Railway Station","cat":"railway","sub":"Railway station","area":"Aravinda Nagar","lat":15.173527,"lon":77.368249,"rating":4.2,"n":47645,"hours":"Open 24 hours","h24":true,"phone":"+91 85522 27131","pid":"ChIJq6qqIZDltjsR117Ba8WvrPs","addr":""},{"id":72,"name":"Railway Running Room","cat":"railway","sub":"Railway crew facility","area":"Aravinda Nagar","lat":15.170479,"lon":77.371473,"rating":3.9,"n":399,"hours":"Open 24 hours","h24":true,"phone":"","pid":"ChIJ2zW7P4zltjsRUeZJhUF5e1A","addr":""},{"id":73,"name":"Guntakal Municipal Office","cat":"govt","sub":"Municipal office","area":"Tilak Nagar","lat":15.163236,"lon":77.378361,"rating":3.7,"n":38,"hours":"10:00 AM to 5:00 PM (Mon to Sat); Sun: Closed","h24":false,"phone":"+91 85522 26726","pid":"ChIJRXKDgPXltjsRBs7BQn74Wwg","addr":""},{"id":74,"name":"SrDFM Guntakal office","cat":"railway","sub":"Railway office","area":"V.V. Nagar","lat":15.173588,"lon":77.37586,"rating":4.9,"n":18,"hours":"","h24":false,"phone":"","pid":"ChIJVWjYMQDltjsRyO2bQ9z9miM","addr":""},{"id":75,"name":"6th Sachivalayam (Tilak Nagar)","cat":"govt","sub":"Ward / village secretariat","area":"Tilak Nagar","lat":15.166145,"lon":77.377015,"rating":0,"n":0,"hours":"","h24":false,"phone":"","pid":"ChIJr1D8awDltjsRKv3VTrP_yVA","addr":""},{"id":76,"name":"6th Sachivalayam (Housing Board Colony)","cat":"govt","sub":"Ward / village secretariat","area":"Housing Board Colony","lat":15.150381,"lon":77.387339,"rating":0,"n":0,"hours":"","h24":false,"phone":"","pid":"ChIJQ0WuagDvtjsRPqf59EKk_hg","addr":""},{"id":77,"name":"Sai Sree Online Services (Meeseva Centre)","cat":"govt","sub":"Meeseva centre","area":"Hanumesh Nagar","lat":15.16204,"lon":77.377364,"rating":4.5,"n":2,"hours":"8:30 AM to 9:00 PM","h24":false,"phone":"+91 85522 23535","pid":"ChIJE5M9k_XltjsROJXKbIA_Ez4","addr":""},{"id":78,"name":"SLV Theatre","cat":"cinema","sub":"Cinema","area":"Tilak Nagar","lat":15.164629,"lon":77.378898,"rating":4.2,"n":1403,"hours":"","h24":false,"phone":"","pid":"ChIJ05N8jl_vtjsRYntED3c8yRo","addr":""},{"id":79,"name":"KPS Theatre","cat":"cinema","sub":"Cinema","area":"Tilak Nagar","lat":15.16648,"lon":77.378105,"rating":3.7,"n":1787,"hours":"11:15 AM to 11:45 PM (Sat and Sun shown closed)","h24":false,"phone":"+91 79813 70118","pid":"ChIJX1XvrYrltjsReRwXoGK7e84","addr":""},{"id":80,"name":"Chaitanya DTS Theatre","cat":"cinema","sub":"Cinema (DTS)","area":"BSS Colony","lat":15.166385,"lon":77.383021,"rating":4.0,"n":2491,"hours":"9 AM to 5 PM as listed","h24":false,"phone":"","pid":"ChIJnSrtHl7vtjsRCV-VoEnCd8w","addr":""},{"id":81,"name":"Vasavi Theatre","cat":"cinema","sub":"Cinema","area":"Tilak Nagar","lat":15.166868,"lon":77.378865,"rating":3.2,"n":958,"hours":"","h24":false,"phone":"+91 76610 87123","pid":"ChIJp6BhBGDvtjsR_OuYrvCE9BI","addr":""},{"id":82,"name":"Fire Station","cat":"firepolice","sub":"Fire station","area":"Koya Nagar","lat":15.183105,"lon":77.381285,"rating":0,"n":0,"hours":"Open 24 hours","h24":true,"phone":"","pid":"ChIJO6NeEADvtjsRjwlENUeWgaQ","addr":""},{"id":83,"name":"I Town Police Station","cat":"firepolice","sub":"Police station","area":"Kesava Colony","lat":15.167503,"lon":77.375636,"rating":0,"n":0,"hours":"Open 24 hours","h24":true,"phone":"","pid":"ChIJZevOGIvltjsR1lkrriZCudI","addr":""},{"id":84,"name":"Two Town Police Station","cat":"firepolice","sub":"Police station","area":"Rajendra Nagar","lat":15.161623,"lon":77.38914,"rating":0,"n":0,"hours":"Open 24 hours","h24":true,"phone":"+91 85522 26833","pid":"ChIJb7HMwzLvtjsRekVxSDnPHow","addr":""},{"id":85,"name":"V.V. Nagar Police Station","cat":"firepolice","sub":"Police station","area":"V.V. Nagar","lat":15.176348,"lon":77.376296,"rating":0,"n":0,"hours":"10 AM to 6 PM (Sun closed)","h24":false,"phone":"","pid":"ChIJM3hraIjltjsRUdPwLbsd5G8","addr":""},{"id":86,"name":"Kasapuram Police Station","cat":"firepolice","sub":"Police station","area":"Koya Nagar","lat":15.183894,"lon":77.381634,"rating":0,"n":0,"hours":"","h24":false,"phone":"","pid":"ChIJjeg9gH7vtjsRjVRnrLd7-84","addr":""},{"id":87,"name":"Agriculture Office","cat":"govt","sub":"Agriculture department","area":"Tilak Nagar","lat":15.158556,"lon":77.383878,"rating":4.4,"n":27,"hours":"10 AM to 5 PM (Sun closed)","h24":false,"phone":"+91 88866 13264","pid":"ChIJtb1DfFnvtjsRDVj-SiB9CtM","addr":""},{"id":88,"name":"Vignan EM High School","cat":"school","sub":"High school","area":"Bhagya Nagar","lat":15.165767,"lon":77.371592,"rating":0,"n":0,"hours":"8:30 AM to 8:05 PM as listed (Sun closed)","h24":false,"phone":"+91 77949 70905","pid":"ChIJ3VKETPPltjsRRwTb1xp4dFA","addr":""},{"id":89,"name":"Sree Saraswathi Vidya Mandiram High School","cat":"school","sub":"High school","area":"Ambedkar Nagar","lat":15.159265,"lon":77.397979,"rating":0,"n":0,"hours":"9 AM to 5 PM (Sun closed)","h24":false,"phone":"","pid":"ChIJVeTH-0bvtjsRbql48o4X2DY","addr":""},{"id":90,"name":"Rotary EM High School","cat":"school","sub":"High school","area":"Hanumesh Nagar","lat":15.161718,"lon":77.374976,"rating":0,"n":0,"hours":"","h24":false,"phone":"+91 85522 26759","pid":"ChIJ9VRLNvTltjsRu731RR8Iw18","addr":""},{"id":91,"name":"SJP Govt High School","cat":"school","sub":"Government high school","area":"Bhagya Nagar","lat":15.161421,"lon":77.372739,"rating":0,"n":0,"hours":"","h24":false,"phone":"","pid":"ChIJZ-hld_TltjsRmcmkqvH4XiE","addr":""},{"id":92,"name":"Vignana Jyothi EM High School","cat":"school","sub":"High school","area":"Housing Board Colony","lat":15.156675,"lon":77.38223,"rating":0,"n":0,"hours":"9 AM to 4:30 PM (Sun closed)","h24":false,"phone":"+91 99481 14429","pid":"ChIJUSDguFnvtjsRu7XcRBFd2xM","addr":""},{"id":93,"name":"Narayana EM School","cat":"school","sub":"School","area":"Rajendra Nagar","lat":15.164291,"lon":77.380378,"rating":4.9,"n":153,"hours":"8 AM to 5:30 PM (Sun closed)","h24":false,"phone":"+91 81798 80286","pid":"ChIJ2aPLeozvtjsRB7sOZPzVGN0","addr":""},{"id":94,"name":"St. Pauls EM School and GEMS","cat":"school","sub":"School","area":"Other","lat":15.1553,"lon":77.364771,"rating":0,"n":0,"hours":"","h24":false,"phone":"+91 81254 71711","pid":"ChIJO4LSme_ltjsRKAmG8QSucKM","addr":""},{"id":95,"name":"St. Peter's School","cat":"school","sub":"School","area":"Hanumesh Nagar","lat":15.159709,"lon":77.378421,"rating":0,"n":0,"hours":"8 AM to 6 PM (Sun closed)","h24":false,"phone":"+91 70935 74950","pid":"ChIJieAiqFjvtjsRUqJMUpxSDVY","addr":""},{"id":96,"name":"Government Polytechnic College","cat":"college","sub":"Polytechnic","area":"BSS Colony","lat":15.167008,"lon":77.382451,"rating":4.6,"n":11,"hours":"","h24":false,"phone":"","pid":"ChIJgfSmkBXvtjsRDRCKXtqrZUI","addr":""},{"id":97,"name":"Masjid-E-Zaithoon Markaz","cat":"temple","sub":"Mosque","area":"Hanumesh Nagar","lat":15.160463,"lon":77.376168,"rating":4.7,"n":43,"hours":"Open 24 hours","h24":true,"phone":"","pid":"ChIJF2fi1_XltjsRH-v08UnYt1I","addr":""},{"id":98,"name":"Mominabad Masjid","cat":"temple","sub":"Mosque","area":"Hanumesh Nagar","lat":15.163678,"lon":77.376299,"rating":4.4,"n":35,"hours":"Open 24 hours","h24":true,"phone":"","pid":"ChIJ49e2CPXltjsRQJGQvZoiE8Q","addr":""},{"id":99,"name":"Eidgah Masjid","cat":"temple","sub":"Mosque","area":"Bhagya Nagar","lat":15.164141,"lon":77.373632,"rating":4.7,"n":64,"hours":"","h24":false,"phone":"","pid":"ChIJPTVskfTltjsRcK6tPGxyK6A","addr":""},{"id":100,"name":"Markaz Masjid E Ahle Hadees","cat":"temple","sub":"Mosque","area":"Modinabad","lat":15.176631,"lon":77.370218,"rating":4.7,"n":35,"hours":"","h24":false,"phone":"","pid":"ChIJOYnIcI_ltjsRWOh4w3oUqbg","addr":""},{"id":101,"name":"Masjid E Quba","cat":"temple","sub":"Mosque","area":"Bhagya Nagar","lat":15.163724,"lon":77.371014,"rating":4.6,"n":61,"hours":"","h24":false,"phone":"","pid":"ChIJ106CDfPltjsRFjLNAbaKJHg","addr":""},{"id":102,"name":"Sri Venkateswara Swami Temple (V.V. Nagar)","cat":"temple","sub":"Hindu temple","area":"V.V. Nagar","lat":15.176168,"lon":77.372095,"rating":4.7,"n":7,"hours":"6 AM to 8 PM","h24":false,"phone":"","pid":"ChIJPTD3SI_ltjsRiAqACVGu8aA","addr":""},{"id":103,"name":"Sri Venkateswara Swamy Temple (Bank Colony)","cat":"temple","sub":"Hindu temple","area":"Rajendra Nagar","lat":15.162674,"lon":77.388296,"rating":4.7,"n":305,"hours":"5:45 AM to 11:30 AM, 5 PM to 8:30 PM","h24":false,"phone":"","pid":"ChIJdWro6lzvtjsRUW6h11Typng","addr":""},{"id":104,"name":"Saibaba Temple (V.V. Nagar)","cat":"temple","sub":"Hindu temple","area":"V.V. Nagar","lat":15.177549,"lon":77.378554,"rating":4.2,"n":26,"hours":"","h24":false,"phone":"","pid":"ChIJh8RKqmLvtjsR55GGpns0SJg","addr":""},{"id":105,"name":"Sri Shirdi Saibaba Devastanam","cat":"temple","sub":"Hindu temple","area":"Donimukkala (Old Guntakal)","lat":15.15546,"lon":77.373019,"rating":4.3,"n":66,"hours":"Open 24 hours","h24":true,"phone":"","pid":"ChIJo4shTPfltjsRqOFR2n0ueb4","addr":""},{"name":"Navkar Agencies","cat":"cement","sub":"Cement & steel","area":"Anjaman Colony","lat":15.168239,"lon":77.373959,"rating":4.9,"n":87,"hours":"Open 24 hours (Sun closed)","h24":false,"phone":"+91 77991 11810","pid":"ChIJjfxbKN3ltjsRFi0HhHS-Yns","addr":"10/117, Gunta Bavi Rd, Anjaman Colony, Guntakal 515801","id":106},{"name":"KING STEEL'S AND CEMENT'S","cat":"cement","sub":"Cement & steel","area":"Tilak Nagar","lat":15.157526,"lon":77.380032,"rating":5.0,"n":8,"hours":"7:30 AM to 8:00 PM","h24":false,"phone":"","pid":"ChIJO16BMhDvtjsRVoBxRD2gmeQ","addr":"18/75, near Masthan Vali Dargah, Tilak Nagar, Guntakal 515801","id":107},{"name":"MASHUQ AGENCIES","cat":"cement","sub":"Cement & steel","area":"Tilak Nagar","lat":15.157421,"lon":77.380105,"rating":5.0,"n":11,"hours":"7:30 AM to 1:30 PM, 3:30 to 7:45 PM","h24":false,"phone":"+91 99490 74785","pid":"ChIJZ7ieA2jvtjsRs3d4bF4RbVU","addr":"18/76 Mastanvali dargah, Main Rd, Tilak Nagar, Guntakal 515801","id":108},{"name":"JRM cement and steel traders","cat":"cement","sub":"Cement & steel","area":"Rajendra Nagar","lat":15.161158,"lon":77.402088,"rating":4.7,"n":6,"hours":"7:00 AM to 7:30 PM","h24":false,"phone":"+91 78934 50362","pid":"ChIJYyIpQYHvtjsRYImwauPpfXc","addr":"Plot 111, Gooty Road, Rajendra Nagar, Guntakal 515803","id":109},{"name":"Rockline Steel And Cement","cat":"cement","sub":"Cement & steel","area":"Rajendra Nagar","lat":15.161046,"lon":77.398005,"rating":5.0,"n":3,"hours":"8:00 AM to 8:00 PM","h24":false,"phone":"+91 96111 44444","pid":"ChIJjWvyG7XvtjsRJSEAPQXjol8","addr":"Gooty Road, opposite PWD office, Rajendra Nagar, Guntakal 515803","id":110},{"name":"ABDAL Iron Mart hardware store","cat":"cement","sub":"Cement & steel","area":"Tilak Nagar","lat":15.164615,"lon":77.378283,"rating":5.0,"n":12,"hours":"Open 24 hours","h24":true,"phone":"+91 86886 40458","pid":"ChIJca9TA7LltjsReNDR_fmxaIA","addr":"Mainbraod, Shop 5, Tilak Nagar, Guntakal 515801","id":111},{"name":"SN Traders","cat":"hardware","sub":"Hardware / electricals","area":"Hanumesh Nagar","lat":15.16359,"lon":77.377363,"rating":4.8,"n":4,"hours":"8:00 AM to 8:00 PM","h24":false,"phone":"+91 99638 74450","pid":"ChIJh5iVdvXltjsRH8uZBsQa_a0","addr":"Uma lodge street Ground floor, Hanumesh Nagar, Guntakal 515801","id":112},{"name":"Rawoof Traders","cat":"cement","sub":"Cement & steel","area":"Tilak Nagar","lat":15.157173,"lon":77.380204,"rating":4.4,"n":8,"hours":"7:00 AM to 8:00 PM","h24":false,"phone":"+91 90003 18807","pid":"ChIJC21b4gTvtjsRwZqDqkZXqTQ","addr":"Old Gtl, Dargah Street, Tilak Nagar, Guntakal 515803","id":113},{"name":"ABDAL ENTERPRISES","cat":"hardware","sub":"Hardware / electricals","area":"Tilak Nagar","lat":15.165063,"lon":77.377394,"rating":4.8,"n":52,"hours":"9:00 AM to 9:00 PM","h24":false,"phone":"+91 83284 21351","pid":"ChIJ3TppbvXltjsRwLLtVqVJCgI","addr":"Old Bus stand, Main Rd, Tilak Nagar, Guntakal 515801","id":114},{"name":"Asif ali cnc iron and steel laser cutting","cat":"manufacturing","sub":"Industry","area":"Hanumesh Nagar","lat":15.161877,"lon":77.377099,"rating":4.8,"n":10,"hours":"9:00 AM to 9:00 PM","h24":false,"phone":"+91 94409 21673","pid":"ChIJoZ8PbQDltjsRXVXqqbCl-QY","addr":"20/152-A, rotary school road, Hanumesh Nagar, Guntakal 515801","id":115},{"name":"K.C.BUILDING NEEDS","cat":"cement","sub":"Cement & steel","area":"Tilak Nagar","lat":15.161411,"lon":77.378717,"rating":5.0,"n":3,"hours":"9:30 AM to 9:00 PM","h24":false,"phone":"+91 96033 60286","pid":"ChIJM2tzgaLvtjsR1NTTOQiWmRM","addr":"KC COMPLEX, 18/23, Main Rd, near RTC BUSSTAND, Tilak Nagar, Guntakal 515801","id":116},{"name":"A One Marketing Agencies","cat":"cement","sub":"Cement & steel","area":"Hanumesh Nagar","lat":15.164464,"lon":77.376668,"rating":4.2,"n":6,"hours":"9:00 AM to 8:30 PM","h24":false,"phone":"+91 99630 80331","pid":"ChIJu4pOFPXltjsR4-cv0VW9rpk","addr":"Guntabavi Street, Hanumesh Nagar, Guntakal 515801","id":117},{"name":"Vasavi Pipes Office","cat":"pipes","sub":"Pipes","area":"Tilak Nagar","lat":15.168869,"lon":77.376066,"rating":4.2,"n":39,"hours":"","h24":false,"phone":"+91 99483 12666","pid":"ChIJ3Zqt-YrltjsR5goP8aO8wwM","addr":"15/140, Gandhi Chowk Main Rd, Tilak Nagar, Guntakal 515801","id":118},{"name":"Vasavi Plast Industries","cat":"pipes","sub":"Pipes","area":"Other","lat":15.158183,"lon":77.418088,"rating":5.0,"n":5,"hours":"10:00 AM to 6:00 PM (Sun closed)","h24":false,"phone":"+91 96184 88088","pid":"ChIJv0VAoyXvtjsRdCnmlNRUoSo","addr":"Industrial Development Area, Plot No E1 And E2, Gooty Road, Guntakal 515803","id":119},{"name":"Birla Opus Paint Gallery - M/s CM Colour World","cat":"paint","sub":"Paint shop","area":"Hanumesh Nagar","lat":15.163205,"lon":77.377834,"rating":4.9,"n":19,"hours":"9:00 AM to 9:00 PM","h24":false,"phone":"+91 8071 875 976","pid":"ChIJw9biW6zltjsROzA2tRJJcGc","addr":"20/8/A, Main Rd, Hanumesh Nagar, Guntakal 515801","id":120},{"name":"Maruthi Paint Shop","cat":"paint","sub":"Paint shop","area":"Tilak Nagar","lat":15.164677,"lon":77.377657,"rating":5.0,"n":4,"hours":"8:00 AM to 9:00 PM","h24":false,"phone":"+91 62811 01486","pid":"ChIJM5Z1N0HltjsRfN9OsfN8kdY","addr":"597H+R42, Tilak Nagar, Guntakal 515801","id":121},{"name":"JSW & Birla Paints Harsha Enterprises","cat":"paint","sub":"Paint shop","area":"Tilak Nagar","lat":15.167167,"lon":77.378924,"rating":4.9,"n":64,"hours":"","h24":false,"phone":"+91 99663 22000","pid":"ChIJU9tySmfvtjsRBipLa-xlz_k","addr":"Vasavi Theater, Tilak Nagar, Guntakal 515801","id":122},{"name":"Sri Gayatri Agencies Paint Shop","cat":"paint","sub":"Paint shop","area":"Kesava Colony","lat":15.166125,"lon":77.376936,"rating":5.0,"n":16,"hours":"9:00 AM to 8:00 PM","h24":false,"phone":"+91 98660 24746","pid":"ChIJPVzYDArltjsRbB8rN-ArnN8","addr":"Mahatma Gandhi Rd, Kesava Colony, Guntakal 515801","id":123},{"name":"SK PAINTS","cat":"paint","sub":"Paint shop","area":"Tilak Nagar","lat":15.162753,"lon":77.378034,"rating":5.0,"n":1,"hours":"9:00 AM to 9:00 PM","h24":false,"phone":"+91 78159 85518","pid":"ChIJexLohfXltjsRnnHW2al0XO4","addr":"opposite Anna canteen, Tilak Nagar, Guntakal 515801","id":124},{"name":"Kuldevi Plywood and hardware Guntakal","cat":"hardware","sub":"Hardware / electricals","area":"Tilak Nagar","lat":15.158392,"lon":77.379841,"rating":5.0,"n":56,"hours":"Open 24 hours","h24":true,"phone":"+91 90595 81773","pid":"ChIJA1H4NCnvtjsRoeviAmwVPoo","addr":"R.No.2, D.NO.18/75-B, Main Rd, opp. HP petrol Bunk, Tilak Nagar, Guntakal 515801","id":125},{"name":"STANDARD TOOLS & HARDWARE","cat":"hardware","sub":"Hardware / electricals","area":"Donimukkala (Old Guntakal)","lat":15.152284,"lon":77.372945,"rating":5.0,"n":13,"hours":"9:00 AM to 9:00 PM","h24":false,"phone":"+91 98855 50885","pid":"ChIJcU9MEBjZtjsRNF7yT3rRZFM","addr":"Shop No.20, Opp:- AM Trader, 342, Ballari - Nellore Rd, near Hanuman circle, Donimukkala, Guntakal 515803","id":126},{"name":"Nizami Enterprises","cat":"hardware","sub":"Hardware / electricals","area":"Tilak Nagar","lat":15.165763,"lon":77.379005,"rating":4.7,"n":7,"hours":"Open 24 hours","h24":true,"phone":"+91 87123 63799","pid":"ChIJxWdAfMzvtjsRuAy1CKentHI","addr":"598H+8J2, Tilak Nagar, Guntakal 515801","id":127},{"name":"Pavan Two Wheeler Garage","cat":"mechanic","sub":"Bike mechanic","area":"Hanumesh Nagar","lat":15.165334,"lon":77.376712,"rating":5.0,"n":25,"hours":"8:00 AM to 7:30 PM","h24":false,"phone":"+91 99663 03733","pid":"ChIJMRzzp4TltjsRIKKmxYXqr74","addr":"Old, busstand, Hanumesh Nagar, Guntakal 515801","id":128},{"name":"SSV Bike mechanic and water servicing","cat":"mechanic","sub":"Bike mechanic","area":"Donimukkala (Old Guntakal)","lat":15.154346,"lon":77.377233,"rating":5.0,"n":7,"hours":"7:30 AM to 9:00 PM","h24":false,"phone":"+91 93813 57221","pid":"ChIJv0TFIgDltjsRGwhCoNP7ycg","addr":"593G+QW3, Donimukkala, Guntakal 515803","id":129},{"name":"Basha Bike Service Station","cat":"mechanic","sub":"Bike mechanic","area":"Hanumesh Nagar","lat":15.161977,"lon":77.377626,"rating":5.0,"n":5,"hours":"","h24":false,"phone":"","pid":"ChIJm2G_GffltjsRtPj34YiA1N4","addr":"596H+Q3R, Unnamed Road, Hanumesh Nagar, Guntakal 515801","id":130},{"name":"Mahesh Two Wheeler Mechanic","cat":"mechanic","sub":"Bike mechanic","area":"Donimukkala (Old Guntakal)","lat":15.142611,"lon":77.390951,"rating":5.0,"n":1,"hours":"10:00 AM to 6:00 PM","h24":false,"phone":"","pid":"ChIJWQG35MDptjsRohTJF55rX3w","addr":"Donimukkala Rd, Samsonpuram, Guntakal 515803","id":131},{"name":"KGN TWO WHEELER MECHANIC& WATER SERVICING POINT","cat":"mechanic","sub":"Bike mechanic","area":"Hanumesh Nagar","lat":15.164671,"lon":77.376711,"rating":5.0,"n":1,"hours":"9:00 AM to 12:00 AM","h24":false,"phone":"+91 78930 67203","pid":"ChIJFT0HhdfltjsRE5LVpe7VW-c","addr":"Old Bustand, Hanumesh Nagar, Guntakal 515801","id":132},{"name":"ZAS AUTOMOTIVES (car mechanic)","cat":"mechanic","sub":"Car mechanic","area":"Donimukkala (Old Guntakal)","lat":15.150768,"lon":77.369557,"rating":4.7,"n":12,"hours":"Open 24 hours","h24":true,"phone":"+91 90307 95490","pid":"ChIJzamQnZrvtjsR4sIKqMl8Cdo","addr":"Ballari - Krishnapatnam Port Hwy, near HP petrol pump, Donimukkala, Guntakal 515803","id":133},{"name":"Vannurswamy Four wheeler Garage","cat":"mechanic","sub":"Car mechanic","area":"Hanumesh Nagar","lat":15.159108,"lon":77.379353,"rating":4.9,"n":9,"hours":"Open 24 hours","h24":true,"phone":"+91 96528 99496","pid":"ChIJJ-vXTcXltjsRvNcQtRGFSTs","addr":"beside narasimha hero showroom, Hanumesh Nagar, Guntakal 515801","id":134},{"name":"Siraj Auto Garage Car Mechanic","cat":"mechanic","sub":"Car mechanic","area":"Donimukkala (Old Guntakal)","lat":15.150848,"lon":77.369684,"rating":5.0,"n":5,"hours":"9:00 AM to 7:00 PM","h24":false,"phone":"+91 97017 86202","pid":"ChIJ4d8sjFnltjsRS_fRWpDbfY8","addr":"ballary road, near Lucky dhaba, Donimukkala, Guntakal 515803","id":135},{"name":"Sufi Ali Pasha Car Garage","cat":"mechanic","sub":"Car mechanic","area":"Other","lat":15.150374,"lon":77.36838,"rating":1.0,"n":1,"hours":"Open 24 hours","h24":true,"phone":"+91 98669 30576","pid":"ChIJcQ_qLuvltjsRCJnQkLKIgKM","addr":"Bellary bypass, Guntakal 515803","id":136},{"name":"Sri Sai Car Care (multi-brand garage, wheel alignment)","cat":"mechanic","sub":"Car mechanic","area":"Other","lat":15.15046,"lon":77.368682,"rating":4.4,"n":73,"hours":"9:00 AM to 7:30 PM","h24":false,"phone":"+91 96666 12660","pid":"ChIJWaix40PltjsRn2xXAuziPUc","addr":"Bellary - Uravakonda - Anantapur Rd, Guntakal 515803","id":137},{"name":"Hindustan Petroleum Corporation Limited (Donimukkala)","cat":"petrol","sub":"Petrol bunk","area":"Donimukkala (Old Guntakal)","lat":15.15354,"lon":77.373831,"rating":3.8,"n":235,"hours":"5:00 AM to 11:00 PM","h24":false,"phone":"+91 99660 10662","pid":"ChIJ8Stg6_nltjsRGQCkRT67XZ8","addr":"424/A3, Guntakal Alur Rd, near Bellary Railway Gate, Donimukkala, Anantapur, Guntakal 515803","id":138},{"name":"HP Petrol Bunk","cat":"petrol","sub":"Petrol bunk","area":"Hanumesh Nagar","lat":15.158242,"lon":77.37949,"rating":3.7,"n":210,"hours":"Open 24 hours","h24":true,"phone":"","pid":"ChIJgXMjjFjvtjsRWu6pt5tc7Y4","addr":"Hanumesh Nagar, Guntakal 515801","id":139},{"name":"PRASAD BROS CORP BPCL Petrol Pump","cat":"petrol","sub":"Petrol bunk","area":"Hanumesh Nagar","lat":15.160418,"lon":77.379108,"rating":3.5,"n":42,"hours":"6:00 AM to 10:00 PM","h24":false,"phone":"+91 85522 27118","pid":"ChIJ4_j9rFjvtjsRVxJsTnpqWk0","addr":"Hanumesh Nagar, Guntakal 515801","id":140},{"name":"Hindustan Petroleum Corporation Limited (Hanumesh Nagar)","cat":"petrol","sub":"Petrol bunk","area":"Hanumesh Nagar","lat":15.160477,"lon":77.379318,"rating":3.3,"n":10,"hours":"5:00 AM to 11:00 PM","h24":false,"phone":"+91 97056 95466","pid":"ChIJBSs4lfKVtjsRv2Szj4QFZDQ","addr":"Ground Floor, Main Rd, Hanumesh Nagar, Anantapur, Guntakal 515801","id":141},{"name":"Bharat Petroleum Corporation Limited","cat":"petrol","sub":"Petrol bunk","area":"Donimukkala (Old Guntakal)","lat":15.154687,"lon":77.377975,"rating":3.6,"n":121,"hours":"Open 24 hours","h24":true,"phone":"","pid":"ChIJuQJVAvjltjsRk40T1W0YIjQ","addr":"593H+V5H, NH-63, Donimukkala, Guntakal 515803","id":142},{"name":"Funky Day bakery","cat":"bakery","sub":"Bakery / sweets","area":"Anjaman Colony","lat":15.167994,"lon":77.374205,"rating":4.1,"n":224,"hours":"5:00 AM to 9:30 PM","h24":false,"phone":"+91 77804 56722","pid":"ChIJVzACOWzltjsRTovy__tMjjM","addr":"Anjaman Colony, Guntakal 515801","id":143},{"name":"RR BAKERS","cat":"bakery","sub":"Bakery / sweets","area":"Donimukkala (Old Guntakal)","lat":15.155036,"lon":77.372837,"rating":4.0,"n":16,"hours":"9:00 AM to 10:00 PM","h24":false,"phone":"+91 89771 77006","pid":"ChIJD_YSx9rltjsRoWD_f9mLxGk","addr":"Alur Road, Donimukkala, Guntakal 515803","id":144},{"name":"Bangalore Iyengar's Bakery","cat":"bakery","sub":"Bakery / sweets","area":"Tilak Nagar","lat":15.168809,"lon":77.375583,"rating":4.1,"n":76,"hours":"7:00 AM to 9:30 PM","h24":false,"phone":"+91 86606 37010","pid":"ChIJ8fHV_4rltjsRvpW8zT_h4gw","addr":"Gandhi Chowk Main Rd, Tilak Nagar, Guntakal 515801","id":145},{"name":"Golden bakery","cat":"bakery","sub":"Bakery / sweets","area":"Hanumesh Nagar","lat":15.161845,"lon":77.378968,"rating":2.6,"n":8,"hours":"6:00 AM to 10:00 PM","h24":false,"phone":"","pid":"ChIJhcH7XZ_vtjsRyO63dffMiGA","addr":"Mahatma Gandhi Rd, Hanumesh Nagar, Guntakal 515801","id":146},{"name":"New Bangalore Bakery","cat":"bakery","sub":"Bakery / sweets","area":"Modinabad","lat":15.169321,"lon":77.37318,"rating":3.8,"n":5,"hours":"9:00 AM to 10:00 PM","h24":false,"phone":"+91 78935 91112","pid":"ChIJncrCCQDltjsR1-WZHPI27OM","addr":"10/28, Railway Station Road, Modinabad, Guntakal 515801","id":147},{"name":"GANESH BOOK DEPOT","cat":"books","sub":"Book stall","area":"Anjaman Colony","lat":15.168951,"lon":77.375177,"rating":3.9,"n":23,"hours":"9:00 AM to 9:30 PM","h24":false,"phone":"+91 96521 29995","pid":"ChIJe17PqYvltjsRxrTW0vFWIZM","addr":"10/289, Railway Station Rd, opp. Railway Ground, Anjaman Colony, Guntakal 515801","id":148},{"name":"Lingamurthy Book Depot","cat":"books","sub":"Book stall","area":"Tilak Nagar","lat":15.166621,"lon":77.376905,"rating":3.5,"n":13,"hours":"9:00 AM to 9:00 PM","h24":false,"phone":"+91 97007 33000","pid":"ChIJE9UbssTltjsROONKJv6rBAQ","addr":"sri kanyaka parmeshwari temple, 598G+JQR, Mahatma Gandhi Rd, opp. skp temple, Tilak Nagar, Guntakal 515801","id":149},{"name":"Mahesh Book Stall & Stationary, Xerox Center","cat":"books","sub":"Book stall","area":"Tilak Nagar","lat":15.168314,"lon":77.379028,"rating":4.6,"n":5,"hours":"8:15 AM to 2:00 PM, 3:15 to 9:00 PM","h24":false,"phone":"+91 99632 93110","pid":"ChIJx9PuiVDvtjsR5l-xFxKxENY","addr":"15/170 Roshan Street, Road, Tilak Nagar, Kasapuram, Guntakal 515801","id":150},{"name":"SRI VIGNESH BOOK WORLD","cat":"books","sub":"Book stall","area":"Tilak Nagar","lat":15.166234,"lon":77.37705,"rating":4.1,"n":7,"hours":"9:00 AM to 10:00 PM","h24":false,"phone":"+91 88974 03399","pid":"ChIJxSA0T0_ltjsRQlFG0O1-Dq0","addr":"SKP TEMPLE COMPLEX, 9/392, Main Rd, Tilak Nagar, Guntakal 515801","id":151},{"name":"City Union Bank Guntakal","cat":"bank","sub":"Bank","area":"Tilak Nagar","lat":15.16773,"lon":77.379144,"rating":3.9,"n":7,"hours":"10:00 AM to 3:30 PM (Sun closed)","h24":false,"phone":"+91 7397 789 917","pid":"ChIJVWjHrsPvtjsRarRO5ivur4g","addr":"14/13, Kasapuram Rd, Tilak Nagar, Guntakal 515801","id":152},{"name":"Union Bank of India (Hanumesh Nagar)","cat":"bank","sub":"Bank","area":"Hanumesh Nagar","lat":15.166043,"lon":77.376746,"rating":0,"n":0,"hours":"10:00 AM to 4:00 PM (Sun closed)","h24":false,"phone":"+91 85522 26778","pid":"ChIJ92pCfsTltjsR0wn4BikxmyU","addr":"Union Bank of India (EAB, 8/11B Bank Street Post box no 1, Bank Street, Hanumesh Nagar, Guntakal 515801","id":153},{"name":"HDFC Bank","cat":"bank","sub":"Bank","area":"Bhagya Nagar","lat":15.166387,"lon":77.371989,"rating":2.3,"n":6,"hours":"10:00 AM to 4:00 PM (Sun closed)","h24":false,"phone":"","pid":"ChIJ_XrC6HbltjsRe0coIvvvDMk","addr":"No 146/B & 9/246, Ground Floor, DMM Gate Rd, Bhagya Nagar, Shanti Nagar, Guntakal 515801","id":154},{"name":"Axis Bank - Guntakal","cat":"bank","sub":"Bank","area":"Tilak Nagar","lat":15.16617,"lon":77.37782,"rating":4.7,"n":171,"hours":"9:30 AM to 3:30 PM (Sun closed)","h24":false,"phone":"","pid":"ChIJDfgN6V_vtjsRYn4O-YJaY34","addr":"16/39, Noorani Masjid, 16/39, Mahendra St, near Geetha Talkies, Rajendra Nagar, Tilak Nagar, Guntakal, Anantapur 515801","id":155},{"name":"Union Bank of India (Anjaman Colony)","cat":"bank","sub":"Bank","area":"Anjaman Colony","lat":15.168492,"lon":77.374192,"rating":2.3,"n":3,"hours":"10:00 AM to 4:00 PM (Sun closed)","h24":false,"phone":"+91 89289 30902","pid":"ChIJ46jDDIvltjsRW9W_SYSAz5A","addr":"Anjuman steet, Mandy Bazar Rd, Anjaman Colony, Guntakal 515801","id":156},{"name":"New Medicare pharmacy & clinic","cat":"pharmacy","sub":"Medical shop","area":"Bhagya Nagar","lat":15.166346,"lon":77.37346,"rating":4.1,"n":12,"hours":"8:00 AM to 10:30 PM","h24":false,"phone":"+91 83318 69042","pid":"ChIJoW3gdLLltjsRtQHym2152Jw","addr":"D.no: 6, 1466, DMM Gate Rd, opp. white rose school, Bhagya Nagar, Shanti Nagar, Guntakal 515801","id":157},{"name":"MedPlus Pharmacy MG Road Guntakal","cat":"pharmacy","sub":"Medical shop","area":"Hanumesh Nagar","lat":15.164119,"lon":77.377514,"rating":0,"n":0,"hours":"7:00 AM to 11:00 PM","h24":false,"phone":"+91 40 6700 6700","pid":"ChIJaV2DLmjltjsRZuv-2GwQ97A","addr":"Near Guntakal Main Road, Mahatma Gandhi Rd, Hanumesh Nagar, Guntakal 515801","id":158},{"name":"MEDPLUS GUNTHABHAVI STREET GUNTHAKAL","cat":"pharmacy","sub":"Medical shop","area":"Hanumesh Nagar","lat":15.16608,"lon":77.3769,"rating":3.3,"n":9,"hours":"7:00 AM to 11:00 PM","h24":false,"phone":"+91 93469 93759","pid":"ChIJ3wN5ez7ltjsR_b2qd-mt710","addr":"8/1,2,3, Guntha Bavi Street New Ward No. 6, Hanumesh Nagar, Guntakal 515801","id":159},{"name":"Apollo Pharmacy Gunthakal 2 M.G.Road","cat":"pharmacy","sub":"Medical shop","area":"Anjaman Colony","lat":15.168624,"lon":77.376262,"rating":3.9,"n":15,"hours":"7:00 AM to 11:00 PM","h24":false,"phone":"+91 79 4747 9799","pid":"ChIJTbm7W-DltjsRVBOFTGtyBhE","addr":"No. 15/28, Anada Nilyam, 15/28D, Gandhi Chowk, Anjaman Colony, Guntakal 515801","id":160},{"name":"Apollo Pharmacy Kasapuram Road Guntakal","cat":"pharmacy","sub":"Medical shop","area":"Tilak Nagar","lat":15.167747,"lon":77.379096,"rating":4.2,"n":19,"hours":"7:00 AM to 11:00 PM","h24":false,"phone":"+91 79 4297 0094","pid":"ChIJL1dJuPvltjsRUXAnCJUpE-w","addr":"Ground Floor, No. 14-12, Kasapuram Road, Tilak Nagar, Guntakal 515801","id":161},{"name":"Ward Sachivalayam 01","cat":"govt","sub":"Ward secretariat","area":"Koya Nagar","lat":15.176145,"lon":77.382054,"rating":3.5,"n":2,"hours":"","h24":false,"phone":"","pid":"ChIJbW4s_efvtjsRWRsY-j1TBpI","addr":"59GJ+FR3, Koya Nagar, Guntakal 515801","id":162},{"name":"Ward Sachivalayam (Modinabad)","cat":"govt","sub":"Ward secretariat","area":"Modinabad","lat":15.177896,"lon":77.367927,"rating":0,"n":0,"hours":"10:00 AM to 6:00 PM (Sun closed)","h24":false,"phone":"","pid":"ChIJ17f9AgDltjsRY13_6s6pZWM","addr":"59H9+553, Hampaiah Colony, Modinabad, Guntakal 515801","id":163},{"name":"28th Ward Sachivalayam","cat":"govt","sub":"Ward secretariat","area":"Bhagya Nagar","lat":15.164487,"lon":77.371175,"rating":0,"n":0,"hours":"10:00 AM to 5:00 PM (Sun closed)","h24":false,"phone":"","pid":"ChIJIZdMgsnltjsRhjZ28NahC08","addr":"7/71-A, near Bilal masjid, Sanjeev Nagar, Bhagya Nagar, Shanti Nagar, Guntakal 515801","id":164},{"name":"Hanumesh Nagar-02 Ward Sachivalayam (1003022)","cat":"govt","sub":"Ward secretariat","area":"Hanumesh Nagar","lat":15.160015,"lon":77.375383,"rating":5.0,"n":2,"hours":"10:00 AM to 5:00 PM (Sun closed)","h24":false,"phone":"","pid":"ChIJ52yaX7PltjsRE7nBWSUus2Y","addr":"20/184, Hanumesh Nagar, Guntakal 515801","id":165},{"name":"10th Ward Sachivalayam","cat":"govt","sub":"Ward secretariat","area":"Tilak Nagar","lat":15.162558,"lon":77.380094,"rating":4.5,"n":2,"hours":"10:00 AM to 5:00 PM (Sun closed)","h24":false,"phone":"","pid":"ChIJHUJncS3vtjsR66LnkB_9sa0","addr":"60 Feet Rd, Tilak Nagar, Guntakal 515801","id":166},{"name":"Mandal Revenue Office","cat":"govt","sub":"Government office","area":"Koya Nagar","lat":15.182778,"lon":77.380893,"rating":4.2,"n":17,"hours":"","h24":false,"phone":"","pid":"ChIJcZoqzH3vtjsR_JHbFCe7T1w","addr":"59MJ+496, Koya Nagar, Guntakal 515801","id":167},{"name":"Head Post Office","cat":"govt","sub":"Post office","area":"V.V. Nagar","lat":15.17164,"lon":77.372244,"rating":3.4,"n":26,"hours":"7:00 AM to 6:00 PM (Sun closed)","h24":false,"phone":"+91 85522 26444","pid":"ChIJSQTsqY7ltjsRNQ1AvVP4y9E","addr":"59CC+MV5, Railway Station Rd, V.V Nagar, Guntakal 515801","id":168},{"name":"Post Office Rajendra Nagar Guntakal","cat":"govt","sub":"Post office","area":"Rajendra Nagar","lat":15.163708,"lon":77.388379,"rating":2.0,"n":2,"hours":"9:00 AM to 5:00 PM (Sun closed)","h24":false,"phone":"+91 85522 27425","pid":"ChIJRxdN51zvtjsRBG9mlmDlokc","addr":"597Q+F9J, Bank Colony, Rajendra Nagar, Guntakal 515801","id":169},{"name":"RDO office","cat":"govt","sub":"Government office","area":"V.V. Nagar","lat":15.176608,"lon":77.380201,"rating":4.3,"n":3,"hours":"","h24":false,"phone":"","pid":"ChIJ7y4s2invtjsRzBGQwg7WTiY","addr":"59GJ+J3W, V.V Nagar, Guntakal 515801","id":170},{"name":"Aravind Industries","cat":"manufacturing","sub":"Industry","area":"Other","lat":15.159863,"lon":77.415582,"rating":4.7,"n":7,"hours":"9:30 AM to 6:00 PM (Sun closed)","h24":false,"phone":"+91 98660 12918","pid":"ChIJie3H_yTvtjsRZM53I5HnkgA","addr":"Anantapuram, Guntakal 515803","id":171},{"name":"Maruthi Industries (Rice Mill)","cat":"manufacturing","sub":"Industry","area":"Other","lat":15.161123,"lon":77.418124,"rating":5.0,"n":1,"hours":"Open 24 hours","h24":true,"phone":"","pid":"ChIJOZlnYkrvtjsRFNue_ZHu64w","addr":"26, 29 & 30, Plot No 25, Gooty Road, Guntakal 515803","id":172},{"name":"Modern Engineering Works","cat":"manufacturing","sub":"Industry","area":"Hanumesh Nagar","lat":15.165978,"lon":77.376522,"rating":4.7,"n":12,"hours":"8:00 AM to 8:00 PM","h24":false,"phone":"+91 99667 73613","pid":"ChIJoe7NyhzltjsRUDiqTG5GFdc","addr":"Besides Andhra bank ATP, 8/12A, Andhra bank road, Hanumesh Nagar, Guntakal 515801","id":173},{"name":"Bombay sweet stall","cat":"bakery","sub":"Sweets / ice cream","area":"Kesava Colony","lat":15.167341,"lon":77.376495,"rating":4.0,"n":213,"hours":"9:00 AM to 10:00 PM","h24":false,"phone":"","pid":"ChIJeSDqw4rltjsRpe6UcXlBgW4","addr":"598G+WHQ, Mahatma Gandhi Rd, Kesava Colony, Guntakal 515801","id":174},{"name":"Teja Sweets","cat":"bakery","sub":"Sweets / ice cream","area":"Hanumesh Nagar","lat":15.166459,"lon":77.375041,"rating":4.0,"n":758,"hours":"8:00 AM to 9:00 PM","h24":false,"phone":"+91 99481 31003","pid":"ChIJxcXqM4vltjsR9_g0qFkNkqs","addr":"DMM Gate Road, Gunta Bavi Rd, Hanumesh Nagar, Guntakal 515801","id":175},{"name":"MHP Sweets","cat":"bakery","sub":"Sweets / ice cream","area":"Bhagya Nagar","lat":15.165192,"lon":77.373728,"rating":4.3,"n":29,"hours":"8:30 AM to 9:30 PM","h24":false,"phone":"","pid":"ChIJT5SAufTltjsRi1lHn262HtA","addr":"598F+3FH, Bhagya Nagar, Shanti Nagar, Guntakal 515801","id":176},{"name":"Pavan Ice Creams","cat":"bakery","sub":"Sweets / ice cream","area":"Anjaman Colony","lat":15.169005,"lon":77.374958,"rating":3.8,"n":273,"hours":"10:00 AM to 10:00 PM","h24":false,"phone":"+91 73962 46844","pid":"ChIJPyRVp4vltjsR5FnBdzayBK4","addr":"Station road, Main Rd, beside gemini cell world, Anjaman Colony, Guntakal 515801","id":177},{"name":"Lakshmi Agencies (Royala Traders)","cat":"hardware","sub":"Hardware / electricals","area":"Kesava Colony","lat":15.168147,"lon":77.375683,"rating":4.9,"n":587,"hours":"9:00 AM to 9:00 PM","h24":false,"phone":"+91 98485 96900","pid":"ChIJwZHu4orltjsRDWdVNegPsWY","addr":"Mandy Bazar Rd, Kesava Colony, Guntakal 515801","id":178},{"name":"Bajaj Electronics - Guntakal","cat":"hardware","sub":"Hardware / electricals","area":"Hanumesh Nagar","lat":15.158358,"lon":77.379559,"rating":4.6,"n":39,"hours":"10:30 AM to 10:00 PM","h24":false,"phone":"+91 89773 18414","pid":"ChIJWdQcfAPvtjsRCFfyH086sz4","addr":"D. No. 20/211-A1 & A2, Ground, First, Second Floor, Ward No.20, Survey No.449/A2, beside Hp petrol pump, Hanumesh Nagar, Guntakal 515801","id":179},{"name":"Khaja electronics and servicing centre","cat":"hardware","sub":"Hardware / electricals","area":"Tilak Nagar","lat":15.166051,"lon":77.3781,"rating":5.0,"n":6,"hours":"Open 24 hours","h24":false,"phone":"+91 98662 49440","pid":"ChIJbyg61ZLvtjsR3FBJThlGEdU","addr":"beside pragathi hospital, Tilak Nagar, Guntakal 515801","id":180},{"name":"Ashapura Electricals","cat":"hardware","sub":"Hardware / electricals","area":"Hanumesh Nagar","lat":15.164716,"lon":77.377249,"rating":4.5,"n":2,"hours":"8:00 AM to 10:00 PM","h24":false,"phone":"+91 80505 41632","pid":"ChIJncduBe7ltjsRQGnygV4tDJc","addr":"No,8/425a, CC Road Old, Bus Stand, Hanumesh Nagar, Guntakal 515801","id":181},{"name":"SREE KUMAR ENTERPRISES","cat":"hardware","sub":"Hardware / electricals","area":"Shanti Nagar","lat":15.166866,"lon":77.369754,"rating":4.5,"n":4,"hours":"9:00 AM to 9:00 PM","h24":false,"phone":"+91 70132 38883","pid":"ChIJqeycSG3ltjsRKSoy-2s6Z04","addr":"Travelless bunglaw,Guntakal-515801 Guntakal-515801, Aravind Nagar, Shanti Nagar, Guntakal 515801","id":182},{"name":"Jayalakshmi Enterprises Tiles & Sanitary","cat":"tiles","sub":"Tiles & granite","area":"Other","lat":15.155538,"lon":77.380244,"rating":4.6,"n":12,"hours":"Open 24 hours","h24":true,"phone":"+91 97033 19890","pid":"ChIJCz1uz27vtjsRn1lZZeF9PPc","addr":"594J+639, Beerappa Gudi Circle, Old, Guntakal 515803","id":183},{"name":"Sri Maruthi Tiles & Sanitary","cat":"tiles","sub":"Tiles & granite","area":"Hanumesh Nagar","lat":15.16387,"lon":77.377608,"rating":3.6,"n":7,"hours":"9:00 AM to 9:00 PM","h24":false,"phone":"","pid":"ChIJd4MKevXltjsREwmybtiDvrY","addr":"Main Rd, Hanumesh Nagar, Guntakal 515801","id":184},{"name":"Bharat ceramic","cat":"tiles","sub":"Tiles & granite","area":"Donimukkala (Old Guntakal)","lat":15.154809,"lon":77.37823,"rating":5.0,"n":1,"hours":"8:30 AM to 8:00 AM","h24":false,"phone":"+91 78010 70942","pid":"ChIJdWITA6nltjsR7CcPjWiDG0U","addr":"SH 57, Donimukkala, Guntakal 515803","id":185},{"name":"S R GRANITES","cat":"tiles","sub":"Tiles & granite","area":"Donimukkala (Old Guntakal)","lat":15.154012,"lon":77.373849,"rating":4.9,"n":10,"hours":"9:00 AM to 8:00 PM","h24":false,"phone":"+91 99598 03799","pid":"ChIJfTSD95HltjsRSkoz1vLUTOc","addr":"HANUMAN CIRCLE, Bellary Gate, near HP Petrol pump, Donimukkala, Guntakal 515803","id":186},{"name":"Sampath Granite Works Guntakal","cat":"tiles","sub":"Tiles & granite","area":"Other","lat":15.156161,"lon":77.401928,"rating":5.0,"n":7,"hours":"8:00 AM to 8:00 PM (Sun closed)","h24":false,"phone":"+91 73964 03908","pid":"ChIJRVphxkXvtjsRW7ME6m0_LBo","addr":"near Ruva Media, Guntakal 515803","id":187},{"name":"Mahalakshmi Furniture","cat":"furniture","sub":"Furniture","area":"Tilak Nagar","lat":15.164789,"lon":77.378368,"rating":5.0,"n":75,"hours":"9:30 AM to 8:30 PM","h24":false,"phone":"+91 94406 10645","pid":"ChIJNdwhYPXltjsRqiaXAklKVEU","addr":"Tilak Nagar, Guntakal 515801","id":188},{"name":"Sri Veerabhadra enterprise guntakal","cat":"furniture","sub":"Furniture","area":"Hanumesh Nagar","lat":15.166063,"lon":77.376502,"rating":4.0,"n":8,"hours":"Open 24 hours","h24":true,"phone":"+91 99663 67057","pid":"ChIJdS69M_XltjsR09raqDKllmA","addr":"598G+CJC, Beside Andrabank, Hanumesh Nagar, Guntakal 515801","id":189},{"name":"Ramoji furniture","cat":"furniture","sub":"Furniture","area":"Tilak Nagar","lat":15.165639,"lon":77.379067,"rating":4.5,"n":17,"hours":"8:30 AM to 9:00 PM","h24":false,"phone":"+91 98492 76950","pid":"ChIJM1IvMGfvtjsR8aszJSR7Avw","addr":"Tilak Nagar, Guntakal 515801","id":190},{"name":"Upkar Enterprises","cat":"furniture","sub":"Furniture","area":"Anjaman Colony","lat":15.168049,"lon":77.374781,"rating":3.7,"n":47,"hours":"9:30 AM to 9:30 PM","h24":false,"phone":"+91 95333 33457","pid":"ChIJt9CCEIvltjsRvSonMChzICI","addr":"10-133, Mandy Bazar Rd, Anjaman Colony, Guntakal 515801","id":191},{"name":"MAYURI ENTERPRISES","cat":"furniture","sub":"Furniture","area":"Tilak Nagar","lat":15.16761,"lon":77.377108,"rating":3.6,"n":14,"hours":"9:15 AM to 8:30 PM","h24":false,"phone":"+91 85527 96160","pid":"ChIJRUbnv4rltjsR8kKWZjkS7i8","addr":"Gooty Road, Tilak Nagar, Guntakal 515801","id":192},{"name":"Zam Zam Collections","cat":"shopping","sub":"Shopping","area":"Bhagya Nagar","lat":15.16647,"lon":77.371427,"rating":4.9,"n":42,"hours":"10:00 AM to 10:00 PM","h24":false,"phone":"+91 98486 47057","pid":"ChIJf7cCkYXltjsRGf_H6IKGgIk","addr":"6/1447-A, TB Rd, Bhagya Nagar, Shanti Nagar, Guntakal 515801","id":193},{"name":"Hulaschand Manikchand Karwa. NAMALA SETH SHOPPE","cat":"shopping","sub":"Shopping","area":"Kesava Colony","lat":15.167479,"lon":77.376452,"rating":4.8,"n":186,"hours":"9:00 AM to 9:00 PM","h24":false,"phone":"+91 95502 22699","pid":"ChIJg0cnoIvltjsR45n9qIaXaoA","addr":"9/12, Main Road, N.T.R circle, Kesava Colony, Guntakal 515801","id":194},{"name":"Yeddula cotton pvt ltd","cat":"manufacturing","sub":"Industry","area":"Tilak Nagar","lat":15.16489,"lon":77.379207,"rating":5.0,"n":130,"hours":"9:30 AM to 9:00 PM","h24":false,"phone":"","pid":"ChIJ3ex2bQDvtjsRn9e0dcmflc4","addr":"597H+XM4, Tilak Nagar, Guntakal 515801","id":195},{"name":"Kasam Fashions Guntakal","cat":"shopping","sub":"Shopping","area":"V.V. Nagar","lat":15.16932,"lon":77.374173,"rating":4.8,"n":1283,"hours":"9:00 AM to 10:00 PM","h24":false,"phone":"","pid":"ChIJEZ1zGlLltjsR3zfUqLdOkmo","addr":"Kasam Shopping mall, Gopa Smart Towers, Railway Station Rd, near Gandhi Chowk, V.V Nagar, Guntakal 515801","id":196},{"name":"Guduru Narayana Textiles","cat":"shopping","sub":"Shopping","area":"Rajendra Nagar","lat":15.167364,"lon":77.377921,"rating":4.1,"n":33,"hours":"8:30 AM to 9:30 PM","h24":false,"phone":"+91 99630 88990","pid":"ChIJnaB5pIrltjsR_6STh3ob_Ks","addr":"Gooty Road, Rd, opp. to Vegetable Market, near Kavitha Hotel, Rajendra Nagar, Maddikera, Guntakal 515801","id":197},{"name":"Mzone super market","cat":"shopping","sub":"Shopping","area":"Tilak Nagar","lat":15.167051,"lon":77.379218,"rating":4.4,"n":74,"hours":"6:00 AM to 10:00 PM","h24":false,"phone":"+91 95502 11299","pid":"ChIJT3N_1FzvtjsRNMLyg6QdGrI","addr":"17/212 Gooty Road, Tilak Nagar, Guntakal","id":198},{"name":"Subhapradam Shopping Mall","cat":"shopping","sub":"Shopping","area":"V.V. Nagar","lat":15.169323,"lon":77.373685,"rating":4.9,"n":5183,"hours":"10:00 AM to 9:30 PM","h24":false,"phone":"+91 79937 94949","pid":"ChIJUzf3vCjltjsRwD_3FywxDho","addr":"A Block, Smart Railway Complex, Railway Station Road, opp. IDBI Bank, V.V Nagar, Guntakal","id":199},{"name":"Train museum","cat":"museum","sub":"Museum","area":"Aravinda Nagar","lat":15.173054,"lon":77.367655,"rating":4.8,"n":5,"hours":"","h24":false,"phone":"","pid":"ChIJu-JKkXXltjsRcPIl0NsDfVE","addr":"Aravinda Nagar, Guntakal","id":200},{"name":"Sri Nettikanti Anjaneya Swamy Temple, Kasapuram","cat":"temple","sub":"Hindu temple","area":"Kasapuram","lat":15.19532,"lon":77.395641,"rating":4.7,"n":5287,"hours":"6:00 AM to 12:30 PM, 2:00 to 8:30 PM","h24":false,"phone":"+91 85522 26714","pid":"ChIJP3SVAZzvtjsRdQ0ukDS6mmA","addr":"Kasapuram Village, Kasapuram","id":201},{"name":"R.C.M Church Arogyamatha Shrine","cat":"temple","sub":"Church","area":"Aravinda Nagar","lat":15.169435,"lon":77.372055,"rating":4.7,"n":142,"hours":"","h24":false,"phone":"","pid":"ChIJne9xb4zltjsRDMwfPRtyV68","addr":"Tatakula Veedi, Aravinda Nagar, Guntakal","id":202},{"name":"C.S.I Town Church","cat":"temple","sub":"Church","area":"Modinabad","lat":15.174539,"lon":77.372963,"rating":4.6,"n":89,"hours":"","h24":false,"phone":"","pid":"ChIJT83wKYnltjsR1InOBoOrCxo","addr":"Railway High School Rd, Modinabad, Guntakal","id":203},{"name":"Calvary Temple Church","cat":"temple","sub":"Church","area":"Other","lat":15.147987,"lon":77.365815,"rating":4.8,"n":207,"hours":"","h24":false,"phone":"+91 70361 73617","pid":"ChIJqfUFYwDltjsRDZHTuLoCApc","addr":"Bellary Main Road, Guntakal","id":204},{"name":"C.S.I St. Andrew's SPG Church","cat":"temple","sub":"Church","area":"Bhagya Nagar","lat":15.163967,"lon":77.369143,"rating":4.4,"n":108,"hours":"","h24":false,"phone":"+91 91824 72653","pid":"ChIJyxd15vLltjsRwCJ1DNkSnPw","addr":"Chippagiri - Guntakal Rd, Bhagya Nagar, Guntakal","id":205},{"name":"I.P.C Church","cat":"temple","sub":"Church","area":"Bhagya Nagar","lat":15.166133,"lon":77.369601,"rating":4.6,"n":18,"hours":"","h24":false,"phone":"+91 89193 63007","pid":"ChIJaf_IK43ltjsRq9rr1fCqzH4","addr":"6/1044-J, TB Rd, Bhagya Nagar, Guntakal","id":206},{"name":"Apollo 24|7 Lab Tests (home collection)","cat":"hospital","sub":"Diagnostics & scans","area":"Other","lat":15.16651,"lon":77.3768,"rating":5.0,"n":2,"hours":"6:00 AM to 11:00 PM","h24":false,"phone":"+91 80 4885 1037","pid":"ChIJBfEYXVzltjsRA5_Su6BQ484","addr":"15/28A, Mahatma Gandhi Chowk, Guntakal","id":207},{"name":"SBI ATM (Hanumesh Nagar)","cat":"bank","sub":"ATM","area":"Hanumesh Nagar","lat":15.164354,"lon":77.377271,"rating":3.4,"n":5,"hours":"Open 24 hours","h24":true,"phone":"","pid":"ChIJR5kMRIjltjsRWuT3-hU-hcg","addr":"Hanumesh Nagar, Guntakal","id":208},{"name":"SBI ATM (Tilak Nagar)","cat":"bank","sub":"ATM","area":"Tilak Nagar","lat":15.16456,"lon":77.381601,"rating":0,"n":0,"hours":"Open 24 hours","h24":true,"phone":"","pid":"ChIJBd8GKmjvtjsRgvvx4ArVxsg","addr":"Street No 100, Tilak Nagar, Guntakal","id":209},{"name":"SBI ATM (BSS Colony)","cat":"bank","sub":"ATM","area":"BSS Colony","lat":15.166074,"lon":77.383111,"rating":0,"n":0,"hours":"Open 24 hours","h24":true,"phone":"","pid":"ChIJeZ3tR9XvtjsRcVEL-_i4jCc","addr":"near Chaitanya Talkies, B.S.S. Colony, Guntakal","id":210},{"name":"SBI ATM (Kesava Colony)","cat":"bank","sub":"ATM","area":"Kesava Colony","lat":15.167784,"lon":77.375653,"rating":0,"n":0,"hours":"Open 24 hours","h24":true,"phone":"","pid":"ChIJVylJvpDltjsRzpxJ_sCPusg","addr":"Kesava Colony, Guntakal","id":211},{"name":"FITLIFE GYM","cat":"gym","sub":"Gym","area":"Anjaman Colony","lat":15.169002,"lon":77.37503,"rating":4.8,"n":145,"hours":"5:00 to 9:00 AM, 4:00 to 9:00 PM (Sun closed)","h24":false,"phone":"+91 94415 52156","pid":"ChIJN77la7bltjsRSK-AhIvOheA","addr":"New railway shopping complex, beside KFC, Anjaman Colony, Guntakal","id":212},{"name":"Mr. Arnold Gym","cat":"gym","sub":"Gym","area":"Hanumesh Nagar","lat":15.160692,"lon":77.378661,"rating":4.4,"n":72,"hours":"5:30 to 9:30 AM, 4:00 to 9:00 PM (Sun closed)","h24":false,"phone":"+91 99000 00237","pid":"ChIJhTU4acbvtjsRQlFexB6CZPY","addr":"Hanumesh Nagar, Guntakal","id":213},{"name":"Sandeep Sahul Fitness Factory","cat":"gym","sub":"Gym","area":"Donimukkala (Old Guntakal)","lat":15.151455,"lon":77.3712,"rating":4.8,"n":19,"hours":"5:00 to 10:00 AM, 4:00 to 9:00 PM (Sun closed)","h24":false,"phone":"","pid":"ChIJkQO_sqjltjsRF9uKi2NDWxM","addr":"SH 57, Donimukkala, Guntakal","id":214},{"name":"Chaitra Convention AC Function Hall","cat":"hall","sub":"Function hall","area":"Vidya Nagar","lat":15.170739,"lon":77.359957,"rating":4.9,"n":101,"hours":"","h24":false,"phone":"","pid":"ChIJQb2v0nbltjsRw_m8UwHK6gg","addr":"Subanna colony, Alur road, Vidya Nagar, Guntakal","id":215},{"name":"Sri Namala Seth Kalyana Mandapam","cat":"hall","sub":"Function hall","area":"Tilak Nagar","lat":15.166512,"lon":77.379914,"rating":4.5,"n":126,"hours":"7:00 AM to 11:00 PM","h24":false,"phone":"","pid":"ChIJp3nKpTzvtjsRcZP-nh8n57E","addr":"beside Swapna Nursing Home, Tilak Nagar, Guntakal","id":216},{"name":"AB Function Hall","cat":"hall","sub":"Function hall","area":"SN Pet","lat":15.176404,"lon":77.388256,"rating":4.2,"n":193,"hours":"","h24":false,"phone":"+91 63009 72292","pid":"ChIJkZFRE4DvtjsREG1xKXDEzoE","addr":"behind SSGS Degree College, SN Pet, Guntakal","id":217},{"name":"PMR's Convention Center","cat":"hall","sub":"Function hall","area":"Donimukkala (Old Guntakal)","lat":15.149819,"lon":77.375963,"rating":4.5,"n":36,"hours":"","h24":false,"phone":"","pid":"ChIJHyedSwDltjsRXn5grFLCG0o","addr":"Donimukkala, Guntakal","id":218}];
+var CATS=[
+ // id, English, Telugu, emoji, colour, Google search words, group
+ ["hospital","Hospitals & clinics","ఆసుపత్రులు, క్లినిక్‌లు","🏥","#D62839","hospitals","health"],
+ ["pharmacy","Medical shops","మందుల దుకాణాలు","💊","#E0457B","medical shops pharmacy","health"],
+ ["school","Schools","పాఠశాలలు","🏫","#0077B6","schools","edu"],
+ ["college","Colleges","కళాశాలలు","🎓","#3F37C9","colleges","edu"],
+ ["books","Book stalls","పుస్తకాల దుకాణాలు","📚","#6A4C93","book stalls stationery","edu"],
+ ["govt","Govt offices & secretariats","ప్రభుత్వ కార్యాలయాలు, సచివాలయాలు","🏛️","#8D5524","government offices","govt"],
+ ["bank","Banks & ATMs","బ్యాంకులు, ఏటీఎంలు","🏦","#2A6F97","banks ATM","govt"],
+ ["firepolice","Police & fire","పోలీసు, అగ్నిమాపక","🚓","#C2338A","police station","govt"],
+ ["cement","Cement & steel","సిమెంట్, ఇనుము","🧱","#6B705C","cement steel dealers","build"],
+ ["pipes","Pipes & sanitary","పైపులు, శానిటరీ","🚰","#0096C7","PVC pipes sanitary","build"],
+ ["paint","Paints & colours","రంగులు, పెయింట్లు","🎨","#E76F51","paint shops","build"],
+ ["hardware","Hardware & electricals","హార్డ్‌వేర్, ఎలక్ట్రికల్స్","🔧","#457B9D","hardware electrical shops","build"],
+ ["tiles","Tiles & granite","టైల్స్, గ్రానైట్","🔲","#8A817C","tiles granite","build"],
+ ["furniture","Furniture","ఫర్నిచర్","🪑","#9C6644","furniture shops","build"],
+ ["manufacturing","Manufacturing & industries","తయారీ పరిశ్రమలు","🏭","#5F6B76","industries manufacturing","build"],
+ ["mechanic","Mechanic shops","మెకానిక్ షాపులు","🛠️","#BC6C25","mechanic shop","vehicle"],
+ ["petrol","Petrol bunks","పెట్రోల్ బంకులు","⛽","#D00000","petrol bunk","vehicle"],
+ ["transport","Bus & transport","బస్సులు, రవాణా","🚌","#00897B","bus transport travels","vehicle"],
+ ["railway","Railways","రైల్వే","🚆","#5F6B76","railway","vehicle"],
+ ["restaurant","Eateries & restaurants","హోటళ్లు, భోజనం","🍛","#E07000","restaurants tiffin","food"],
+ ["bakery","Bakeries & sweets","బేకరీలు, స్వీట్లు","🍰","#D4A017","bakery sweets","food"],
+ ["lodge","Hotels & lodges","లాడ్జీలు, బస","🛏️","#7B2CBF","lodges hotels to stay","food"],
+ ["shopping","Clothes & shopping","బట్టలు, షాపింగ్","🛍️","#C9184A","clothes shops shopping mall","food"],
+ ["temple","Temples, mosques & churches","దేవాలయాలు, మసీదులు, చర్చిలు","🛕","#B38B00","temples","fun"],
+ ["cinema","Cinema theatres","సినిమా థియేటర్లు","🎬","#0097B8","cinema theatres","fun"],
+ ["park","Parks & gardens","ఉద్యానవనాలు","🌳","#2F9E44","parks","fun"],
+ ["museum","Museums","మ్యూజియంలు","🏺","#7F5539","museum","fun"],
+ ["hall","Function halls","ఫంక్షన్ హాళ్లు","💒","#AD2E24","function halls","fun"],
+ ["gym","Gyms","జిమ్‌లు","🏋️","#386641","gym","fun"],
+ ["other","Other","ఇతరాలు","📍","#6C757D","","fun"]
+].map(function(c){return{id:c[0],en:c[1],te:c[2],ic:c[3],color:c[4],gq:c[5],grp:c[6]};});
+var CAT={};CATS.forEach(function(c){CAT[c.id]=c;});
+var GROUPS=[["health","Health","ఆరోగ్యం"],["edu","Education","విద్య"],["govt","Government & money","ప్రభుత్వం, బ్యాంకులు"],["build","Building materials & industry","నిర్మాణ సామగ్రి, పరిశ్రమలు"],["vehicle","Vehicles & travel","వాహనాలు, ప్రయాణం"],["food","Food, stay & shopping","ఆహారం, బస, షాపింగ్"],["fun","Worship, fun & events","దేవాలయాలు, వినోదం"]];
+
+/* ---------- storage ---------- */
+var KEY="gtl-guide-mine-v1";
+function loadMine(){try{var a=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(a)?a:[];}catch(e){return[];}}
+function saveMine(a){try{localStorage.setItem(KEY,JSON.stringify(a));return true;}catch(e){toast("Phone storage is full. Remove some photos.");return false;}}
+var MINE=loadMine();
+
+var BUS={lat:15.1613,lon:77.3793};
+function hav(a,b){var R=6371,r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r;var x=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)*Math.sin(dn/2);return 2*R*Math.asin(Math.sqrt(x));}
+var DATA=[];
+function rebuild(){
+  DATA=BASE.map(function(d){return Object.assign({},d,{key:"g"+d.id});}).concat(MINE.map(function(m){
+    return {key:"m"+m.id,mine:true,id:m.id,name:m.name,cat:CAT[m.cat]?m.cat:"other",sub:"My place",area:m.area||"Other",lat:m.lat,lon:m.lon,rating:0,n:0,hours:m.hours||"",h24:/24/.test(m.hours||""),phone:m.phone||"",pid:"",addr:m.addr||"",note:m.note||"",photo:m.photo||""};
+  }));
+  DATA.forEach(function(d){var c=CAT[d.cat];d.dist=(d.lat!=null)?hav(BUS,d):99;d.hay=(d.name+" "+d.area+" "+d.sub+" "+c.en+" "+c.te+" "+d.addr+" "+(d.note||"")+" "+d.phone.replace(/\s/g,"")).toLowerCase();});
+}
+rebuild();
+function byKey(k){for(var i=0;i<DATA.length;i++)if(DATA[i].key===k)return DATA[i];return null;}
+
+var S={tab:"home",cat:null,q:"",area:"all",sort:"reviews",only24:false,phone:false,sel:null,view:"list",me:null};
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function $(id){return document.getElementById(id);}
+function toast(t){var el=$("toast");el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){el.hidden=true;},2600);}
+function hasLoc(d){return d.lat!=null&&d.lon!=null&&!isNaN(d.lat);}
+function placeUrl(d){
+  if(d.pid)return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(d.name)+"&query_place_id="+d.pid;
+  if(hasLoc(d))return "https://www.google.com/maps/search/?api=1&query="+d.lat+","+d.lon;
+  return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(d.name+" Guntakal");}
+function dirUrl(d){
+  if(hasLoc(d))return "https://www.google.com/maps/dir/?api=1&destination="+d.lat+","+d.lon+(d.pid?"&destination_place_id="+d.pid:"");
+  return "https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(d.name+" Guntakal");}
+function gSearch(c){return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent((c?c.gq:S.q)+" in Guntakal");}
+function tel(p){return "tel:"+p.replace(/[^\d+]/g,"");}
+function waNum(p){var n=p.replace(/\D/g,"");if(n.length===10)n="91"+n;return n;}
+function isMobile(p){var n=p.replace(/\D/g,"");if(n.indexOf("91")===0)n=n.slice(2);return /^[6-9]\d{9}$/.test(n);}
+
+/* ---------- filtering ---------- */
+function visible(d){
+  if(S.tab==="list"&&S.cat&&d.cat!==S.cat)return false;
+  if(S.area!=="all"&&d.area!==S.area)return false;
+  if(S.only24&&!d.h24)return false;
+  if(S.phone&&!d.phone)return false;
+  if(S.q){var p=S.q.toLowerCase().split(/\s+/);for(var i=0;i<p.length;i++)if(d.hay.indexOf(p[i])<0)return false;}
+  return true;}
+function filtered(){
+  var r=DATA.filter(visible);
+  r.sort(function(a,b){
+    if(S.sort==="name")return a.name.localeCompare(b.name);
+    if(S.sort==="near")return a.dist-b.dist;
+    if(S.sort==="me"&&S.me)return (hasLoc(a)?hav(S.me,a):99)-(hasLoc(b)?hav(S.me,b):99);
+    if(S.sort==="rating")return (b.n?b.rating:0)-(a.n?a.rating:0)||b.n-a.n||a.name.localeCompare(b.name);
+    return (b.mine?1:0)-(a.mine?1:0)||b.n-a.n||a.name.localeCompare(b.name);});
+  return r;}
+
+/* ---------- header ---------- */
+function renderStats(){
+  var used={},ph=0;DATA.forEach(function(d){used[d.cat]=1;if(d.phone)ph++;});
+  $("stats").innerHTML="<span><b>"+DATA.length+"</b>places</span><span><b>"+Object.keys(used).length+"</b>categories</span><span><b>"+ph+"</b>with phone</span>"+(MINE.length?"<span><b>"+MINE.length+"</b>added by you</span>":"");}
+
+/* ---------- home ---------- */
+function countCat(id){var n=0;DATA.forEach(function(d){if(d.cat===id)n++;});return n;}
+function renderGroups(){
+  $("groups").innerHTML=GROUPS.map(function(g){
+    var cs=CATS.filter(function(c){return c.grp===g[0]&&(c.id!=="other"||countCat("other"));});
+    return '<div class="group"><h2>'+esc(g[1])+'<span class="te">'+esc(g[2])+'</span></h2><div class="cats">'+cs.map(function(c){
+      return '<button type="button" class="tile" data-cat="'+c.id+'"><span class="ic" style="background:'+c.color+'22">'+c.ic+'</span><span class="en">'+esc(c.en)+'<span class="ct">'+countCat(c.id)+'</span></span><span class="tt">'+esc(c.te)+'</span></button>';}).join("")+"</div></div>";}).join("");}
+
+/* ---------- list ---------- */
+function rateHtml(d){
+  if(d.mine)return '<span class="badge mine">My place</span>';
+  if(!d.n)return '<span class="rate none">No rating</span>';
+  return '<span class="rate'+(d.rating<3.8?" mid":"")+'">'+Number(d.rating).toFixed(1)+" ★ · "+d.n.toLocaleString("en-IN")+"</span>";}
+function hoursHtml(d){return d.h24?'<span class="badge">Open 24 hours</span>':(d.hours?"<span>🕘 "+esc(d.hours)+"</span>":"");}
+function cardHtml(d){
+  var c=CAT[d.cat];
+  return '<article class="card'+(S.sel===d.key?" on":"")+'" data-key="'+d.key+'">'+
+   '<div class="row1"><h3>'+esc(d.name)+"</h3>"+rateHtml(d)+"</div>"+
+   '<div class="meta"><span><i class="dot" style="background:'+c.color+'"></i>'+esc(d.sub||c.en)+"</span><span>📍 "+esc(d.area)+"</span>"+(S.sort==="me"&&S.me&&hasLoc(d)?"<span>"+hav(S.me,d).toFixed(1)+" km</span>":"")+"</div>"+
+   '<div class="meta">'+hoursHtml(d)+(d.phone?"<span>📞 "+esc(d.phone)+"</span>":"")+"</div>"+
+   '<div class="acts">'+(d.phone?'<a class="btn sm call" href="'+tel(d.phone)+'">📞 Call</a>':"")+
+   '<a class="btn sm" href="'+dirUrl(d)+'" target="_blank" rel="noopener">🧭 Directions</a>'+
+   '<a class="btn sm ghost" href="'+placeUrl(d)+'" target="_blank" rel="noopener">🖼️ Photos</a></div></article>';}
+function renderHead(){
+  var h=$("cathead");
+  if(S.cat){var c=CAT[S.cat];
+    h.innerHTML='<button class="btn sm" type="button" data-back>← Back</button><span class="ic" style="background:'+c.color+'22">'+c.ic+'</span><div class="grow"><h2>'+esc(c.en)+'</h2><div class="tt">'+esc(c.te)+'</div></div>'+(c.gq?'<a class="btn sm pri" href="'+gSearch(c)+'" target="_blank" rel="noopener">🔎 More on Google Maps</a>':"");}
+  else if(S.q){h.innerHTML='<button class="btn sm" type="button" data-back>← Back</button><div class="grow"><h2>Search: "'+esc(S.q)+'"</h2></div><a class="btn sm pri" href="'+gSearch(null)+'" target="_blank" rel="noopener">🔎 Search on Google Maps</a>';}
+  else h.innerHTML='<div class="grow"><h2>All places</h2><div class="tt">అన్ని ప్రదేశాలు</div></div>';}
+function renderAreas(){
+  var counts={};DATA.forEach(function(d){if(!S.cat||d.cat===S.cat)counts[d.area]=(counts[d.area]||0)+1;});
+  var names=Object.keys(counts).sort(function(a,b){return counts[b]-counts[a]||a.localeCompare(b);});
+  if(S.area!=="all"&&!counts[S.area])S.area="all";
+  $("area").innerHTML='<option value="all">All areas</option>'+names.map(function(a){return '<option value="'+esc(a)+'"'+(S.area===a?" selected":"")+">"+esc(a)+" ("+counts[a]+")</option>";}).join("");
+  var all={};DATA.forEach(function(d){all[d.area]=1;});
+  $("areas").innerHTML=Object.keys(all).sort().map(function(a){return '<option value="'+esc(a)+'">';}).join("");}
+function renderList(){
+  var r=filtered(),tot=S.cat?countCat(S.cat):DATA.length;
+  $("count").textContent="Showing "+r.length+" of "+tot;
+  $("list").innerHTML=r.length?r.map(cardHtml).join(""):'<div class="empty">No places match. Clear the filters, or use "'+(S.cat||S.q?"More on Google Maps":"Search")+'" above. You can also add a place in ⭐ My places.</div>';}
+
+/* ---------- map ---------- */
+var W=600,H=600,PAD=34,svg=$("map");
+var GEO=BASE.filter(hasLoc);
+var lat0=Math.min.apply(null,GEO.map(function(d){return d.lat;})),lat1=Math.max.apply(null,GEO.map(function(d){return d.lat;}));
+var lon0=Math.min.apply(null,GEO.map(function(d){return d.lon;})),lon1=Math.max.apply(null,GEO.map(function(d){return d.lon;}));
+var cosL=Math.cos(((lat0+lat1)/2)*Math.PI/180),spanX=(lon1-lon0)*cosL,spanY=lat1-lat0,sc=Math.min((W-2*PAD)/spanX,(H-2*PAD)/spanY);
+var offX=(W-spanX*sc)/2,offY=(H-spanY*sc)/2;
+function X(lon){return offX+(lon-lon0)*cosL*sc;}function Y(lat){return offY+(lat1-lat)*sc;}
+var V={z:1,cx:W/2,cy:H/2};
+function buildMap(){
+  var g='<rect x="-3000" y="-3000" width="6600" height="6600" fill="var(--bg)"/>';
+  for(var i=-4;i<=10;i++){g+='<line x1="'+i*100+'" y1="-3000" x2="'+i*100+'" y2="3600" stroke="var(--line)" stroke-width=".6" vector-effect="non-scaling-stroke"/><line x1="-3000" y1="'+i*100+'" x2="3600" y2="'+i*100+'" stroke="var(--line)" stroke-width=".6" vector-effect="non-scaling-stroke"/>';}
+  g+='<g><circle class="bus" cx="'+X(BUS.lon)+'" cy="'+Y(BUS.lat)+'" r="4" fill="var(--ink)"/><text class="lab0" x="'+(X(BUS.lon)+7)+'" y="'+(Y(BUS.lat)-6)+'" font-size="11" fill="var(--muted)">Bus stand</text></g>';
+  var vis=DATA.filter(function(d){return hasLoc(d)&&visible(d);});
+  vis.sort(function(a,b){return (S.sel===a.key)-(S.sel===b.key);});
+  vis.forEach(function(d){var c=CAT[d.cat];
+    g+='<g class="pt" data-key="'+d.key+'"><title>'+esc(d.name)+'</title><circle class="hit" cx="'+X(d.lon).toFixed(1)+'" cy="'+Y(d.lat).toFixed(1)+'" r="6" fill="'+c.color+'" stroke="var(--surface)" stroke-width="1.5"/><text class="lab" data-x="'+X(d.lon)+'" data-y="'+Y(d.lat)+'" style="display:none;fill:var(--ink);paint-order:stroke;stroke:var(--bg)" pointer-events="none">'+esc(d.name)+"</text></g>";});
+  if(S.me)g+='<circle id="meDot" cx="'+X(S.me.lon)+'" cy="'+Y(S.me.lat)+'" r="6" fill="#1E88E5" stroke="#fff" stroke-width="2"/>';
+  svg.innerHTML=g;applyView();}
+function applyView(){
+  var w=W/V.z,h=H/V.z;V.cx=Math.max(w/2-80,Math.min(W-w/2+80,V.cx));V.cy=Math.max(h/2-80,Math.min(H-h/2+80,V.cy));
+  svg.setAttribute("viewBox",(V.cx-w/2)+" "+(V.cy-h/2)+" "+w+" "+h);
+  var k=1/V.z,hits=svg.querySelectorAll(".hit"),labs=svg.querySelectorAll(".lab"),i;
+  for(i=0;i<hits.length;i++){var on=hits[i].parentNode.getAttribute("data-key")===S.sel;hits[i].setAttribute("r",((on?9:6.5)*Math.sqrt(k)+.6).toFixed(2));hits[i].setAttribute("stroke-width",((on?3:1.5)*k).toFixed(2));hits[i].setAttribute("stroke",on?"var(--ink)":"var(--surface)");}
+  var many=labs.length>40;
+  for(i=0;i<labs.length;i++){var x=+labs[i].getAttribute("data-x"),y=+labs[i].getAttribute("data-y");
+    var show=(V.z>=(many?3.2:1.6))&&Math.abs(x-V.cx)<w/2&&Math.abs(y-V.cy)<h/2;
+    labs[i].style.display=show?"":"none";labs[i].setAttribute("font-size",(11*k).toFixed(2));labs[i].setAttribute("x",(x+8*k).toFixed(2));labs[i].setAttribute("y",(y+4*k).toFixed(2));labs[i].style.strokeWidth=(3*k)+"px";}
+  var bs=svg.querySelector(".bus");if(bs)bs.setAttribute("r",(4*k).toFixed(2));var l0=svg.querySelector(".lab0");if(l0)l0.setAttribute("font-size",(11*k).toFixed(2));}
+function zoomTo(z){V.z=Math.max(1,Math.min(12,z));applyView();}
+function fitVisible(){
+  var r=DATA.filter(function(d){return hasLoc(d)&&visible(d);});
+  if(!r.length){V={z:1,cx:W/2,cy:H/2};return;}
+  var xs=r.map(function(d){return X(d.lon);}),ys=r.map(function(d){return Y(d.lat);});
+  var x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs),y0=Math.min.apply(null,ys),y1=Math.max.apply(null,ys);
+  V.z=Math.max(1,Math.min(8,(W-2*PAD)/Math.max(x1-x0,y1-y0,60)));V.cx=(x0+x1)/2;V.cy=(y0+y1)/2;}
+var drag=null,moved=false,pinch=null,ptrs={};
+svg.addEventListener("pointerdown",function(e){ptrs[e.pointerId]={x:e.clientX,y:e.clientY};
+  var ids=Object.keys(ptrs);
+  if(ids.length===2){var a=ptrs[ids[0]],b=ptrs[ids[1]];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:V.z};drag=null;moved=true;}
+  else{drag={x:e.clientX,y:e.clientY,cx:V.cx,cy:V.cy,id:e.pointerId};moved=false;}});
+svg.addEventListener("pointermove",function(e){
+  if(ptrs[e.pointerId])ptrs[e.pointerId]={x:e.clientX,y:e.clientY};
+  if(pinch){var ids=Object.keys(ptrs);if(ids.length===2){var a=ptrs[ids[0]],b=ptrs[ids[1]];zoomTo(pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d);}return;}
+  if(!drag)return;var dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!moved&&Math.abs(dx)+Math.abs(dy)<6)return;
+  if(!moved){moved=true;try{svg.setPointerCapture(drag.id);}catch(err){}}
+  var f=(W/V.z)/svg.getBoundingClientRect().width;V.cx=drag.cx-dx*f;V.cy=drag.cy-dy*f;applyView();});
+function endPtr(e){delete ptrs[e.pointerId];if(Object.keys(ptrs).length<2)pinch=null;drag=null;setTimeout(function(){moved=false;},0);}
+svg.addEventListener("pointerup",endPtr);svg.addEventListener("pointercancel",endPtr);
+svg.addEventListener("wheel",function(e){e.preventDefault();zoomTo(V.z*(e.deltaY<0?1.2:1/1.2));},{passive:false});
+$("zin").onclick=function(){zoomTo(V.z*1.5);};$("zout").onclick=function(){zoomTo(V.z/1.5);};
+$("zreset").onclick=function(){V={z:1,cx:W/2,cy:H/2};applyView();};
+
+/* ---------- detail sheet ---------- */
+function openSheet(d){
+  S.sel=d.key;var c=CAT[d.cat];
+  var share=d.name+"\n"+(d.sub||c.en)+", "+d.area+", Guntakal"+(d.phone?"\nPhone: "+d.phone:"")+(d.hours?"\nTimings: "+d.hours:"")+"\nMap: "+placeUrl(d);
+  var rows=[["Type",esc(c.en)+(d.sub&&d.sub!==c.en?" · "+esc(d.sub):"")],["Area",esc(d.area)]];
+  if(d.addr)rows.push(["Address",esc(d.addr)]);
+  rows.push(["Timings",d.h24?"Open 24 hours":(d.hours?esc(d.hours):"Not listed")]);
+  rows.push(["Phone",d.phone?'<a href="'+tel(d.phone)+'">'+esc(d.phone)+"</a>":"Not listed"]);
+  if(!d.mine)rows.push(["Rating",d.n?Number(d.rating).toFixed(1)+" ★ ("+d.n.toLocaleString("en-IN")+" Google reviews)":"No reviews yet"]);
+  if(hasLoc(d))rows.push(["Distance",d.dist.toFixed(1)+" km from bus stand"+(S.me?" · "+hav(S.me,d).toFixed(1)+" km from you":"")]);
+  if(d.note)rows.push(["Notes",esc(d.note)]);
+  $("sheet").innerHTML='<div class="grab"></div><div class="closebar"><span class="meta"><i class="dot" style="background:'+c.color+'"></i>'+c.ic+" "+esc(c.en)+'</span><button type="button" data-close aria-label="Close">✕</button></div>'+
+   "<h3>"+esc(d.name)+"</h3>"+(d.mine?'<span class="badge mine">My place</span>':"")+
+   (d.photo?'<img class="photo" src="'+d.photo+'" alt="Photo of '+esc(d.name)+'">':"")+
+   '<dl class="facts">'+rows.map(function(r){return "<dt>"+r[0]+"</dt><dd>"+r[1]+"</dd>";}).join("")+"</dl>"+
+   '<div class="bigacts">'+
+    (d.phone?'<a class="btn call" href="'+tel(d.phone)+'">📞 Call</a>':'<span class="btn" style="opacity:.5">📞 No phone</span>')+
+    (d.phone&&isMobile(d.phone)?'<a class="btn wa" href="https://wa.me/'+waNum(d.phone)+'" target="_blank" rel="noopener">💬 WhatsApp</a>':'<a class="btn wa" href="https://wa.me/?text='+encodeURIComponent(share)+'" target="_blank" rel="noopener">💬 Share</a>')+
+    '<a class="btn pri" href="'+dirUrl(d)+'" target="_blank" rel="noopener">🧭 Directions</a>'+
+    '<a class="btn" href="'+placeUrl(d)+'" target="_blank" rel="noopener">🖼️ Photos & reviews</a>'+
+    '<button class="btn" type="button" data-share>📤 Share place</button>'+
+    '<button class="btn" type="button" data-showmap>🗺️ Show on map</button>'+
+    (d.mine?'<button class="btn" type="button" data-edit="'+d.id+'">✏️ Edit</button><button class="btn" type="button" data-del="'+d.id+'">🗑️ Delete</button>':"")+
+   "</div>";
+  $("sheet").setAttribute("data-sharetext",share);
+  $("scrim").hidden=false;document.body.style.overflow="hidden";
+  if(S.tab==="list"){renderList();buildMap();}}
+function closeSheet(){$("scrim").hidden=true;document.body.style.overflow="";}
+$("scrim").addEventListener("click",function(e){if(e.target===this)closeSheet();});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSheet();});
+
+/* ---------- navigation ---------- */
+function show(tab){
+  S.tab=tab;
+  $("home").hidden=tab!=="home";$("listview").hidden=tab!=="list";$("mine").hidden=tab!=="mine";
+  var t=document.querySelectorAll(".tab");
+  for(var i=0;i<t.length;i++){var v=t[i].getAttribute("data-tab");t[i].setAttribute("aria-selected",(v===tab&&tab!=="list")||(tab==="list"&&v==="all"&&!S.cat&&!S.q));}
+  if(tab==="list"){renderHead();renderAreas();renderList();buildMap();fitVisible();applyView();}
+  if(tab==="mine")renderMine();
+  if(tab==="home")renderGroups();}
+function openCat(id){S.cat=id;S.q="";$("q").value="";$("qx").hidden=true;S.area="all";S.sel=null;show("list");window.scrollTo(0,$("listview").offsetTop-60);
+  try{history.pushState({v:1},"");}catch(e){}}
+window.addEventListener("popstate",function(){if(!$("scrim").hidden){closeSheet();return;}if(S.tab!=="home"){S.cat=null;S.q="";$("q").value="";show("home");}});
+
+document.addEventListener("click",function(e){
+  var t=e.target;if(!t.closest)return;
+  var el;
+  if((el=t.closest(".tile"))){openCat(el.getAttribute("data-cat"));return;}
+  if((el=t.closest(".tab"))){var v=el.getAttribute("data-tab");if(v==="all"){S.cat=null;S.q="";$("q").value="";show("list");}else{S.cat=null;show(v);}return;}
+  if(t.closest("[data-back]")){S.cat=null;S.q="";$("q").value="";$("qx").hidden=true;show("home");return;}
+  if(t.closest("[data-close]")){closeSheet();return;}
+  if(t.closest("[data-share]")&&t.closest(".sheet")){var s=$("sheet").getAttribute("data-sharetext");
+    if(navigator.share){navigator.share({text:s}).catch(function(){});}else if(navigator.clipboard){navigator.clipboard.writeText(s).then(function(){toast("Copied. Paste it in WhatsApp.");});}return;}
+  if(t.closest("[data-showmap]")){var d=byKey(S.sel);closeSheet();if(S.tab!=="list"){S.cat=d.cat;show("list");}
+    setView("map");S.sel=d.key;buildMap();if(hasLoc(d)){V.cx=X(d.lon);V.cy=Y(d.lat);V.z=Math.max(V.z,4);applyView();}
+    $("layout").scrollIntoView({behavior:"smooth"});return;}
+  if((el=t.closest("[data-edit]"))){closeSheet();editMine(el.getAttribute("data-edit"));return;}
+  if((el=t.closest("[data-del]"))){if(confirm("Delete this place from your phone?")){MINE=MINE.filter(function(m){return String(m.id)!==el.getAttribute("data-del");});saveMine(MINE);rebuild();renderStats();closeSheet();show(S.tab);toast("Deleted");}return;}
+  if(t.closest("a"))return;
+  if((el=t.closest(".pt"))&&!moved){openSheet(byKey(el.getAttribute("data-key")));return;}
+  if((el=t.closest(".card"))){openSheet(byKey(el.getAttribute("data-key")));return;}
+  if((el=t.closest("#viewsw [data-view]"))){setView(el.getAttribute("data-view"));}});
+function setView(v){S.view=v;$("layout").setAttribute("data-view",v);var b=document.querySelectorAll("#viewsw button");for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-view")===v);if(v==="map"){buildMap();}}
+
+var qT;
+$("q").addEventListener("input",function(){var v=this.value.trim();$("qx").hidden=!v;clearTimeout(qT);qT=setTimeout(function(){
+  S.q=v;S.cat=null;S.area="all";
+  if(v){if(S.tab!=="list")show("list");else{renderHead();renderAreas();renderList();buildMap();fitVisible();applyView();}}
+  else show("home");},180);});
+$("qx").onclick=function(){$("q").value="";$("q").dispatchEvent(new Event("input"));$("q").focus();};
+$("area").onchange=function(){S.area=this.value;renderList();buildMap();fitVisible();applyView();};
+$("sort").onchange=function(){var v=this.value;
+  if(v==="me"&&!S.me){getLoc(function(p){S.me=p;S.sort="me";renderList();buildMap();},function(){$("sort").value=S.sort;});return;}
+  S.sort=v;renderList();};
+$("f24").onclick=function(){S.only24=!S.only24;this.setAttribute("aria-pressed",S.only24);renderList();buildMap();};
+$("fph").onclick=function(){S.phone=!S.phone;this.setAttribute("aria-pressed",S.phone);renderList();buildMap();};
+
+function getLoc(ok,fail){
+  if(!navigator.geolocation){toast("Location not available on this phone");fail&&fail();return;}
+  toast("Finding your location…");
+  navigator.geolocation.getCurrentPosition(function(p){ok({lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy});},
+    function(){toast("Turn on location (GPS) and allow it for this app");fail&&fail();},{enableHighAccuracy:true,timeout:15000,maximumAge:30000});}
+
+/* ---------- my places ---------- */
+var fLoc=null,fPhoto="";
+function fillCats(){$("fcat").innerHTML='<option value="">Choose…</option>'+CATS.map(function(c){return '<option value="'+c.id+'">'+c.ic+" "+esc(c.en)+"</option>";}).join("");}
+function resetForm(){$("form").reset();$("fid").value="";fLoc=null;fPhoto="";$("fprev").hidden=true;$("gpsTxt").textContent="No location yet (stand at the place and tap).";$("formTitle").textContent="➕ Add a place";$("saveBtn").textContent="Save place";$("cancelEdit").hidden=true;}
+function renderMine(){
+  $("mineCount").textContent=MINE.length?"("+MINE.length+")":"";
+  var list=DATA.filter(function(d){return d.mine;});
+  $("mineList").innerHTML=list.length?list.map(cardHtml).join(""):'<div class="empty">No places added yet. Use the form above.</div>';}
+function editMine(id){
+  var m=MINE.filter(function(x){return String(x.id)===String(id);})[0];if(!m)return;
+  show("mine");$("fid").value=m.id;$("fname").value=m.name;$("fcat").value=m.cat;$("fphone").value=m.phone||"";$("farea").value=m.area||"";$("fhours").value=m.hours||"";$("faddr").value=m.addr||"";$("fnote").value=m.note||"";
+  fLoc=m.lat!=null?{lat:m.lat,lon:m.lon}:null;fPhoto=m.photo||"";
+  $("gpsTxt").textContent=fLoc?"Location saved ✓ ("+fLoc.lat.toFixed(5)+", "+fLoc.lon.toFixed(5)+")":"No location yet.";
+  if(fPhoto){$("fprev").src=fPhoto;$("fprev").hidden=false;}
+  $("formTitle").textContent="✏️ Edit place";$("saveBtn").textContent="Save changes";$("cancelEdit").hidden=false;$("form").scrollIntoView({behavior:"smooth"});}
+$("cancelEdit").onclick=resetForm;
+$("gpsBtn").onclick=function(){getLoc(function(p){fLoc=p;$("gpsTxt").textContent="Location saved ✓ (±"+Math.round(p.acc)+" m)";});};
+$("fphoto").onchange=function(){var f=this.files&&this.files[0];if(!f)return;
+  var img=new Image(),url=URL.createObjectURL(f);
+  img.onload=function(){var s=Math.min(1,640/Math.max(img.width,img.height)),cv=document.createElement("canvas");cv.width=Math.round(img.width*s);cv.height=Math.round(img.height*s);
+    cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);fPhoto=cv.toDataURL("image/jpeg",.7);URL.revokeObjectURL(url);$("fprev").src=fPhoto;$("fprev").hidden=false;};
+  img.src=url;};
+$("form").onsubmit=function(e){e.preventDefault();
+  var name=$("fname").value.trim(),cat=$("fcat").value;if(!name||!cat){toast("Enter name and category");return;}
+  var id=$("fid").value||String(Date.now());
+  var rec={id:id,name:name,cat:cat,phone:$("fphone").value.trim(),area:$("farea").value.trim(),hours:$("fhours").value.trim(),addr:$("faddr").value.trim(),note:$("fnote").value.trim(),lat:fLoc?+fLoc.lat.toFixed(6):null,lon:fLoc?+fLoc.lon.toFixed(6):null,photo:fPhoto,saved:new Date().toISOString()};
+  var i=MINE.map(function(m){return String(m.id);}).indexOf(String(id));
+  var next=MINE.slice();if(i>=0)next[i]=rec;else next.push(rec);
+  if(!saveMine(next))return;MINE=next;rebuild();renderStats();resetForm();renderMine();toast(i>=0?"Changes saved":"Place saved ✓");};
+$("expBtn").onclick=function(){
+  var blob=new Blob([JSON.stringify({app:"guntakal-guide",version:1,places:MINE},null,1)],{type:"application/json"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="guntakal-my-places-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();};
+$("impFile").onchange=function(){var f=this.files&&this.files[0];if(!f)return;var r=new FileReader();
+  r.onload=function(){try{var j=JSON.parse(r.result),arr=Array.isArray(j)?j:j.places;if(!Array.isArray(arr))throw 0;
+    var have={};MINE.forEach(function(m){have[m.id]=1;});var add=arr.filter(function(m){return m&&m.name&&m.id&&!have[m.id];});
+    var next=MINE.concat(add);if(!saveMine(next))return;MINE=next;rebuild();renderStats();renderMine();toast(add.length+" places restored");}
+    catch(err){toast("This is not a Guntakal Guide backup file");}};
+  r.readAsText(f);this.value="";};
+
+/* ---------- install ---------- */
+var deferred=null,standalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+if(!standalone)$("installCard").hidden=false;
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferred=e;});
+$("installBtn").onclick=function(){if(deferred){deferred.prompt();deferred=null;}
+  else if(/iphone|ipad/i.test(navigator.userAgent))alert('On iPhone: tap the Share button, then "Add to Home Screen".');
+  else alert('Open the Chrome menu (⋮) and tap "Install app" or "Add to Home screen".');};
+window.addEventListener("appinstalled",function(){$("installCard").hidden=true;});
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(function(){});
+
+fillCats();renderStats();renderGroups();
+})();
+</script>
+</body>
+</html>
