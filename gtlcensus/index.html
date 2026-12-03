@@ -528,7 +528,7 @@ async function admin(){
  <div class="card"><h2>👥 ${T('Import staff logins from Excel','Excel నుండి సిబ్బంది లాగిన్లు')}</h2>
  <p class="hint">${T('Upload the “Sachivalayam Secretaries Details” sheet (.xlsx). Columns needed: Secretariat Code, Employee Name, Designation, Mobile Number. Existing mobiles are updated, not duplicated.','“సచివాలయ కార్యదర్శుల వివరాలు” షీట్ (.xlsx) అప్‌లోడ్ చేయండి. కాలమ్‌లు: Secretariat Code, Employee Name, Designation, Mobile Number.')}</p>
  <p class="hint">${T('Each new login gets its own random first password. After import, an Excel list of mobile + first password downloads – share each person their own password only.','ప్రతి కొత్త లాగిన్‌కు వేరే యాదృచ్ఛిక మొదటి పాస్‌వర్డ్. దిగుమతి తర్వాత మొబైల్ + పాస్‌వర్డ్ Excel డౌన్‌లోడ్ అవుతుంది – ప్రతి ఒక్కరికీ వారి పాస్‌వర్డ్ మాత్రమే ఇవ్వండి.')}</p>
- <input type="file" id="xf" accept=".xlsx,.xls,.csv"><div id="imr" class="hint" style="margin-top:8px"></div></div>
+ <input type="file" id="xf" accept=".xlsx,.xls,.csv"><div id="imr" class="hint" style="margin-top:8px"></div><br><button class="btn full" id="dlp">⬇️ ${T('Download login list (first passwords)','లాగిన్ జాబితా డౌన్‌లోడ్ (మొదటి పాస్‌వర్డ్‌లు)')}</button><div class="hint">${T('Shows only people who have not yet set their own password. Keep this file private.','ఇంకా సొంత పాస్‌వర్డ్ పెట్టని వారు మాత్రమే. ఈ ఫైల్ రహస్యంగా ఉంచండి.')}</div></div>
  <div class="card"><h2>🔑 ${T('Reset a staff password','సిబ్బంది పాస్‌వర్డ్ రీసెట్')}</h2>
  <div class="row"><input class="i" id="rm" placeholder="${T('Mobile number','మొబైల్ నంబరు')}" inputmode="numeric"><button class="btn sec" id="rb">${T('Reset password','పాస్‌వర్డ్ రీసెట్')}</button></div><div id="rr" style="margin-top:8px;font-weight:700"></div></div>
  <div class="card"><h2>⬇️ ${T('Backup / Export to Excel','Excel‌కు బ్యాకప్')}</h2><p class="hint">${T('Download every household and member. Do this every week and keep the file safe – it contains Aadhaar numbers.','అన్ని కుటుంబాలు, సభ్యులను డౌన్‌లోడ్ చేయండి. ప్రతి వారం చేయండి – ఇందులో ఆధార్ నంబర్లు ఉంటాయి, భద్రంగా ఉంచండి.')}</p>
@@ -560,6 +560,10 @@ async function admin(){
   const cred=rows.filter(r=>made.includes(r.mobile)).map(r=>({Secretariat:secName(r.sec_code),Name:r.name,Designation:r.designation,'Mobile (login)':r.mobile,'First password':r.pw}));
   if(cred.length){const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(cred),'Logins');XLSX.writeFile(wb,`GTL_Census_logins_${new Date().toISOString().slice(0,10)}.xlsx`)}
   $('#imr').innerHTML=`✔ ${T('New logins','కొత్త లాగిన్లు')}: <b>${c}</b> · ${T('Updated','అప్‌డేట్')}: <b>${u}</b> · ${T('Skipped (bad mobile/code)','వదిలేసినవి')}: <b>${rows.length-c-u}</b>`;admin()};
+ $('#dlp').onclick=async()=>{await loadXLSX();const{data,error}=await sb.from('first_passwords').select('mobile,pw,staff(name,designation,sec_code)').order('mobile');
+  if(error)return toast(error.message);if(!data.length)return toast(T('Everyone has set their own password','అందరూ సొంత పాస్‌వర్డ్ పెట్టారు'));
+  const rows=data.map(r=>({Secretariat:secName(r.staff?.sec_code),Code:r.staff?.sec_code,Name:r.staff?.name,Designation:r.staff?.designation,'Mobile (login)':r.mobile,'First password':r.pw})).sort((a,b)=>(a.Code+a.Name).localeCompare(b.Code+b.Name));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Logins');XLSX.writeFile(wb,`GTL_Census_logins_${new Date().toISOString().slice(0,10)}.xlsx`)};
  $('#xb').onclick=async()=>{await loadXLSX();const sc=$('#xs').value;const out={hh:[],mem:[]};
   for(const t of ['households','members']){let from=0;for(;;){$('#xr').textContent=`${t} ${from}…`;let q=sb.from(t).select('*').order('created_at').range(from,from+999);if(sc)q=q.eq('sec_code',sc);
    const{data,error}=await q;if(error){$('#xr').textContent=error.message;return}out[t==='households'?'hh':'mem'].push(...data);if(data.length<1000)break;from+=1000}}
