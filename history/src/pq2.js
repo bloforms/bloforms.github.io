@@ -25,7 +25,7 @@ MS('c13','Sultanate architecture',[['Balban’s tomb has the first true arch in 
 /* ---------- Regional kingdoms ---------- */
 MS('c14','the Bahmani kingdom',[['It was founded in 1347 by Alauddin Hasan Bahman Shah.',1],['Mahmud Gawan built a madrasa at Bidar.',1],['It split into five Deccan sultanates.',1],['Its first capital was Bijapur.',0]],'The first capital was Gulbarga, later Bidar.');
 MT('c14','Deccan sultanate','Dynasty',[['Bijapur','Adil Shahi'],['Golconda','Qutb Shahi'],['Ahmadnagar','Nizam Shahi'],['Berar','Imad Shahi']],'Bidar had the Barid Shahis.');
-TW('c14','The Raichur doab lay between the Krishna and Tungabhadra.',1,'It was a cause of conflict between Vijayanagara and the Bahmanis.',1,'Both correct.');
+TW('c14','The Raichur doab lay between the Godavari and the Krishna.',0,'It was the main cause of war between the Kakatiyas and the Cholas.',0,'It lay between the Krishna and Tungabhadra and was fought over by Vijayanagara and the Bahmanis.');
 WR('c14',['Zain-ul-Abidin : Kashmir','Rana Kumbha : Mewar','Sharqi dynasty : Jaunpur','Ilyas Shahi dynasty : Gujarat'],3,'Ilyas Shahis ruled Bengal; Gujarat had the Muzaffarids (Ahmad Shah).');
 INC('c14','regional architecture',['Gol Gumbaz is in Bijapur.','Atala Masjid is in Jaunpur.','Vijaya Stambha was built by Rana Kumbha at Chittor.','Jama Masjid of Gulbarga was built by the Qutb Shahis.'],3,'It was built by the Bahmanis.');
 CH('c14','Arrange in chronological order:',['Founding of Vijayanagara','Founding of the Bahmani kingdom','Execution of Mahmud Gawan','Battle of Talikota'],'1336, 1347, 1481, 1565.');
@@ -44,7 +44,7 @@ MT('maratha','Ashtapradhan','Duty',[['Peshwa','Prime minister'],['Amatya','Finan
 MS('maratha','the Peshwas',[['Balaji Vishwanath was the first great Peshwa.',1],['Baji Rao I extended Maratha power to the north.',1],['The Marathas were defeated at Panipat in 1761 by Ahmad Shah Abdali.',1],['The Peshwas ruled from Raigad.',0]],'The Peshwas’ seat was Pune.');
 CH('maratha','Arrange the Sikh Gurus in order:',['Guru Nanak','Guru Arjan Dev','Guru Tegh Bahadur','Guru Gobind Singh'],'1st, 5th, 9th and 10th Gurus.');
 INC('maratha','the Sikhs',['Guru Arjan compiled the Adi Granth in 1604.','Guru Gobind Singh founded the Khalsa in 1699.','Ranjit Singh took Lahore in 1799.','Guru Nanak built the Harmandir Sahib.'],3,'Guru Arjan built the Harmandir Sahib.');
-TW('maratha','Chauth was one-fourth of the revenue.',1,'Sardeshmukhi was an extra one-tenth claimed by the Marathas.',1,'Both correct.');
+TW('maratha','Chauth was one-fourth of the revenue.',1,'Sardeshmukhi was one-fourth of the revenue.',0,'Sardeshmukhi was an extra one-tenth.');
 
 /* ---------- Bhakti and Sufi ---------- */
 MS('bhakti','the Bhakti movement',[['Alvars were devotees of Vishnu and Nayanars of Shiva.',1],['Kabir believed in a formless (nirguna) God.',1],['Ramanuja taught Vishishtadvaita.',1],['Basavanna founded the Chishti order.',0]],'Basavanna founded the Virashaiva (Lingayat) movement.');

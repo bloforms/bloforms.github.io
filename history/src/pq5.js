@@ -1,7 +1,7 @@
 /* ---------- AP: Geography and sources ---------- */
 MS('ap-geo','sources of Andhra history',[['The Aitareya Brahmana is the earliest text to mention the Andhras.',1],['Megasthenes mentions the strong army of the Andhras.',1],['The Kalamalla inscription is the earliest Telugu inscription.',1],['Ashoka’s edicts have not been found in Andhra Pradesh.',0]],'Erragudi and Rajula Mandagiri (Kurnool) have edicts.');
 MT('ap-geo','Source','Place',[['Ashokan edicts','Erragudi'],['Bhattiprolu casket','Bapatla district'],['Earliest Telugu inscription','Kalamalla'],['First Telugu verse inscription','Addanki']],'Addanki inscription of Pandaranga.');
-TW('ap-geo','The Bhattiprolu script is an early southern form of Brahmi.',1,'The Krishna–Godavari deltas supported strong agrarian kingdoms.',1,'Both correct.');
+TW('ap-geo','The Bhattiprolu inscriptions are written in the Kakatiya Telugu script.',0,'The Kalamalla inscription is in Sanskrit.',0,'Bhattiprolu uses an early southern Brahmi; Kalamalla is the earliest Telugu inscription.');
 INC('ap-geo','foreign accounts on Andhra',['Ptolemy mentions ports of the east coast.','The Periplus describes trade on the east coast.','Hiuen Tsang visited Dhanyakataka.','Al-Biruni visited Warangal.'],3,'Al-Biruni did not visit Warangal.');
 MC('ap-geo','The Kalamalla inscription (c. 575) belongs to the',['Renati Cholas','Satavahanas','Kakatiyas','Eastern Chalukyas'],'Erikal Mutturaju Dhananjaya.');
 CH('ap-geo','Arrange these sources in chronological order:',['Aitareya Brahmana','Erragudi edicts','Kalamalla inscription','Addanki inscription'],'Later Vedic, 3rd c. BC, c. 575, 9th c.');
@@ -16,7 +16,7 @@ MC('ap-pre','Ash mounds of the south Indian Neolithic are best explained as',['B
 MC('ap-sata','In the Satavahana inscriptions, the terms “Katakas” and “Skandhavaras” mean',['Military camps and settlements which served as administrative centres','Tax-free villages of Buddhist monks','Areas of rock-cut architecture','Areas of large-scale paddy transplantation'],'Asked in APPSC 2024.');
 MS('ap-sata','the Satavahanas',[['They used metronymics such as Gautamiputra.',1],['They gave the earliest tax-free land grants to Brahmins and Buddhist monks.',1],['Their coins include lead and potin issues.',1],['Their official language was Telugu.',0]],'Inscriptions are in Prakrit.');
 MT('ap-sata','Ruler','Known for',[['Simuka','Founder'],['Satakarni I','Naneghat inscription of Naganika'],['Gautamiputra Satakarni','Defeat of Nahapana'],['Yajna Sri Satakarni','Ship coins']],'Hala compiled the Gathasaptasati.');
-TW('ap-sata','The Nasik inscription of Gautami Balashri praises Gautamiputra Satakarni.',1,'Gautamiputra Satakarni defeated Nahapana of the Kshaharata line.',1,'Both correct.');
+TW('ap-sata','The Nasik inscription was issued by the wife of Gautamiputra Satakarni.',0,'Gautamiputra Satakarni was defeated by Nahapana.',0,'It was issued by his mother Gautami Balashri; he defeated Nahapana.');
 INC('ap-sata','Satavahana administration and society',['Provinces were called aharas under amatyas.','Gahapatis were rich householders.','Guilds (srenis) acted as bankers.','The Satavahanas had no contact with Rome.'],3,'Roman coins and trade are well recorded.');
 CH('ap-sata','Arrange the Satavahana rulers in order:',['Simuka','Satakarni I','Gautamiputra Satakarni','Yajna Sri Satakarni'],'Founder to last great king.');
 
@@ -29,7 +29,7 @@ INC('ap-ikshvaku','Nagarjunakonda',['It had a stadium-like amphitheatre.','It ha
 /* ---------- AP: Post-Ikshvaku / Vishnukundins ---------- */
 MT('ap-postik','Dynasty','Centre',[['Salankayanas','Vengi'],['Brihatphalayanas','Kudura'],['Anandagotrikas','Kandarapura'],['Vishnukundins','Indrapalanagara']],'Vengi is near Eluru.');
 MS('ap-postik','the Vishnukundins',[['Madhavavarman I is said to have performed many sacrifices.',1],['Their family deity was Shri Parvata Swami.',1],['Undavalli caves are linked with them.',1],['They were defeated by Samudragupta.',0]],'Samudragupta defeated Hastivarman of Vengi (Salankayana).');
-TW('ap-postik','Hastivarman of Vengi is mentioned in the Prayag Prashasti.',1,'The Vishnukundins were replaced in coastal Andhra by the Eastern Chalukyas.',1,'Both correct.');
+TW('ap-postik','Hastivarman of Vengi was a Vishnukundin king.',0,'The Satavahanas came after the Vishnukundins.',0,'Hastivarman was a Salankayana; the Eastern Chalukyas followed the Vishnukundins.');
 CH('ap-postik','Arrange in chronological order:',['Ikshvakus at Vijayapuri','Salankayanas at Vengi','Vishnukundins','Eastern Chalukyas'],'3rd, 4th–5th, 5th–6th, 7th c.');
 
 /* ---------- AP: Eastern Chalukyas ---------- */

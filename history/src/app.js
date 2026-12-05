@@ -192,7 +192,8 @@ const CHAPTERS = []; GROUPS.forEach(g => g.ch.forEach(c => CHAPTERS.push({id:c[0
 const PAT_TYPES = ['Statements','Match the following','Incorrect statement','Chronology','Which belong','Wrongly matched','Concept'];
 const RN = ['I','II','III','IV','V'];
 function hashS(s){ let h = 2166136261; for(let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
-function seeded(arr, key){ return arr.map(v => [hashS(key+'|'+JSON.stringify(v)), v]).sort((a,b) => a[0]-b[0]).map(x => x[1]); }
+function rng(seed){ let t = seed >>> 0; return () => { t = (t + 0x6D2B79F5) >>> 0; let r = Math.imul(t ^ (t >>> 15), 1 | t); r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r; return ((r ^ (r >>> 14)) >>> 0) / 4294967296; }; }
+function seeded(arr, key){ const r = rng(hashS(String(key))), a = arr.slice(); for(let i = a.length-1; i > 0; i--){ const j = Math.floor(r()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
 function eraOf(c){ const ap = {'ap-geo':1,'ap-pre':1,'ap-sata':1,'ap-ikshvaku':1,'ap-postik':1,'ap-chalukya':2,'ap-kakatiya':3,'ap-reddi':3,'ap-vijay':3,'ap-qutb':3}; return c.g.id === 'ap' ? (ap[c.id] || 4) : ({t1:1,t2:2,t3:3,t4:4}[c.g.id] || 0); }
 function yearOf(s){
  if(!s || /lakh|million/i.test(s)) return null;
@@ -298,7 +299,7 @@ function yearOf(s){
  const add = (x, q, o, asp, extra) => { if(new Set(o).size !== 4){ console.warn('PY options', x.ch, q); return; } BANK.push([x.ch, q, o, x.e, asp, Object.assign({hand:1}, extra||{})]); };
  PY.forEach((x, k) => {
   const key = 'py'+k+x.ch;
-  if(x.t === 'ms'){ const n = x.s.length, yes = x.s.map((s,i) => s[1] ? i : -1).filter(i => i >= 0);
+  if(x.t === 'ms'){ x = Object.assign({}, x, {s:seeded(x.s, key+'ord')}); const n = x.s.length, yes = x.s.map((s,i) => s[1] ? i : -1).filter(i => i >= 0);
    add(x, 'Consider the following statements'+(x.about ? ' about '+x.about : '')+':\n'+x.s.map((s,i) => RN[i]+'. '+s[0]).join('\n')+'\nWhich of the above statements '+(yes.length > 1 ? 'are' : 'is/are')+' correct?', codes(yes, n, key), 'Statements'); }
   else if(x.t === 'two'){ const k2 = x.s[0][1] && x.s[1][1] ? 2 : x.s[0][1] ? 0 : x.s[1][1] ? 1 : 3, canon = ['Statement I only','Statement II only','Both of them','None of them'], o = [canon[k2]].concat(canon.filter((_,i) => i !== k2));
    add(x, 'Consider the following statements:\nI. '+x.s[0][0]+'\nII. '+x.s[1][0]+'\nWhich of the above statements is/are correct?', o, 'Statements', {fixed:canon.map(c => o.indexOf(c))}); }
@@ -367,13 +368,93 @@ function renderPaper(){
  view(h);
 }
 const PAPER_CSS = 'body{font-family:Georgia,"Noto Serif Telugu",serif;color:#111;margin:18px;font-size:13.5px;line-height:1.45}.ph{border:2px solid #111;padding:8px 12px;margin-bottom:12px;text-align:center}.pt{font-size:18px;font-weight:700}.pm{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:6px;font-size:12px}.pq{display:flex;gap:6px;break-inside:avoid;page-break-inside:avoid;margin:0 0 12px}.pn{font-weight:700;min-width:24px}.pb{flex:1}.pb h2.q{font-size:13.5px;font-weight:600;margin:0 0 4px;color:#111}.st{margin:2px 0 2px 10px}.po{list-style:none;padding:0;margin:4px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:2px 16px}table.mt{border-collapse:collapse;margin:4px 0;width:100%}table.mt td,table.mt th{border:1px solid #999;padding:3px 6px;text-align:left;font-size:12.5px}.key{break-before:page;page-break-before:always}.key li{margin-bottom:5px}.muted{color:#555}.foot{margin-top:14px;font-size:11px;color:#666;text-align:center}';
-function paperDoc(date){ return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Itihasam Prelims Paper '+date+'</title><style>'+PAPER_CSS+'</style></head><body>'+paperHTML(date, true)+'<div class="foot">Itihasam · Designed by Sivananda Pujari</div></body></html>'; }
+/* Exam booklet for download / print: A4, colour, cover with instructions and OMR sheet, two-column questions, answer key */
+const BK_CSS = `
+@page{size:A4;margin:14mm 11mm 14mm 11mm;
+ @top-left{content:"GS / HC / ITIHASAM";font:600 8pt Arial,sans-serif;color:#1f4e46}
+ @top-center{content:"Daily Prelims Test";font:8pt Arial,sans-serif;color:#555}
+ @top-right{content:"Series A";font:700 8pt Arial,sans-serif;color:#8a1c1c}
+ @bottom-center{content:"( " counter(page) " )";font:9pt Georgia,serif;color:#333}
+ @bottom-right{content:"Designed by Sivananda Pujari";font:7pt Arial,sans-serif;color:#888}}
+@page:first{@top-left{content:none}@top-center{content:none}@top-right{content:none}}
+.bk{font-family:"Times New Roman",Georgia,"Noto Serif Telugu",serif;color:#111;font-size:10.6pt;line-height:1.38;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.bk *{box-sizing:border-box}
+.bk .cover{break-after:page;page-break-after:always;border:2.5px solid #1f4e46;padding:0;min-height:262mm;position:relative}
+.bk .band{background:#1f4e46;color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center}
+.bk .band .t1{font:700 17pt Georgia,serif;letter-spacing:.5px}.bk .band .t2{font:10pt Arial,sans-serif;opacity:.9}
+.bk .series{border:2px solid #fff;padding:4px 10px;text-align:center;font:700 9pt Arial,sans-serif}.bk .series b{display:block;font-size:20pt;line-height:1}
+.bk .gold{height:5px;background:#c9a227}
+.bk .meta{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1.5px solid #1f4e46}
+.bk .meta div{padding:6px 8px;border-right:1px solid #cfd8d5;font:9pt Arial,sans-serif}.bk .meta div:last-child{border-right:0}.bk .meta b{display:block;font-size:11pt;color:#1f4e46}
+.bk .cand{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:10px;padding:10px 14px}
+.bk .cand div{font:9pt Arial,sans-serif;color:#444}.bk .cand span{display:block;border-bottom:1px solid #777;height:18px}
+.bk .ins{margin:0 14px;border:1px solid #c9a227;background:#fffaf0;padding:6px 12px 6px 28px;font-size:9.6pt}
+.bk .ins h3{margin:0 0 3px -16px;font:700 10pt Arial,sans-serif;color:#8a1c1c;text-transform:uppercase;letter-spacing:.5px}
+.bk .ins li{margin:1.5px 0}
+.bk .omr{margin:10px 14px 0;border:1.5px solid #1f4e46}
+.bk .omr h3{margin:0;background:#e3efec;color:#1f4e46;font:700 10pt Arial,sans-serif;padding:4px 8px;border-bottom:1px solid #1f4e46;display:flex;justify-content:space-between}
+.bk .omr .grid{display:grid;grid-template-columns:repeat(3,1fr);padding:6px 4px}
+.bk .omr .row{display:flex;align-items:center;gap:9px;padding:5px 8px;font:10pt Arial,sans-serif}
+.bk .omr .row b{width:20px;text-align:right;color:#1f4e46}
+.bk .bub{width:19px;height:19px;border:1.3px solid #8a1c1c;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font:8pt Arial,sans-serif;color:#8a1c1c}
+.bk .sign{position:absolute;bottom:8px;left:14px;right:14px;display:flex;justify-content:space-between;font:8.5pt Arial,sans-serif;color:#555}
+.bk .qhd{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #1f4e46;margin-bottom:8px;padding-bottom:3px}
+.bk .qhd .pa{font:700 12pt Georgia,serif;color:#1f4e46}.bk .qhd .pb2{font:9pt Arial,sans-serif;color:#555}
+.bk .cols{column-count:2;column-gap:9mm;column-rule:1px solid #444}
+.bk .q{break-inside:avoid;page-break-inside:avoid;margin:0 0 9px;display:flex;gap:5px}
+.bk .q .n{font-weight:700;min-width:20px;color:#1f4e46}
+.bk .q .x{flex:1}.bk .q .s{margin:0 0 2px;font-weight:600}.bk .q .l{margin:1px 0 1px 10px}
+.bk .q ol{list-style:none;margin:3px 0 0;padding:0}.bk .q ol li{margin:1.5px 0;padding-left:24px;text-indent:-24px}
+.bk .q ol li b{color:#8a1c1c;display:inline-block;width:24px;text-indent:0}
+.bk table.mt{width:100%;border-collapse:collapse;margin:3px 0;font-size:9.6pt}
+.bk table.mt th{background:#e3efec;color:#1f4e46;font-style:italic;font-weight:600}
+.bk table.mt td,.bk table.mt th{border:1px solid #9bb3ad;padding:2px 5px;text-align:left;vertical-align:top}
+.bk .end{text-align:center;font:700 9pt Arial,sans-serif;color:#1f4e46;margin:6px 0 0;letter-spacing:2px;column-span:all}
+.bk .key{break-before:page;page-break-before:always}
+.bk .key h2{font:700 13pt Georgia,serif;color:#fff;background:#8a1c1c;padding:6px 10px;margin:0 0 8px}
+.bk .kgrid{display:grid;grid-template-columns:repeat(10,1fr);border:1.5px solid #1f4e46;margin-bottom:10px}
+.bk .kgrid div{border:1px solid #9bb3ad;text-align:center;padding:4px 0;font:9pt Arial,sans-serif}
+.bk .kgrid div b{display:block;color:#555;font-size:8pt}.bk .kgrid div span{font:700 12pt Arial,sans-serif;color:#1f4e46}
+.bk .kgrid div:nth-child(odd){background:#f1f7f5}
+.bk .exp{column-count:2;column-gap:8mm;column-rule:1px solid #ccc;font-size:9.3pt}
+.bk .exp p{break-inside:avoid;margin:0 0 5px}.bk .exp b{color:#8a1c1c}.bk .exp i{color:#1f4e46;font-style:normal;font-weight:600}
+.bk .marks{border:1.5px dashed #c9a227;background:#fffaf0;padding:6px 10px;margin:8px 0;font:9.5pt Arial,sans-serif}
+`;
+function bookletHTML(date){
+ const ids = paperIds(date), e = esc;
+ const d = new Date(date+'T00:00:00Z'), dstr = d.toLocaleDateString('en-GB', {day:'2-digit', month:'short', year:'numeric', timeZone:'UTC'});
+ let h = '<div class="bk">';
+ /* cover */
+ h += '<div class="cover"><div class="band"><div><div class="t1">ITIHASAM · DAILY PRELIMS TEST</div><div class="t2">APPSC Group-I / Group-II Pattern · General Studies · Part A: History and Culture</div></div><div class="series">SERIES<b>A</b></div></div><div class="gold"></div>';
+ h += '<div class="meta"><div>Date<b>'+dstr+'</b></div><div>Questions<b>'+PAPER_N+'</b></div><div>Time allowed<b>'+PAPER_MIN+' minutes</b></div><div>Maximum marks<b>'+PAPER_N+'</b></div></div>';
+ h += '<div class="cand"><div>Name of the candidate<span></span></div><div>Roll number<span></span></div><div>Signature<span></span></div></div>';
+ h += '<div class="ins"><h3>Instructions to candidates</h3><ol>'+
+  ['This booklet has '+PAPER_N+' questions. Check that no page is missing.','All questions carry equal marks: 1 mark each.','There is negative marking: ⅓ of a mark is deducted for each wrong answer. No marks are deducted for unanswered questions.','Each question has four answers marked (1), (2), (3) and (4). Choose the ONE most appropriate answer.','Mark your answer by fully darkening the circle on the answer sheet below with a black or blue ball-point pen.','Do not make any stray marks on the answer sheet. Use the margins for rough work.','Questions are arranged from Ancient India to Andhra Pradesh, as in the APPSC paper.','The answer key and explanations are on the last pages. Check them only after finishing the test.'].map(x => '<li>'+x+'</li>').join('')+'</ol></div>';
+ h += '<div class="omr"><h3><span>ANSWER SHEET (OMR)</span><span>Darken one circle per question</span></h3><div class="grid">';
+ for(let c = 0; c < 3; c++){ h += '<div>'; for(let r = 0; r < 10; r++){ const n = c*10+r+1; h += '<div class="row"><b>'+n+'</b>'+[1,2,3,4].map(k => '<span class="bub">'+k+'</span>').join('')+'</div>'; } h += '</div>'; }
+ h += '</div></div><div class="sign"><span>Correct: ____ &nbsp; Wrong: ____ &nbsp; Marks: ____</span><span>Invigilator’s signature: ______________</span></div></div>';
+ /* questions */
+ h += '<div class="qhd"><span class="pa">Part A · History and Culture</span><span class="pb2">Series A · '+dstr+'</span></div><div class="cols">';
+ ids.forEach((i, n) => {
+  const q = BANK[i], ord = paperOrder(i, date), lines = q[1].split('\n');
+  h += '<div class="q"><span class="n">'+(n+1)+'.</span><div class="x"><p class="s">'+e(lines[0])+'</p>'+lines.slice(1).map(l => '<p class="l">'+e(l)+'</p>').join('');
+  if(q[5] && q[5].match){ const m = q[5].match; h += '<table class="mt"><tr><th>List-I<br>('+e(m.h1)+')</th><th>List-II<br>('+e(m.h2)+')</th></tr>'+m.l1.map((v,k) => '<tr><td>'+'ABCD'[k]+'. '+e(v)+'</td><td>'+RN[k]+'. '+e(m.l2[k])+'</td></tr>').join('')+'</table>'; }
+  h += '<ol>'+ord.map((oi,k) => '<li><b>('+(k+1)+')</b>'+e(q[2][oi])+'</li>').join('')+'</ol></div></div>';
+ });
+ h += '<div class="end">— END OF QUESTIONS —</div></div>';
+ /* key */
+ h += '<div class="key"><h2>ANSWER KEY · Series A · '+dstr+'</h2><div class="kgrid">'+ids.map((i,n) => '<div><b>Q '+(n+1)+'</b><span>('+(paperOrder(i, date).indexOf(0)+1)+')</span></div>').join('')+'</div>';
+ h += '<div class="marks">Marks = Correct − (Wrong ÷ 3). Example: 22 correct, 6 wrong, 2 left → 22 − 2 = <b>20 / 30</b>.</div><div class="exp">'+
+  ids.map((i,n) => { const q = BANK[i]; return '<p><b>'+(n+1)+'. ('+(paperOrder(i, date).indexOf(0)+1)+')</b> '+e(q[2][0])+' — <i>'+e(chName(q[0]))+'.</i> '+e(q[3])+'</p>'; }).join('')+'</div></div></div>';
+ return h;
+}
+function paperDoc(date){ return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Itihasam-Prelims-Paper-'+date+'</title><style>body{margin:0;background:#fff}@media screen{.bk{max-width:190mm;margin:10px auto;padding:8px}}'+BK_CSS+'</style></head><body>'+bookletHTML(date)+'</body></html>'; }
 function printPaper(){
  let d = document.getElementById('printArea');
  if(!d){ d = document.createElement('div'); d.id = 'printArea'; document.body.appendChild(d); }
- d.innerHTML = '<style>@media print{'+PAPER_CSS.replace(/body\{/,'#printArea{')+'}</style>'+paperHTML(paperDate(), true)+'<div class="foot">Itihasam · Designed by Sivananda Pujari</div>';
+ d.innerHTML = '<style>@media print{html,body{background:#fff!important;margin:0!important;padding:0!important}'+BK_CSS+'}</style>'+bookletHTML(paperDate());
  const old = document.title; document.title = 'Itihasam-Prelims-Paper-'+paperDate();
- setTimeout(() => { window.print(); document.title = old; }, 50);
+ setTimeout(() => { window.print(); document.title = old; }, 60);
 }
 function savePaperFile(){
  const date = paperDate(), b = new Blob([paperDoc(date)], {type:'text/html'}), a = document.createElement('a');
