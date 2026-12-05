@@ -189,7 +189,7 @@ const CHAPTERS = []; GROUPS.forEach(g => g.ch.forEach(c => CHAPTERS.push({id:c[0
 /* ============ APPSC-PATTERN QUESTIONS ============ */
 /* Same formats as the APPSC Group 1 Prelims paper: match the following, multi-statement codes,
    Statement I / II, incorrect statement, wrongly matched pair, chronology, "which of the above belong". */
-const PAT_TYPES = ['Statements','Match the following','Incorrect statement','Chronology','Which belong','Wrongly matched'];
+const PAT_TYPES = ['Statements','Match the following','Incorrect statement','Chronology','Which belong','Wrongly matched','Concept'];
 const RN = ['I','II','III','IV','V'];
 function hashS(s){ let h = 2166136261; for(let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 function seeded(arr, key){ return arr.map(v => [hashS(key+'|'+JSON.stringify(v)), v]).sort((a,b) => a[0]-b[0]).map(x => x[1]); }
@@ -289,6 +289,31 @@ function yearOf(s){
  });
 })();
 
+/* ============ HAND-WRITTEN APPSC-PATTERN QUESTIONS (PY) ============ */
+(function(){
+ const lab = (s, n) => { const r = s.map(i => RN[i]); if(r.length === 1) return r[0]+' only'; const j = r.slice(0,-1).join(', ')+' and '+r[r.length-1]; return r.length === n ? j : j+' only'; };
+ const subs = n => { const o = []; for(let m = 1; m < (1<<n); m++){ const s = []; for(let i = 0; i < n; i++) if(m & (1<<i)) s.push(i); o.push(s); } return o; };
+ const codes = (yes, n, key) => { const c = lab(yes, n); return [c].concat(seeded(subs(n).map(s => lab(s, n)).filter(l => l !== c), key).slice(0,3)); };
+ const PERMS = []; (function p(a, r){ if(!a.length){ PERMS.push(r); return; } a.forEach((x,i) => p(a.slice(0,i).concat(a.slice(i+1)), r.concat(x))); })([0,1,2,3], []);
+ const add = (x, q, o, asp, extra) => { if(new Set(o).size !== 4){ console.warn('PY options', x.ch, q); return; } BANK.push([x.ch, q, o, x.e, asp, Object.assign({hand:1}, extra||{})]); };
+ PY.forEach((x, k) => {
+  const key = 'py'+k+x.ch;
+  if(x.t === 'ms'){ const n = x.s.length, yes = x.s.map((s,i) => s[1] ? i : -1).filter(i => i >= 0);
+   add(x, 'Consider the following statements'+(x.about ? ' about '+x.about : '')+':\n'+x.s.map((s,i) => RN[i]+'. '+s[0]).join('\n')+'\nWhich of the above statements '+(yes.length > 1 ? 'are' : 'is/are')+' correct?', codes(yes, n, key), 'Statements'); }
+  else if(x.t === 'two'){ const k2 = x.s[0][1] && x.s[1][1] ? 2 : x.s[0][1] ? 0 : x.s[1][1] ? 1 : 3, canon = ['Statement I only','Statement II only','Both of them','None of them'], o = [canon[k2]].concat(canon.filter((_,i) => i !== k2));
+   add(x, 'Consider the following statements:\nI. '+x.s[0][0]+'\nII. '+x.s[1][0]+'\nWhich of the above statements is/are correct?', o, 'Statements', {fixed:canon.map(c => o.indexOf(c))}); }
+  else if(x.t === 'mt'){ const l1 = x.rows.map(r => r[0]), l2 = seeded(x.rows.map(r => r[1]), key), right = x.rows.map(r => l2.indexOf(r[1])), fmt = p => p.map((v,i) => 'ABCD'[i]+'–'+RN[v]).join(', ');
+   add(x, 'Match List-I ('+x.h1+') with List-II ('+x.h2+') and choose the correct answer using the codes given below:', [fmt(right)].concat(seeded(PERMS.filter(p => p.join() !== right.join()), key).slice(0,3).map(fmt)), 'Match the following', {match:{h1:x.h1, h2:x.h2, l1, l2}}); }
+  else if(x.t === 'ch'){ const shown = seeded(x.items, key), right = x.items.map(v => shown.indexOf(v)), fmt = p => p.map(i => RN[i]).join(' – ');
+   add(x, x.lead+'\n'+shown.map((v,i) => RN[i]+'. '+v).join('\n'), [fmt(right)].concat(seeded(PERMS.filter(p => p.join() !== right.join()), key).slice(0,3).map(fmt)), 'Chronology'); }
+  else if(x.t === 'inc') add(x, 'Identify the incorrect statement about '+x.about+':', [x.s[x.w]].concat(x.s.filter((_,i) => i !== x.w)), 'Incorrect statement');
+  else if(x.t === 'wr') add(x, 'Which of the following pairs is wrongly matched?', [x.p[x.w]].concat(x.p.filter((_,i) => i !== x.w)), 'Wrongly matched');
+  else if(x.t === 'bl'){ const yes = x.items.map((s,i) => s[1] ? i : -1).filter(i => i >= 0);
+   add(x, x.lead+'\n'+x.items.map((s,i) => RN[i]+'. '+s[0]).join('\n')+'\n'+x.ask, codes(yes, x.items.length, key), 'Which belong'); }
+  else if(x.t === 'mc') add(x, x.q, x.o, 'Concept');
+ });
+})();
+
 /* ============ DAILY PRELIMS PAPER (APPSC style, downloadable) ============ */
 const PAPER_N = 30, PAPER_MIN = 30;
 function matchTable(m){
@@ -305,7 +330,8 @@ function paperIds(date){
  return chs.map((ch, k) => {
   const pool = BANK.map((q,i) => q[0] === ch ? i : -1).filter(i => i >= 0);
   const want = PAT_TYPES[hashS(date+ch) % PAT_TYPES.length];
-  const tries = [pool.filter(i => BANK[i][4] === want), pool.filter(i => PAT_TYPES.includes(BANK[i][4])), pool.filter(i => BANK[i][4] && !/Events|Rulers|Inscriptions|Literature/.test(BANK[i][4])), pool];
+  const hand = pool.filter(i => BANK[i][5] && BANK[i][5].hand);
+  const tries = [hand, pool.filter(i => BANK[i][4] === want), pool.filter(i => PAT_TYPES.includes(BANK[i][4])), pool.filter(i => BANK[i][4] && !/Events|Rulers|Inscriptions|Literature/.test(BANK[i][4])), pool];
   const c = tries.find(x => x.length);
   return seeded(c, 'pick'+date)[0];
  });
@@ -604,7 +630,7 @@ function todaySession(){
  const wrong = shuffle(pool.filter(i => S.wrong[i]));
  const fresh = shuffle(pool.filter(i => !S.wrong[i] && !right[i]));
  const rev = shuffle(pool.filter(i => !S.wrong[i] && right[i]));
- S.today = Object.assign(makeQuiz(mixAspects(wrong.concat(mixAspects(fresh), rev).slice(0, DAILY))), {date:d, ch});
+ S.today = Object.assign(makeQuiz(mixAspects(wrong.concat(fresh.filter(i => BANK[i][5] && BANK[i][5].hand), mixAspects(fresh.filter(i => !(BANK[i][5] && BANK[i][5].hand))), rev).slice(0, DAILY))), {date:d, ch});
  save(); return S.today;
 }
 /* Spread aspects through the test so each day covers administration, society, art, culture, rulers and events */
