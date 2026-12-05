@@ -153,6 +153,9 @@ ul.anl{padding-left:0}
  body{font-size:16px}
  .card{padding:15px 16px}
 }
+ol.ordp{counter-reset:o;list-style:none;padding:0;margin:0}
+ol.ordp li{counter-increment:o;position:relative;padding:8px 8px 8px 44px;margin:6px 0;border-left:3px solid var(--accent);background:rgba(127,127,127,.07);border-radius:8px}
+ol.ordp li:before{content:counter(o);position:absolute;left:8px;top:7px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;text-align:center;line-height:26px;font-size:.85em}
 </style>
 </head>
 <body>
@@ -3255,6 +3258,925 @@ const BOOKS = {
  ]
 };
 
+/* Chapter summary, insights and ordered points to remember */
+const SUMD = {};
+function SM(id, s, ins, ord){ SUMD[id] = {s, ins, ord}; }
+
+SM('prehistory',
+'Prehistory is the long age before writing. People moved from hunting and gathering with rough stone tools (Palaeolithic), to small sharp tools called microliths (Mesolithic), and then to farming, polished tools and settled villages (Neolithic). Rock paintings, tools and bones are our only sources.',
+['The real turning point is the Neolithic: food production created surplus, villages, pottery and property, which later made cities possible.',
+ 'Tools are the "documents" of prehistory: each age is named after the tool type, so learn tool → age → site together.',
+ 'Bhimbetka shows that art came long before writing; paintings record hunting, dancing and animals.',
+ 'India has sites of every stage, from Attirampakkam (very old Acheulian tools) to Mehrgarh (early farming), which shows continuous human presence.'],
+['Palaeolithic: hand axes and cleavers; hunting and gathering; Attirampakkam, Hunsgi, Kurnool caves',
+ 'Fire comes into use; people live in caves and rock shelters',
+ 'Mesolithic: microliths, bows and arrows; first domestication of animals (Bagor, Adamgarh)',
+ 'Rock art flourishes at Bhimbetka (Madhya Pradesh)',
+ 'Neolithic: polished stone tools, farming and pottery',
+ 'Mehrgarh (c. 7000 BC): early wheat, barley and cattle',
+ 'Burzahom (Kashmir): pit dwellings; dogs buried with masters',
+ 'South Neolithic ash mounds (Utnur, Sanganakallu) show cattle keeping in the Deccan'])
+
+SM('chalco',
+'The Chalcolithic age used copper along with stone. Farming villages spread across the Deccan, Malwa and Rajasthan with painted pottery. In south India the Megalithic (Iron Age) people buried their dead under big stones and used iron tools, preparing the ground for early states.',
+['Copper did not replace stone; it added to it. That is why the age is called "copper-stone".',
+ 'These village cultures (Ahar, Malwa, Jorwe) were rural, while the Indus cities were urban; many existed side by side.',
+ 'Megaliths are graves, so they tell us about belief in an afterlife and about social rank (grave goods).',
+ 'Iron tools from the Megalithic age helped clear forests and expand farming in the south, leading to the Sangam age and the Satavahanas.'],
+['Copper and stone used together; painted black-on-red pottery',
+ 'Ahar–Banas culture in Rajasthan (copper smelting)',
+ 'Kayatha and Malwa cultures in Madhya Pradesh',
+ 'Jorwe culture in Maharashtra (Inamgaon, Daimabad)',
+ 'Copper Hoard culture in the Ganga–Yamuna doab',
+ 'Decline due to dry climate around 1200 BC',
+ 'Megalithic burials with iron tools in the south (Brahmagiri, Adichanallur)',
+ 'Andhra megaliths: Nagarjunakonda region, Yeleswaram, Kadambapur'])
+
+SM('indus',
+'The Indus Valley (Harappan) Civilisation was India\'s first urban civilisation, flourishing about 2600–1900 BC. Its cities had grid streets, drains, granaries and standard bricks and weights. People traded as far as Mesopotamia. The script is still not read, and the decline was slow, linked to rivers and climate.',
+['Planning across a huge area (same brick ratio 1:2:4, same weights) points to strong shared rules, though no palace or king has been found.',
+ 'Trade was the backbone: seals, Lothal dockyard and Mesopotamian records of "Meluhha" show long-distance links.',
+ 'Because the script is undeciphered, everything we say about religion and politics is an inference from objects.',
+ 'Decline was not a single event; it was de-urbanisation, with people moving east and south into village life.'],
+['1921: Dayaram Sahni excavates Harappa; 1922: R. D. Banerji, Mohenjo-daro',
+ 'Early Harappan phase builds villages and towns',
+ 'Mature phase c. 2600–1900 BC: planned cities, citadel and lower town',
+ 'Mohenjo-daro: Great Bath, granary, Dancing Girl, Priest-King',
+ 'Lothal (Gujarat): dockyard; Kalibangan: ploughed field and fire altars',
+ 'Dholavira: water reservoirs and a signboard; UNESCO site (2021)',
+ 'Trade with Mesopotamia (Meluhha) through Gulf ports',
+ 'Decline after c. 1900 BC: river shifts, drought, falling trade'])
+
+SM('vedic',
+'The Vedic age (c. 1500–600 BC) is known from the Vedas. The early Vedic people were pastoral, lived in the Punjab region and had tribal assemblies. In the later Vedic age they moved to the Ganga plains, took up farming with iron, and the varna system and royal power grew stronger.',
+['The shift from cattle to land as wealth is the key change from early to later Vedic times.',
+ 'Assemblies (Sabha, Samiti) lost power as kings grew stronger, a pattern that leads to the Mahajanapadas.',
+ 'Women had more freedom in the early Vedic age (Apala, Ghosha) than in the later age.',
+ 'Rituals became elaborate and priests powerful, which later caused reaction in Buddhism, Jainism and the Upanishads.'],
+['Rig Veda composed in the Sapta Sindhu region (c. 1500–1000 BC)',
+ 'Tribes (jana) led by rajan; Sabha and Samiti advise',
+ 'Battle of Ten Kings: Sudas wins on the Parushni (Ravi)',
+ 'Indra, Agni and Varuna are major gods',
+ 'Later Vedic: move east to the Ganga plains; iron (c. 1000 BC) used',
+ 'Sama, Yajur and Atharva Vedas, Brahmanas and Aranyakas composed',
+ 'Big rituals (Rajasuya, Ashvamedha) raise the king\'s status',
+ 'Upanishads question ritual and teach atman and brahman'])
+
+SM('sixth',
+'The sixth century BC saw sixteen Mahajanapadas, the rise of Magadha and a second urbanisation in the Ganga valley. New ideas challenged Vedic ritual. Mahavira (Jainism) and the Buddha (Buddhism) taught ethical paths that appealed to traders and common people.',
+['Iron, surplus rice and trade created towns and money; new religions spoke to this new society.',
+ 'Both Buddhism and Jainism rejected ritual and caste privilege, but differed: Jainism stressed extreme non-violence, Buddhism the Middle Path.',
+ 'Magadha rose because of iron mines, fertile land, rivers and able rulers, which explains why later empires started there.',
+ 'Use of the people\'s languages (Pali, Prakrit) helped both religions spread.'],
+['Sixteen Mahajanapadas; Magadha, Kosala, Vatsa and Avanti strongest',
+ 'Haryanka dynasty: Bimbisara and Ajatashatru make Magadha powerful',
+ 'Mahavira (24th Tirthankara) teaches the triratnas',
+ 'Buddha: enlightenment at Bodh Gaya, first sermon at Sarnath, death at Kushinagar',
+ 'First Buddhist council at Rajagriha after the Buddha\'s death',
+ 'Shishunagas follow; second council at Vaishali',
+ 'Nandas build a huge army and treasury',
+ 'Persian (Achaemenid) and Alexander\'s invasions (326 BC) touch the north-west'])
+
+SM('maurya',
+'The Mauryas built India\'s first large empire (c. 321–185 BC) with Pataliputra as capital. Chandragupta founded it with Kautilya\'s help, Bindusara extended it, and Ashoka, after the Kalinga war, ruled by Dhamma and spread his message through edicts. The empire declined after Ashoka.',
+['A strong central government with spies, officials and taxes (Arthashastra) held a vast area together for the first time.',
+ 'Ashoka\'s Dhamma was a moral code for a mixed society, not just Buddhism; it aimed at peace and unity.',
+ 'Edicts are the first written royal messages in India; they use local scripts (Brahmi, Kharosthi, Greek, Aramaic) to reach people.',
+ 'Decline had many causes: weak successors, cost of administration, and the size of the empire.'],
+['321 BC: Chandragupta overthrows the Nandas with Kautilya',
+ '305 BC: treaty with Seleucus; Megasthenes comes to Pataliputra',
+ 'Bindusara extends the empire south',
+ 'c. 261 BC: Ashoka\'s Kalinga war',
+ 'Ashoka adopts Dhamma; edicts across India, including Erragudi (Kurnool)',
+ 'c. 250 BC: third Buddhist council at Pataliputra',
+ 'Missionaries to Sri Lanka (Mahinda, Sanghamitra)',
+ 'c. 185 BC: Pushyamitra Shunga kills Brihadratha'])
+
+SM('postmaurya',
+'After the Mauryas, India split among many powers: Shungas and Kanvas in the north, Indo-Greeks, Shakas and Kushanas from the north-west, Satavahanas in the Deccan and the Sangam kingdoms in the far south. Trade with Rome grew, and art schools like Gandhara and Mathura flourished.',
+['Political break-up did not mean decline: trade, crafts, coins and art grew strongly.',
+ 'Foreign rulers (Greeks, Shakas, Kushanas) became Indian in culture, which shows India\'s power of absorption.',
+ 'Kanishka\'s patronage of Mahayana Buddhism helped it spread to Central Asia and China.',
+ 'Gold coins of the Kushanas and Roman coins in the south show a money-based trade economy.'],
+['c. 185 BC: Shungas begin; Pushyamitra revives Vedic sacrifice',
+ 'Indo-Greeks: Menander (Milinda) debates with Nagasena',
+ 'Kharavela of Kalinga: Hathigumpha inscription',
+ 'Satavahanas rule the Deccan (Gautamiputra Satakarni)',
+ 'Shakas: Rudradaman\'s Junagadh inscription (AD 150)',
+ 'Kushanas: Kanishka starts the Shaka era (AD 78); fourth Buddhist council',
+ 'Gandhara and Mathura schools of sculpture',
+ 'Sangam age: Cheras, Cholas, Pandyas; Roman trade at Arikamedu'])
+
+SM('gupta',
+'The Guptas (c. AD 320–550) united north India again. Samudragupta conquered widely and Chandragupta II defeated the Shakas. Art, literature, science and temple building reached a high level, so it is often called a classical age. The Vakatakas in the Deccan were their allies. Huna attacks weakened the empire.',
+['The "golden age" label fits culture (Kalidasa, Aryabhata, Ajanta) better than social life, which saw more land grants and caste rigidity.',
+ 'Land grants to Brahmins began a process of decentralisation that leads to feudalism.',
+ 'Marriage alliances (Lichchhavis, Vakatakas) were as important as wars for Gupta power.',
+ 'Temple architecture starts in this age (Deogarh, Sanchi temple 17), the base for later Nagara style.'],
+['AD 320: Chandragupta I begins the Gupta era; Lichchhavi marriage',
+ 'Samudragupta: Prayag Prashasti by Harishena; south Indian campaign',
+ 'Chandragupta II (Vikramaditya) defeats the Shakas; Fa-Hien visits',
+ 'Prabhavatigupta rules the Vakataka kingdom as regent',
+ 'Kalidasa, Aryabhata and Varahamihira flourish',
+ 'Kumaragupta founds Nalanda',
+ 'Skandagupta holds back the Hunas',
+ 'Huna attacks (Toramana, Mihirakula) and decline after c. 550'])
+
+SM('postgupta',
+'After the Guptas, regional kingdoms rose. Harsha ruled from Kanauj and was described by Hiuen Tsang and Banabhatta. In the Deccan the Chalukyas of Badami fought the Pallavas of Kanchi. These kingdoms built famous temples and made regional cultures stronger.',
+['Kanauj replaced Pataliputra as the symbol of power in the north, setting up later struggles for it.',
+ 'The Chalukya–Pallava rivalry shaped the Deccan and the south, and their competition produced great temples.',
+ 'Hiuen Tsang\'s account is a key outside source on Harsha, Nalanda and the Deccan.',
+ 'Land grants and feudatories (samantas) became normal, so kings ruled through local chiefs.'],
+['Maukharis and later Guptas after AD 550',
+ 'Harsha (606–647) rules from Thanesar, then Kanauj',
+ 'Harsha stopped by Pulakeshin II on the Narmada',
+ 'Hiuen Tsang visits (630–645); Kanauj and Prayag assemblies',
+ 'Pallava Mahendravarman builds rock-cut temples',
+ 'Narasimhavarman I takes Badami (642), "Vatapikonda"',
+ 'Pallava temples: Mamallapuram, Kailasanatha at Kanchi',
+ 'Chalukyas of Badami replaced by the Rashtrakutas (753)'])
+
+SM('earlymed',
+'From AD 750 to 1200, three powers fought for Kanauj: the Palas, Pratiharas and Rashtrakutas. Then Rajput dynasties held the north, while the Cholas built a strong empire with a navy in the south. Turkish raids by Mahmud of Ghazni and Muhammad Ghori followed, opening the way to the Delhi Sultanate.',
+['The tripartite struggle wore out all three powers, leaving north India divided when the Turks came.',
+ 'The Cholas show strong local self-government (Uttaramerur sabhas) alongside a strong monarchy.',
+ 'Chola naval power reached Sri Lanka and South-East Asia, which shows trade-driven expansion.',
+ 'Rajput disunity and old military methods help explain Ghori\'s success at Tarain in 1192.'],
+['c. 750: Palas in Bengal (Gopala, Dharmapala; Vikramashila)',
+ 'Pratiharas in western India (Nagabhata, Mihira Bhoja)',
+ 'Rashtrakutas in the Deccan (Krishna I builds Kailasa, Ellora)',
+ 'Tripartite struggle for Kanauj',
+ 'Cholas rise under Vijayalaya (c. 850); Rajaraja I builds Brihadeshvara',
+ 'Rajendra I: Ganga expedition and naval raid on Srivijaya',
+ 'Mahmud of Ghazni raids (1000–1027), Somnath 1025',
+ '1191–92: Tarain battles; Ghori defeats Prithviraj Chauhan'])
+
+SM('c13',
+'The Delhi Sultanate (1206–1526) was ruled by five dynasties: Slave (Mamluk), Khalji, Tughlaq, Sayyid and Lodi. Iltutmish and Balban built the state, Alauddin Khalji expanded it to the south and controlled markets, and Muhammad bin Tughlaq tried bold experiments that failed. Timur\'s raid (1398) weakened it.',
+['The iqta system tied land revenue to military service and was the backbone of Sultanate power.',
+ 'Alauddin\'s reforms (market control, branding horses, land measurement) aimed at a large army to face the Mongols.',
+ 'Muhammad bin Tughlaq\'s ideas (token currency, capital shift) were sound in theory but failed in execution.',
+ 'Southern campaigns led indirectly to the rise of Vijayanagara and the Bahmanis.'],
+['1206: Qutbuddin Aibak founds the Slave dynasty',
+ 'Iltutmish: iqta system, silver tanka, Qutb Minar completed',
+ 'Razia Sultan (1236–40), the only woman sultan',
+ 'Balban: theory of kingship, sijda and paibos',
+ '1290: Khaljis; Alauddin\'s market reforms; Malik Kafur goes south',
+ '1320: Tughlaqs; Muhammad bin Tughlaq\'s experiments',
+ 'Firoz Shah Tughlaq: canals, jizya, new towns',
+ '1398: Timur sacks Delhi; Sayyids and Lodis follow; 1526 Panipat'])
+
+SM('c14',
+'As the Sultanate weakened, regional kingdoms grew: Vijayanagara and the Bahmanis in the Deccan, and Bengal, Gujarat, Malwa, Jaunpur, Kashmir and Mewar in the north. Their courts supported local languages, architecture and trade.',
+['Regional states made regional languages and cultures strong (Telugu, Bengali, Marathi).',
+ 'The Vijayanagara–Bahmani rivalry centred on the fertile Raichur doab and trade ports.',
+ 'Mahmud Gawan\'s reforms show able administration in the Bahmani state.',
+ 'Rulers like Zain-ul-Abidin of Kashmir show religious tolerance in this period.'],
+['1336: Vijayanagara founded by Harihara and Bukka',
+ '1347: Bahmani kingdom founded by Alauddin Hasan Bahman Shah',
+ 'Wars over the Raichur doab',
+ 'Mahmud Gawan, Bahmani minister, builds a madrasa at Bidar',
+ 'Bahmanis break into five Deccan sultanates (Bijapur, Golconda and others)',
+ 'Bengal, Jaunpur (Sharqi) and Gujarat sultanates flourish',
+ 'Rana Kumbha of Mewar builds the Vijaya Stambha',
+ 'Zain-ul-Abidin of Kashmir known as Budshah'])
+
+SM('mughal',
+'The Mughal empire (1526–1857) was founded by Babur at Panipat. After the Sur interlude, Akbar built a strong state with the mansabdari system, revenue reforms and religious tolerance. Jahangir and Shah Jahan brought art and architecture to a peak. Aurangzeb expanded it most but faced revolts, and the empire declined after 1707.',
+['Akbar\'s success rested on three ideas: Rajput alliances, mansabdari, and sulh-i-kul (peace with all).',
+ 'Sher Shah\'s reforms (rupiya, roads, land survey) were the base Akbar built on.',
+ 'Mughal architecture blends Persian and Indian traditions, peaking with the Taj Mahal.',
+ 'Aurangzeb\'s long Deccan wars drained money and weakened the centre.'],
+['1526: Babur wins the first battle of Panipat',
+ '1540: Humayun loses to Sher Shah; Sur reforms',
+ '1556: Akbar wins the second battle of Panipat',
+ 'Akbar: mansabdari, zabt, Din-i-Ilahi, Fatehpur Sikri',
+ 'Jahangir: chain of justice; Thomas Roe visits',
+ 'Shah Jahan: Taj Mahal, Red Fort, Peacock Throne',
+ 'Aurangzeb: Deccan conquests (Bijapur 1686, Golconda 1687)',
+ '1707: Aurangzeb dies; later Mughals decline'])
+
+SM('maratha',
+'Shivaji built the Maratha state in the 17th century with forts, guerrilla warfare and good administration. Under the Peshwas the Marathas expanded across India until defeat at Panipat (1761). The Sikhs grew from a religious community under ten Gurus into a political power under Ranjit Singh.',
+['Shivaji\'s state rested on forts, a strong navy and revenue (chauth, sardeshmukhi) from neighbouring lands.',
+ 'The Peshwas turned the kingdom into a confederacy, which later helped the British divide it.',
+ 'The Sikh story shows a religious movement becoming militarised because of persecution.',
+ 'Ranjit Singh built a modern army with European officers but his state fell soon after his death.'],
+['1674: Shivaji crowned at Raigad; Ashtapradhan council',
+ 'Sambhaji executed (1689); Tarabai resists the Mughals',
+ '1713: Balaji Vishwanath becomes Peshwa',
+ 'Baji Rao I expands north',
+ '1761: third battle of Panipat against Ahmad Shah Abdali',
+ 'Guru Nanak to Guru Arjan: Adi Granth compiled (1604)',
+ '1699: Guru Gobind Singh founds the Khalsa',
+ 'Ranjit Singh takes Lahore (1799); Punjab annexed in 1849'])
+
+SM('bhakti',
+'The Bhakti movement taught personal devotion to God over ritual and caste. It began with the Alvars and Nayanars in Tamil land and spread north through saints like Ramananda, Kabir, Mirabai and Tulsidas. Sufism brought Islamic mysticism with orders like the Chishtis. Both spoke in people\'s languages and brought communities closer.',
+['Both movements challenged orthodoxy and caste, and used local languages, which enriched literature.',
+ 'Saguna saints worshipped God with form (Tulsidas, Mira); nirguna saints worshipped without form (Kabir, Nanak).',
+ 'Sufi khanqahs and dargahs became shared spaces for Hindus and Muslims.',
+ 'Bhakti did not end caste but gave the lower castes dignity and a voice.'],
+['Alvars (Vishnu) and Nayanars (Shiva) in the Tamil region, 6th–9th c.',
+ 'Shankara, Ramanuja and Madhva give philosophical bases',
+ 'Basavanna and the Virashaivas in Karnataka',
+ 'Chishti order: Moinuddin Chishti at Ajmer; Nizamuddin Auliya at Delhi',
+ 'Ramananda carries bhakti north',
+ 'Kabir and Guru Nanak: nirguna bhakti',
+ 'Chaitanya in Bengal; Mirabai in Rajasthan',
+ 'Annamacharya, Tulsidas and Tukaram in the 15th–17th c.'])
+
+SM('c18',
+'After Aurangzeb\'s death in 1707 the Mughal empire broke into successor states (Hyderabad, Bengal, Awadh), new states (Marathas, Sikhs, Mysore) and smaller kingdoms. Nadir Shah and Abdali raided Delhi. This divided India gave European companies the chance to intervene.',
+['The 18th century was not simply "dark": regional states had working economies and administrations.',
+ 'Successor states kept the Mughal name but ruled on their own, a pattern the British later used.',
+ 'Mysore under Haider Ali and Tipu was the strongest modern challenge to the British in the south.',
+ 'Constant war and divided loyalties let the Company play rulers against each other.'],
+['1707: Aurangzeb dies; struggle among his sons',
+ '1724: Nizam-ul-Mulk founds Hyderabad state',
+ 'Murshid Quli Khan in Bengal; Saadat Khan in Awadh',
+ '1739: Nadir Shah sacks Delhi, takes the Peacock Throne',
+ 'Marathas expand north',
+ '1761: Abdali defeats the Marathas at Panipat',
+ 'Haider Ali and Tipu Sultan build Mysore',
+ 'Jats, Rohillas and Rajputs act as regional powers'])
+
+SM('europeans',
+'Europeans came by sea for spices and textiles. The Portuguese came first (Vasco da Gama, 1498), followed by the Dutch, English, Danes and French. The English and French fought the Carnatic wars in the south, and the English won, opening the way to British power.',
+['Control of the sea and fortified trading posts gave Europeans power far beyond their numbers.',
+ 'The Carnatic wars showed that a small trained army could decide Indian succession disputes.',
+ 'Dupleix\'s idea of using Indian rulers for European ends was perfected by the English.',
+ 'Masulipatnam and Pulicat on the Andhra coast were among the first European factories.'],
+['1498: Vasco da Gama reaches Calicut',
+ '1510: Albuquerque captures Goa',
+ '1600: English East India Company chartered',
+ '1602: Dutch company; factories at Masulipatnam and Pulicat',
+ '1611: English factory at Masulipatnam; 1639: Madras',
+ '1664: French company; Pondicherry',
+ 'Carnatic wars (1746–63): Dupleix against the English',
+ '1760: Battle of Wandiwash ends French hopes'])
+
+SM('britraj',
+'The British became rulers of Bengal through Plassey (1757) and Buxar (1764), gaining the Diwani in 1765. They then defeated Mysore, the Marathas and the Sikhs. Wellesley\'s Subsidiary Alliance and Dalhousie\'s Doctrine of Lapse added territories until most of India was under them.',
+['Plassey was won more by conspiracy than battle; Buxar was the real military victory.',
+ 'The Diwani gave the Company Bengal\'s revenue, which paid for further conquests.',
+ 'Subsidiary Alliance made Indian rulers pay for British troops and lose their independence.',
+ 'Annexations under Dalhousie created the anger that exploded in 1857.'],
+['1757: Battle of Plassey; Clive and Mir Jafar',
+ '1764: Battle of Buxar',
+ '1765: Treaty of Allahabad; Diwani of Bengal',
+ 'Anglo-Mysore wars end with Tipu\'s death (1799)',
+ '1798: Wellesley\'s Subsidiary Alliance; Nizam first to join',
+ 'Anglo-Maratha wars end in 1818',
+ 'Anglo-Sikh wars; Punjab annexed (1849)',
+ 'Doctrine of Lapse: Satara, Jhansi, Nagpur; Awadh annexed (1856)'])
+
+SM('consol',
+'The British consolidated rule with laws, a civil service, police, courts and an army. Parliament controlled the Company through Acts from 1773 to 1853. After 1857, the Crown took over. Land revenue systems, education and administrative structures gave colonial rule a lasting framework.',
+['Regulating Acts slowly shifted power from the Company to the British Parliament.',
+ 'Cornwallis built the civil service and courts; this "steel frame" outlived the Company.',
+ 'Each land revenue system (Permanent, Ryotwari, Mahalwari) changed rural society differently.',
+ 'Macaulay\'s education policy created an English-educated class that later led nationalism.'],
+['1773: Regulating Act; Warren Hastings first Governor-General',
+ '1784: Pitt\'s India Act; Board of Control',
+ '1793: Cornwallis\'s Permanent Settlement and civil service',
+ '1820: Munro\'s Ryotwari system in Madras',
+ '1833: Charter Act; Bentinck becomes Governor-General of India',
+ '1835: Macaulay\'s Minute; English education',
+ '1853: civil service exams; first railway',
+ '1858: Crown rule; Viceroy appointed'])
+
+SM('econ',
+'British economic policy turned India into a supplier of raw materials and a market for British goods. Heavy land revenue, decline of handicrafts and the drain of wealth caused poverty and famines. Railways and some modern industry came, but mainly to serve British interests.',
+['The drain of wealth (Dadabhai Naoroji) became the core argument of economic nationalism.',
+ 'De-industrialisation pushed artisans to farming, increasing pressure on land.',
+ 'Commercialisation of agriculture made peasants grow cash crops, leaving them open to famines.',
+ 'Railways were built for trade and the army, not mainly for Indian development.'],
+['Mercantile phase: Company monopoly and plunder (1757–1813)',
+ '1813: Company monopoly ends; free-trade phase',
+ 'British machine-made cloth floods India; handicrafts decline',
+ 'Land revenue systems put heavy demands on peasants',
+ 'Cash crops: indigo, cotton, jute, opium',
+ '1853 onwards: railways, telegraph and ports',
+ 'Famines (1876–78, 1899–1900); Famine Commissions',
+ 'Naoroji\'s Poverty and Un-British Rule in India (1901)'])
+
+SM('reform',
+'In the 19th century Indian reformers questioned social evils such as sati, child marriage, caste and the ban on widow remarriage. Raja Ram Mohan Roy, Vidyasagar, Dayananda, Jyotiba Phule, Syed Ahmad Khan and others led movements that mixed reason with tradition and prepared the ground for nationalism.',
+['Reformers used both reason and ancient texts to argue for change.',
+ 'Reform made laws possible: sati ban (1829), widow remarriage (1856), age of consent.',
+ 'Movements from below (Phule, Narayana Guru) challenged caste directly.',
+ 'Reform built a new confidence and identity, which fed into the national movement.'],
+['1828: Ram Mohan Roy founds the Brahmo Samaj',
+ '1829: Bentinck bans sati',
+ '1856: Widow Remarriage Act (Vidyasagar)',
+ '1867: Prarthana Samaj in Bombay',
+ '1873: Phule\'s Satyashodhak Samaj',
+ '1875: Dayananda\'s Arya Samaj; Aligarh school (1875)',
+ '1875: Theosophical Society (moved to Adyar)',
+ '1897: Vivekananda founds the Ramakrishna Mission'])
+
+SM('revolts',
+'Colonial rule produced many peasant and tribal revolts. Tribes rose against loss of forests and outsiders (Santhals, Mundas, Rampa). Peasants rose against planters, landlords and moneylenders (Indigo, Deccan riots). These revolts were local but showed deep anger against colonial exploitation.',
+['Tribal revolts were driven by the loss of land and forest rights and by outsiders (dikus).',
+ 'Peasant movements moved from violence to petitions and press campaigns over time.',
+ 'Religious leadership often united rebels (Birsa Munda, Faraizis).',
+ 'These revolts fed into the 1857 revolt and later Gandhian mass movements.'],
+['1770s: Sanyasi and Fakir rebellion in Bengal',
+ 'Paika rebellion in Odisha (1817)',
+ '1831: Kol uprising',
+ '1855–56: Santhal rebellion (Sidhu and Kanhu)',
+ '1859–60: Indigo revolt in Bengal',
+ '1875: Deccan riots against moneylenders',
+ '1879–80: Rampa revolt (Andhra)',
+ '1899–1900: Birsa Munda\'s Ulgulan'])
+
+SM('r1857',
+'The revolt of 1857 began with sepoys at Meerut and spread across north and central India. Leaders like Bahadur Shah Zafar, Nana Saheb, Rani Lakshmibai and Kunwar Singh joined. The British crushed it by 1858, but it ended Company rule and changed how Britain governed India.',
+['Causes were political (annexations), economic, social-religious and military; the greased cartridges only lit the fuse.',
+ 'It was limited in area and lacked unified leadership and modern weapons, which explains its failure.',
+ 'Historians debate its nature: sepoy mutiny, feudal reaction or first war of independence.',
+ 'After 1857 the British stopped annexations and allied with princes and landlords.'],
+['Doctrine of Lapse and Awadh annexation cause anger',
+ 'March 1857: Mangal Pandey at Barrackpore',
+ '10 May 1857: Meerut sepoys rise and march to Delhi',
+ 'Bahadur Shah Zafar proclaimed emperor',
+ 'Kanpur (Nana Saheb), Lucknow (Begum Hazrat Mahal), Jhansi (Lakshmibai)',
+ 'September 1857: British retake Delhi',
+ '1858: Lakshmibai killed at Gwalior',
+ 'November 1858: Queen\'s Proclamation; Crown rule'])
+
+SM('nm1',
+'The national movement grew from early associations to the Indian National Congress (1885). Moderates used petitions and economic critique. Partition of Bengal (1905) produced the Swadeshi movement and Extremist leaders. The Muslim League (1906), the Surat split (1907) and Morley–Minto reforms followed. Revolutionaries and the Home Rule leagues kept the struggle alive.',
+['Moderates built the intellectual case (drain theory); Extremists built mass mobilisation.',
+ 'Swadeshi introduced boycott, national education and self-help, later used by Gandhi.',
+ 'Separate electorates (1909) began the communal division of politics.',
+ 'The Lucknow Pact (1916) briefly united Moderates and Extremists, and the Congress and the League.'],
+['1885: Indian National Congress founded (A. O. Hume; W. C. Bonnerjee president)',
+ 'Moderate phase: Naoroji, Gokhale, Ranade',
+ '1905: Partition of Bengal; Swadeshi movement',
+ '1906: Muslim League founded at Dhaka',
+ '1907: Surat split',
+ '1909: Morley–Minto reforms; separate electorates',
+ '1911: Partition annulled; capital to Delhi',
+ '1916: Home Rule leagues; Lucknow Pact'])
+
+SM('nm2',
+'Gandhi led the national movement from 1915 with satyagraha. Champaran, Kheda and Ahmedabad were followed by Non-Cooperation, Civil Disobedience and Quit India. Alongside came revolutionaries, the Swarajists, Subhas Bose and the INA. Communal politics grew, and India became independent but partitioned in 1947.',
+['Gandhi turned nationalism into a mass movement with peasants, women and workers.',
+ 'Each mass movement was followed by a pause and British reforms: struggle–truce–struggle.',
+ 'Separate electorates and League politics led to the two-nation demand and Partition.',
+ 'Non-violence gave the movement moral strength and wide participation.'],
+['1917–18: Champaran, Kheda, Ahmedabad',
+ '1919: Rowlatt Act; Jallianwala Bagh massacre',
+ '1920–22: Non-Cooperation; ended after Chauri Chaura',
+ '1929: Lahore session: Purna Swaraj',
+ '1930: Dandi March; Civil Disobedience',
+ '1932: Poona Pact',
+ '1942: Quit India; INA under Subhas Bose',
+ '1946: Cabinet Mission; 15 August 1947: independence'])
+
+SM('facts',
+'This chapter is a quick-reference store: the newspapers that shaped opinion, important Congress sessions and their presidents, and the Governors-General and Viceroys with key events. These facts are often asked directly in Prelims.',
+['Link each Viceroy to two events; that makes order easy to remember.',
+ 'Congress sessions mark turning points: Lahore (Purna Swaraj), Karachi (Fundamental Rights), Tripuri (Bose).',
+ 'The press was a key weapon of nationalists, which is why the British passed press laws.',
+ 'Learn "firsts": first woman president, first Muslim president, first Indian.'],
+['1780: Hicky\'s Bengal Gazette, first Indian newspaper',
+ '1878: Vernacular Press Act (Lytton)',
+ '1885: Bombay session (W. C. Bonnerjee)',
+ '1887: Madras session, first Muslim president Badruddin Tyabji',
+ '1917: Annie Besant, first woman president',
+ '1925: Sarojini Naidu, first Indian woman president',
+ '1929: Lahore session (Nehru): Purna Swaraj; 1931 Karachi',
+ '1939: Tripuri session; Bose resigns and forms the Forward Bloc'])
+
+SM('postind',
+'After 1947, India integrated over 500 princely states, wrote its Constitution (1950), reorganised states on linguistic lines and followed planning, non-alignment and democracy. Wars, the Green Revolution, the Emergency, and the 1991 reforms shaped the new nation.',
+['Patel and V. P. Menon\'s integration of states was a peaceful revolution.',
+ 'Linguistic states (from Andhra 1953) strengthened rather than weakened unity.',
+ 'Democracy survived even the Emergency, which showed the strength of the institutions.',
+ '1991 reforms shifted India from a planned to a more market-based economy.'],
+['1947: independence; integration of princely states (Hyderabad 1948)',
+ '26 January 1950: the Constitution comes into force',
+ '1951–52: first general elections; first Five-Year Plan',
+ '1953: Andhra State; 1956: States Reorganisation Act',
+ '1961: NAM at Belgrade; Goa liberated',
+ '1962 China war; 1965 and 1971 Pakistan wars',
+ '1975–77: Emergency',
+ '1991: economic reforms (LPG)'])
+
+SM('caves',
+'Indian architecture moved from rock-cut caves (Barabar, Ajanta, Ellora) to free-standing temples. Temples developed in three styles: Nagara in the north, Dravida in the south, and Vesara in the Deccan. Later, Indo-Islamic architecture added arches, domes and minarets.',
+['Rock-cut caves show an early stage; structural temples came when builders mastered stone construction.',
+ 'The shikhara (Nagara) versus the vimana and gopuram (Dravida) is the main style difference.',
+ 'Vesara (Chalukya, Hoysala) blends north and south, showing cultural exchange in the Deccan.',
+ 'Indo-Islamic buildings mixed Persian arches and domes with Indian craftsmanship.'],
+['Mauryan: Barabar caves for the Ajivikas',
+ 'Buddhist chaityas and viharas: Karle, Bhaja, Ajanta',
+ 'Gupta: early temples at Deogarh and Sanchi',
+ 'Chalukya: Aihole, Badami, Pattadakal',
+ 'Pallava: Mamallapuram; Rashtrakuta: Kailasa, Ellora',
+ 'Chola: Brihadeshvara, Thanjavur',
+ 'Nagara peak: Khajuraho, Konark; Hoysala: Belur, Halebidu',
+ 'Indo-Islamic: Qutb Minar to the Taj Mahal'])
+
+SM('music',
+'Indian music grew from Vedic chanting (Sama Veda) and Bharata\'s Natya Shastra. In medieval times it split into Hindustani (north) and Carnatic (south). Raga and tala are its base. The Carnatic trinity, Tansen and Amir Khusrau are key names.',
+['Both systems share raga and tala but differ in style, instruments and Persian influence.',
+ 'Court and temple patronage shaped which forms survived.',
+ 'The 72 melakarta scheme organised Carnatic ragas scientifically.',
+ 'Andhra contributed greatly: Annamacharya, Tyagaraja (Telugu kritis) and Kshetrayya.'],
+['Sama Veda: earliest chants',
+ 'Natya Shastra by Bharata',
+ 'Sangita Ratnakara by Sharngadeva (13th c.)',
+ 'Amir Khusrau: qawwali; sitar and tabla credited to him by tradition',
+ 'Purandara Dasa: father of Carnatic music',
+ 'Tansen at Akbar\'s court',
+ 'Venkatamakhin: 72 melakartas',
+ 'Carnatic trinity: Tyagaraja, Muthuswami Dikshitar, Shyama Shastri'])
+
+SM('dance',
+'India has classical dances recognised by the Sangeet Natak Akademi, including Bharatanatyam, Kuchipudi, Kathak, Odissi, Kathakali, Mohiniyattam, Manipuri and Sattriya. They come from the Natya Shastra and temple traditions and combine nritta (pure dance), nritya (expression) and natya (drama).',
+['Each dance belongs to a region and often a temple or court tradition.',
+ 'Kuchipudi is from Andhra (Krishna district) and was developed by Siddhendra Yogi.',
+ 'Many forms declined under colonial rule and were revived in the 20th century.',
+ 'Sculptures (Ramappa, Chidambaram) helped dancers reconstruct old dances.'],
+['Natya Shastra lays down the rules',
+ 'Temple dancers (devadasis) keep Sadir alive',
+ 'Kuchipudi: Siddhendra Yogi, Bhama Kalapam',
+ 'Kathak: temples to Mughal courts',
+ 'Kathakali and Mohiniyattam in Kerala',
+ 'Odissi revived from Mahari tradition',
+ 'Rukmini Devi Arundale reforms Bharatanatyam (Kalakshetra)',
+ 'Perini Shivatandavam revived by Nataraja Ramakrishna'])
+
+SM('crafts',
+'Indian handicrafts include textiles, metalwork, pottery, wood and stone carving, and painting. Many have GI tags. Andhra crafts include Kondapalli toys, Etikoppaka toys, Kalamkari, Mangalagiri and Venkatagiri sarees, and Bidri-type metalwork in Hyderabad.',
+['Crafts were the pride of India\'s economy before de-industrialisation.',
+ 'GI tags protect regional identity and give artisans better prices.',
+ 'Kalamkari (Srikalahasti pen work and Machilipatnam block print) shows two styles in one craft.',
+ 'Crafts link to caste and community skills passed down generations.'],
+['Indus: beads, pottery and seals',
+ 'Ancient: fine cotton and muslin exported to Rome',
+ 'Medieval: Mughal karkhanas and royal patronage',
+ 'Colonial decline of handicrafts',
+ 'Revival: Khadi and Swadeshi',
+ 'Kalamkari: Srikalahasti and Machilipatnam',
+ 'Kondapalli and Etikoppaka toys',
+ 'GI tags protect regional crafts'])
+
+SM('theatre',
+'Indian theatre began with Sanskrit drama (Bhasa, Kalidasa) based on the Natya Shastra. Folk theatres developed in every region: Yakshagana, Jatra, Nautanki, Tamasha, Bhavai and, in Andhra, Burra Katha and Veedhi Natakam. Modern theatre grew under colonial influence and with groups like IPTA.',
+['Sanskrit drama had happy endings and fixed rules, unlike Greek tragedy.',
+ 'Folk theatre carried myths, social messages and later nationalist ideas to villages.',
+ 'Burra Katha was used for political awareness in the Telangana and national movements.',
+ 'IPTA (1943) linked theatre with social change.'],
+['Natya Shastra lays out stage and acting',
+ 'Bhasa, Kalidasa and Shudraka write Sanskrit plays',
+ 'Kutiyattam (Kerala) keeps Sanskrit theatre alive',
+ 'Yakshagana, Jatra, Nautanki and Tamasha grow',
+ 'Andhra: Veedhi Natakam, Burra Katha, Yakshaganam',
+ 'Colonial-era Parsi theatre',
+ 'Kanyasulkam by Gurajada (1892)',
+ '1943: IPTA formed'])
+
+SM('puppet',
+'Puppetry is an old Indian folk art. There are four types: string, shadow, rod and glove puppets. Andhra\'s Tholu Bommalata is a famous shadow puppetry using painted leather figures, telling stories from the Ramayana and Mahabharata.',
+['Puppetry spread epics and moral stories to rural audiences.',
+ 'Shadow puppetry from India influenced South-East Asia.',
+ 'Tholu Bommalata of Andhra uses large coloured leather puppets.',
+ 'Many puppeteer communities now struggle as audiences shrink.'],
+['Ancient mentions in literature',
+ 'String: Kathputli (Rajasthan)',
+ 'Shadow: Tholu Bommalata (AP), Togalu Gombeyata (Karnataka), Ravanachhaya (Odisha)',
+ 'Rod: Putul Nach (Bengal)',
+ 'Glove: Pavakoothu (Kerala)',
+ 'Stories from the epics',
+ 'Spread to Indonesia and Thailand',
+ 'Revival through cultural bodies'])
+
+SM('martial',
+'India has many martial arts: Kalaripayattu (Kerala), Silambam (Tamil Nadu), Gatka (Punjab), Thang-ta (Manipur), Mardani Khel (Maharashtra) and Andhra\'s Karra Samu. They train body, mind and weapon skill and are linked to dance and healing.',
+['Martial arts are connected to dance (Kathakali uses Kalari moves) and medicine.',
+ 'Kalaripayattu is often called among the oldest martial arts.',
+ 'Colonial rule banned some forms, causing decline.',
+ 'Revival now comes through sport and tourism.'],
+['Ancient warrior training (Dhanurveda)',
+ 'Kalaripayattu in Kerala',
+ 'Silambam with bamboo staff in Tamil Nadu',
+ 'Gatka linked to the Sikh Khalsa',
+ 'Thang-ta in Manipur',
+ 'Mardani Khel of the Marathas',
+ 'Karra Samu in Andhra',
+ 'Colonial bans, then revival'])
+
+SM('unesco',
+'India has many UNESCO World Heritage sites (cultural, natural and mixed) and items of intangible heritage. GI tags protect regional products. Ramappa temple (2021) is the latest from the Telugu region, and Lepakshi is on the tentative list.',
+['UNESCO status brings protection and tourism but also responsibility.',
+ 'Intangible heritage includes Kutiyattam, Ramlila, Yoga, Kumbh Mela and Garba.',
+ 'GI tags (first: Darjeeling Tea) protect place-based products.',
+ 'Andhra GI tags include Tirupati Laddu, Kondapalli toys, Bobbili veena and Kalamkari.'],
+['1983: first Indian sites (Ajanta, Ellora, Agra Fort, Taj Mahal)',
+ 'Hampi (1986) and other temple sites',
+ 'Natural sites: Kaziranga, Sundarbans, Western Ghats',
+ '2004: Darjeeling Tea, the first GI tag',
+ 'Intangible heritage list: Kutiyattam, Yoga, Kumbh Mela',
+ '2021: Ramappa temple; Dholavira',
+ '2023: Santiniketan and Hoysala temples',
+ 'Andhra items on the tentative list (Lepakshi)'])
+
+SM('lang',
+'India has hundreds of languages, from the Indo-Aryan, Dravidian, Austro-Asiatic and Tibeto-Burman families. Brahmi was the mother of most Indian scripts. Sanskrit, Prakrit, Pali and Tamil have early literature. Telugu was declared a classical language in 2008.',
+['Brahmi developed into both northern (Devanagari) and southern (Telugu–Kannada, Tamil) scripts.',
+ 'Languages grew with patronage: kings, saints and later print.',
+ 'The Eighth Schedule now lists 22 languages; classical status rests on antiquity and literature.',
+ 'Telugu shows Sanskrit influence on top of a Dravidian base.'],
+['Indus script (undeciphered)',
+ 'Brahmi and Kharosthi in Ashoka\'s edicts',
+ 'Sangam Tamil literature',
+ 'Sanskrit classics: Kalidasa, Banabhatta',
+ 'Telugu: Kalamalla (575), first literary work by Nannaya (11th c.)',
+ 'Persian court language under the Sultans and Mughals',
+ 'Urdu develops; Bhakti literature in regional languages',
+ 'Classical languages: Tamil (2004), Telugu and Kannada (2008)'])
+
+SM('philo',
+'Indian philosophy has orthodox (astika) schools that accept the Vedas, such as Sankhya, Yoga, Nyaya, Vaisheshika, Mimamsa and Vedanta, and heterodox (nastika) schools that reject them, such as Charvaka, Buddhism, Jainism and Ajivika.',
+['Astika and nastika are defined by acceptance of the Vedas, not belief in God.',
+ 'Vedanta became dominant through Shankara, Ramanuja and Madhva.',
+ 'Nagarjuna\'s Madhyamika thought links Buddhist philosophy to Andhra.',
+ 'Charvaka materialism shows that Indian thought also had strong sceptical voices.'],
+['Upanishads lay the base',
+ 'Sankhya (Kapila) and Yoga (Patanjali)',
+ 'Nyaya (Gautama) and Vaisheshika (Kanada)',
+ 'Mimamsa (Jaimini) and Vedanta (Badarayana)',
+ 'Nastika: Charvaka, Buddhism, Jainism, Ajivika',
+ 'Nagarjuna\'s Madhyamika (Shunyavada)',
+ 'Shankara: Advaita',
+ 'Ramanuja: Vishishtadvaita; Madhva: Dvaita'])
+
+SM('scitech',
+'Ancient and medieval India made major advances in mathematics (zero, decimal place value), astronomy (Aryabhata), medicine (Charaka, Sushruta), metallurgy (Delhi iron pillar) and town planning. Medieval rulers built observatories, and Persian knowledge mixed with Indian.',
+['The place-value system with zero is India\'s greatest gift to world science.',
+ 'Indian medicine was practical and surgical (Sushruta\'s plastic surgery).',
+ 'Metallurgy, like the rust-free iron pillar, shows advanced technical skill.',
+ 'Knowledge travelled to the Arab world and then Europe.'],
+['Indus: weights, measures and drainage',
+ 'Sulba Sutras: geometry for altars',
+ 'Charaka (medicine) and Sushruta (surgery)',
+ 'Aryabhata: earth rotates; value of pi',
+ 'Varahamihira and Brahmagupta: zero rules',
+ 'Delhi iron pillar (Gupta age)',
+ 'Bhaskara II: Lilavati',
+ 'Jai Singh II: Jantar Mantar observatories'])
+
+SM('fest',
+'Indian festivals follow seasons, harvest and religion. Sankranti, Pongal, Onam, Bihu and Baisakhi are harvest festivals. Ugadi is the Telugu new year. Regional festivals like Bonalu, Bathukamma and tribal fairs show local culture.',
+['Many festivals are linked to farming cycles, so they mark harvest and seasons.',
+ 'The same festival goes by different names in different regions (Sankranti, Pongal, Lohri, Bihu).',
+ 'Festivals build community and support crafts and the local economy.',
+ 'Kumbh Mela is on the UNESCO intangible heritage list.'],
+['Ugadi: Telugu new year (Chaitra)',
+ 'Sri Rama Navami',
+ 'Bonalu (Ashadha) in Telangana',
+ 'Vinayaka Chavithi',
+ 'Dasara and Bathukamma',
+ 'Deepavali',
+ 'Sankranti in January: harvest, kites and Haridasu',
+ 'Maha Shivaratri; tribal fairs like Sammakka-Saralamma'])
+
+SM('coins',
+'Indian coins began with punch-marked silver coins (6th c. BC). Indo-Greeks used portraits, the Kushanas issued gold coins, the Guptas made the finest gold coins, and the Satavahanas issued lead and potin coins with ships. The Sultans had the tanka, Sher Shah the rupiya, and later the British the uniform rupee.',
+['Coins are a key source: they tell us about kings, religion, trade and the economy.',
+ 'Gold coin quality fell in the late Guptas, a sign of economic strain.',
+ 'Satavahana ship coins point to sea trade from the Andhra coast.',
+ 'Sher Shah\'s rupiya became the base of the modern rupee.'],
+['Punch-marked coins (karshapana)',
+ 'Indo-Greek portrait coins',
+ 'Kushana gold coins (dinara)',
+ 'Satavahana lead and potin coins, ship motifs',
+ 'Gupta gold coins (Samudragupta playing the veena)',
+ 'Iltutmish: silver tanka and copper jital',
+ 'Muhammad bin Tughlaq: token currency',
+ 'Sher Shah: rupiya; 1835 uniform British coin'])
+
+SM('travellers',
+'Foreign travellers recorded India across centuries: Megasthenes (Mauryas), Fa-Hien (Guptas), Hiuen Tsang (Harsha), Al-Biruni (Ghazni), Marco Polo (Kakatiya Motupalli), Ibn Battuta (Tughlaq), Nicolo Conti, Abdur Razzaq, Domingo Paes and Nuniz (Vijayanagara), Bernier and Tavernier (Mughals).',
+['Travellers give an outsider\'s view, but with biases, limited language and short stays.',
+ 'They help fill gaps where Indian sources are silent, especially on cities and trade.',
+ 'Andhra appears in Hiuen Tsang (Dhanyakataka), Marco Polo (Motupalli) and Tavernier (Golconda diamonds).',
+ 'Vijayanagara is best known through Paes and Nuniz.'],
+['Megasthenes: Indica (Mauryan court)',
+ 'Fa-Hien (Chandragupta II)',
+ 'Hiuen Tsang (Harsha): Si-yu-ki',
+ 'Al-Biruni: Kitab-ul-Hind (11th c.)',
+ 'Marco Polo at Motupalli (1292–93)',
+ 'Ibn Battuta: Rihla (Muhammad bin Tughlaq)',
+ 'Abdur Razzaq, Paes and Nuniz (Vijayanagara)',
+ 'Bernier, Tavernier and Manucci (Mughals)'])
+
+SM('ap-geo',
+'Andhra\'s history is shaped by its geography: the Krishna and Godavari deltas, a long east coast with ports, the Eastern Ghats and the dry Rayalaseema plateau. Sources include inscriptions, coins, literature, foreign accounts and archaeology.',
+['Fertile deltas supported strong kingdoms; ports supported sea trade with Rome and South-East Asia.',
+ 'The word "Andhra" first appears in the Aitareya Brahmana.',
+ 'Inscriptions in Prakrit, Sanskrit and Telugu are the main sources for most dynasties.',
+ 'Rayalaseema\'s dry land and forts made it a frontier zone between empires.'],
+['Aitareya Brahmana mentions the Andhras',
+ 'Megasthenes notes the Andhras\' strong army',
+ 'Ashokan edicts at Erragudi and Rajula Mandagiri (Kurnool)',
+ 'Bhattiprolu casket inscriptions (early script)',
+ 'Satavahana coins and Nasik inscriptions',
+ 'Kalamalla inscription: earliest Telugu (c. 575)',
+ 'Hiuen Tsang visits Dhanyakataka',
+ 'Later: Marco Polo, Paes, Nuniz and Tavernier'])
+
+SM('ap-pre',
+'Andhra has sites from every prehistoric age: Palaeolithic tools in the Kurnool caves and Nagarjunakonda, Mesolithic microliths, Neolithic ash mounds and settlements (Utnur), and Megalithic burials across the region.',
+['The Kurnool caves (Betamcherla, Billa Surgam) are among India\'s important prehistoric sites.',
+ 'Nagarjunakonda shows a complete sequence from the Old Stone Age to history.',
+ 'Megalithic iron users laid the base for the Satavahana state.',
+ 'Ash mounds point to cattle pens burned periodically.'],
+['Palaeolithic: Kurnool caves, Nagarjunakonda, Giddalur',
+ 'Billa Surgam caves (Robert Bruce Foote, 1884)',
+ 'Mesolithic microliths in the Krishna valley',
+ 'Neolithic: Utnur ash mounds, Nagarjunakonda',
+ 'Polished axes; cattle keeping',
+ 'Chalcolithic transition',
+ 'Megalithic burials (Yeleswaram, Kadambapur)',
+ 'Iron tools prepare the ground for early states'])
+
+SM('ap-sata',
+'The Satavahanas (c. 230 BC–AD 220) were the first great Andhra dynasty. Simuka founded it; Satakarni I performed sacrifices; Gautamiputra Satakarni defeated the Shakas; Vasishthiputra Pulumavi and Yajna Sri Satakarni followed. Capitals included Pratishthana and Dhanyakataka. Trade with Rome, Buddhist stupas at Amaravati and the Gathasaptasati mark this age.',
+['They were the first state to link the Deccan, the coast and the north through trade.',
+ 'Mother\'s names in titles (Gautamiputra) show the status of queens.',
+ 'Brahmanical rulers who supported Buddhism show tolerance.',
+ 'Land grants to Brahmins and monks began with them.'],
+['Simuka founds the dynasty',
+ 'Satakarni I: Naganika\'s Naneghat inscription',
+ 'Hala compiles the Gathasaptasati (Prakrit)',
+ 'Gautamiputra Satakarni defeats Nahapana (Nasik inscription)',
+ 'Vasishthiputra Pulumavi rules from Dhanyakataka',
+ 'Amaravati stupa and Roman trade at its peak',
+ 'Yajna Sri Satakarni: ship coins',
+ 'Decline around AD 220; Ikshvakus follow'])
+
+SM('ap-ikshvaku',
+'The Ikshvakus (c. AD 225–325) ruled from Vijayapuri (Nagarjunakonda). Kings followed Vedic rites while queens and princesses patronised Buddhism, making Nagarjunakonda a major Buddhist centre with stupas, viharas and a university.',
+['Royal women\'s patronage of Buddhism shows women\'s economic role.',
+ 'Nagarjunakonda was a meeting place for monks from Sri Lanka and beyond.',
+ 'Remains were moved to an island museum when Nagarjuna Sagar dam flooded the valley.',
+ 'Their rule bridges the Satavahanas and later Andhra dynasties.'],
+['Vasishthiputra Santamula I founds the dynasty; Ashvamedha',
+ 'Capital: Vijayapuri (Nagarjunakonda)',
+ 'Virapurushadatta: peak of Buddhist building',
+ 'Queen Chamtisri and other royal women donate',
+ 'Ehuvala Chamtamula continues patronage',
+ 'Mahachaitya and viharas; Sinhala vihara',
+ 'Decline by about AD 325',
+ 'Nagarjunakonda flooded; island museum'])
+
+SM('ap-postik',
+'After the Ikshvakus, smaller dynasties ruled parts of Andhra: Brihatphalayanas, Anandagotrikas, Salankayanas (Vengi) and Pallavas, followed by the Vishnukundins, who united much of Andhra and patronised Vedic religion and cave temples.',
+['Vengi emerged as a political centre under the Salankayanas.',
+ 'Samudragupta\'s Prayag inscription names Hastivarman of Vengi, linking Andhra to the Guptas.',
+ 'The Vishnukundins left cave temples at Undavalli and Mogalrajapuram.',
+ 'The shift from Buddhism to Vedic and Shaiva religion becomes clear.'],
+['Brihatphalayanas (Kudura)',
+ 'Anandagotrikas (Kandarapura)',
+ 'Salankayanas at Vengi; Hastivarman defeated by Samudragupta',
+ 'Pallavas in the south',
+ 'Vishnukundins rise (Indrapalanagaram)',
+ 'Madhavavarman I: many sacrifices',
+ 'Undavalli and Mogalrajapuram caves',
+ 'Pulakeshin II\'s brother takes Vengi (c. 624)'])
+
+SM('ap-chalukya',
+'The Eastern Chalukyas of Vengi (624–1076) were founded by Kubja Vishnuvardhana. They fought the Rashtrakutas and allied with the Cholas through marriage. Under Rajaraja Narendra, Nannaya began the Telugu Mahabharata. The dynasty merged with the Cholas through Kulottunga I.',
+['Vengi was a buffer between the Rashtrakutas (and later Western Chalukyas) and the Cholas.',
+ 'Chola–Chalukya marriages ended in a merged Chola–Chalukya line.',
+ 'Telugu literature formally begins with Nannaya under Rajaraja Narendra.',
+ 'Temples at Draksharamam, Bhimavaram and Biccavolu belong to this era.'],
+['624: Kubja Vishnuvardhana founds the dynasty',
+ 'Wars with the Rashtrakutas',
+ 'Vijayaditya II (108 battles, by tradition) and Gunaga Vijayaditya III',
+ 'Chalukya Bhima I; temples at Draksharamam and Samalkot',
+ 'Chola alliance (Rajaraja I\'s daughter Kundavai)',
+ 'Rajaraja Narendra (1019–61) at Rajamahendravaram',
+ 'Nannaya writes the Andhra Mahabharatam',
+ '1070: Kulottunga I unites Chola and Chalukya'])
+
+SM('ap-kakatiya',
+'The Kakatiyas (c. 1000–1323) rose from feudatories to rulers of almost the whole Telugu land. Rudradeva built the Thousand Pillar temple; Ganapatideva promoted trade and irrigation tanks; Rudramadevi ruled as a woman king; Prataparudra fell to the Tughlaqs in 1323.',
+['They united the Telugu-speaking region politically for the first time.',
+ 'Tank irrigation in dry land (Ramappa, Pakhal) made farming stable.',
+ 'The Nayankara system of military chiefs was later used by Vijayanagara.',
+ 'Rudramadevi shows women could rule; Marco Polo praised her.'],
+['Beta I and Prola I as feudatories',
+ '1163: Rudradeva independent; Thousand Pillar temple',
+ '1199: Ganapatideva; capital to Orugallu (Warangal)',
+ '1213: Ramappa temple',
+ '1244–45: Motupalli abhaya shasana for traders',
+ '1262: Rudramadevi becomes ruler; Marco Polo later praises her',
+ '1289: Prataparudra II; Nayankara system',
+ '1323: Warangal falls to Ulugh Khan (Muhammad bin Tughlaq)'])
+
+SM('ap-reddi',
+'After the fall of Warangal, Musunuri Nayakas freed the Telugu land (1336). The Reddis ruled from Addanki, Kondavidu and Rajahmundry, and the Velamas from Rachakonda and Devarakonda. This was a great age of Telugu literature with Srinatha and Pothana.',
+['The Musunuri revolt shows Telugu chiefs uniting against Delhi.',
+ 'Reddi and Velama rivalry weakened both, helping Vijayanagara and the Bahmanis.',
+ 'Srinatha (Reddi court) and Pothana (Bhagavatam) made Telugu literature popular.',
+ 'Kondavidu fort became a strategic centre.'],
+['c. 1325: Prolaya Nayaka leads the Musunuri revolt (Vilasa grant)',
+ 'c. 1325: Prolaya Vema Reddi founds the Reddi kingdom at Addanki',
+ '1336: Kapaya Nayaka frees Warangal',
+ 'Capital moves to Kondavidu; Rajahmundry branch',
+ 'Velamas at Rachakonda and Devarakonda',
+ 'Srinatha: Kashikhandam, Sringara Naishadham',
+ 'Pothana: Andhra Maha Bhagavatam',
+ 'Reddis fall to Vijayanagara and Gajapatis'])
+
+SM('ap-vijay',
+'Vijayanagara (1336–1646) was founded by Harihara and Bukka. Under four dynasties (Sangama, Saluva, Tuluva, Aravidu) it defended the south. Krishnadevaraya brought it to its peak. Defeat at Talikota (1565) broke its power, and the Aravidus ruled from Penugonda and Chandragiri.',
+['Its prosperity rested on temple towns, tanks and the horse trade.',
+ 'Krishnadevaraya was both a warrior and poet (Amuktamalyada).',
+ 'The Nayankara and Ayagar systems organised the military and villages.',
+ 'Talikota was a turning point, but the empire survived for 80 more years.'],
+['1336: Harihara I and Bukka I found Vijayanagara',
+ 'Sangamas: Devaraya II; Abdur Razzaq visits',
+ '1485: Saluva Narasimha takes over',
+ '1505: Tuluvas; 1509: Krishnadevaraya',
+ 'Krishnadevaraya defeats the Gajapatis; Ashtadiggajas',
+ 'Achyutadevaraya and Sadashivaraya (Aliya Rama Raya)',
+ '1565: Battle of Talikota; Hampi destroyed',
+ 'Aravidus at Penugonda and Chandragiri until 1646'])
+
+SM('ap-qutb',
+'The Qutb Shahis of Golconda (1518–1687) ruled the Telugu region. Quli Qutb Mulk founded it; Ibrahim Qutb Shah patronised Telugu poets; Muhammad Quli founded Hyderabad and built the Charminar (1591). Golconda was known for diamonds and trade until Aurangzeb conquered it in 1687.',
+['They mixed Persian and Telugu cultures; Ibrahim was called "Malki Bharama".',
+ 'Golconda diamonds (Kollur mines) and Masulipatnam port brought wealth.',
+ 'Akkanna and Madanna as ministers show a shared administration.',
+ 'Their fall ended the last independent Deccan sultanate.'],
+['1518: Quli Qutb Mulk becomes independent',
+ 'Jamshid, then Ibrahim Qutb Shah (1550–80)',
+ 'Ibrahim patronises Telugu poets',
+ '1591: Muhammad Quli founds Hyderabad; Charminar',
+ 'Mecca Masjid begun',
+ 'Abdullah Qutb Shah: Mughal pressure',
+ 'Abul Hasan Tana Shah; Akkanna and Madanna',
+ '1687: Aurangzeb conquers Golconda'])
+
+SM('ap-asaf',
+'The Asaf Jahi Nizams ruled Hyderabad from 1724 to 1948. Nizam-ul-Mulk founded the dynasty. Nizam Ali signed the Subsidiary Alliance (1798) and ceded the Ceded Districts (1800); the Northern Circars had already gone to the British. Salar Jung I modernised the administration, and Osman Ali Khan built Osmania University before the state joined India in 1948.',
+['The Nizams kept a separate state but under British supervision.',
+ 'Loss of the Circars and Ceded Districts put coastal Andhra and Rayalaseema under Madras.',
+ 'Salar Jung I\'s reforms modernised revenue, courts and police.',
+ 'Feudal land relations (jagirs, deshmukhs) caused later peasant revolts.'],
+['1724: Nizam-ul-Mulk founds the Asaf Jahi dynasty',
+ '1766: Northern Circars to the British',
+ '1798: Subsidiary Alliance (Nizam Ali Khan)',
+ '1800: Ceded Districts to the British',
+ '1853: Berar handed over',
+ 'Salar Jung I\'s reforms',
+ '1918: Osmania University',
+ '1948: Operation Polo; Hyderabad joins India'])
+
+SM('ap-british',
+'The British took the Northern Circars (1766) and Ceded Districts (1800), placing coastal Andhra and Rayalaseema under the Madras Presidency. They introduced zamindari and ryotwari systems. Thomas Munro and Arthur Cotton are key names. Revolts like Rampa and Uyyalawada Narasimha Reddy\'s showed resistance.',
+['Two land systems coexisted: zamindari in the Circars and ryotwari in Rayalaseema.',
+ 'Cotton\'s anicuts turned the deltas into rice bowls.',
+ 'Famines (Guntur famine 1832–33) exposed harsh revenue policy.',
+ 'Local revolts were early forms of anti-colonial resistance.'],
+['1766: Northern Circars to the British',
+ '1800: Ceded Districts; Munro as collector',
+ '1802: Permanent Settlement in the Circars',
+ 'Ryotwari in Rayalaseema',
+ '1832–33: Guntur famine',
+ '1846–47: Uyyalawada Narasimha Reddy\'s revolt',
+ '1852: Dowleswaram anicut by Arthur Cotton',
+ '1879–80: Rampa revolt'])
+
+SM('ap-reform',
+'The Telugu Renaissance was led by Kandukuri Veeresalingam (widow remarriage, women\'s education), Gurajada Apparao (Kanyasulkam), Raghupati Venkataratnam Naidu (Brahmo movement), and Gidugu Ramamurthy (spoken Telugu). Dalit and non-Brahmin movements also grew.',
+['Reform used literature, journalism and schools to change society.',
+ 'Gidugu\'s vyavaharika bhasha movement made Telugu accessible to all.',
+ 'Veeresalingam linked reform with action: the first widow remarriage in 1881.',
+ 'Reform created a modern Telugu identity, which fed the Andhra movement.'],
+['Veeresalingam starts Viveka Vardhini (1874)',
+ '1881: first widow remarriage at Rajahmundry',
+ 'Gurajada\'s Kanyasulkam (1892)',
+ 'Raghupati Venkataratnam Naidu: Brahmo Samaj and social purity',
+ 'Gidugu Ramamurthy: spoken Telugu',
+ 'Komarraju Lakshmana Rao: Vignana Chandrika',
+ 'Bhagya Reddy Varma: Adi-Hindu movement in Hyderabad',
+ 'Library movement (Ayyanki Venkata Ramanaiah)'])
+
+SM('ap-national',
+'Andhra joined the national movement strongly: Bipin Chandra Pal\'s Rajahmundry visit (1907) sparked Swadeshi. Pingali Venkayya designed the flag. Non-Cooperation saw the Chirala–Perala and Pedanandipadu movements and Alluri Sitarama Raju\'s Rampa revolt. Salt satyagraha and Quit India also had large participation.',
+['Andhra combined Gandhian mass action and tribal armed resistance (Alluri).',
+ 'Tanguturi Prakasam\'s courage (Andhra Kesari) became a symbol.',
+ 'Local issues (taxes, forests) were linked to national goals.',
+ 'The national movement and the Andhra movement grew together.'],
+['1907: Bipin Chandra Pal at Rajahmundry; Swadeshi',
+ '1907–09: Kakinada and Kotappakonda incidents',
+ '1921: Pingali Venkayya presents the flag at Bezawada',
+ 'Chirala–Perala (Duggirala Gopalakrishnayya)',
+ 'Pedanandipadu no-tax campaign',
+ '1922–24: Alluri Sitarama Raju\'s Rampa revolt',
+ '1930: salt satyagraha (Prakasam)',
+ '1942: Quit India in Andhra'])
+
+SM('ap-andhra',
+'The Andhra movement demanded a separate Telugu state from Madras. It began with the Andhra Mahasabha (1913) and the Sri Bagh Pact (1937). After independence, the JVP report delayed it, but Potti Sriramulu\'s fast unto death (1952) forced the Centre. Andhra State was formed on 1 October 1953 with Kurnool as capital.',
+['It was India\'s first state formed on a linguistic basis.',
+ 'The Sri Bagh Pact settled Coastal–Rayalaseema concerns.',
+ 'Potti Sriramulu\'s sacrifice turned a long demand into immediate action.',
+ 'It led to the States Reorganisation Commission and linguistic states across India.'],
+['1913: Andhra Mahasabha at Bapatla',
+ '1914: Andhra Patrika supports the demand',
+ '1937: Sri Bagh Pact',
+ '1948: Dar Commission; JVP Committee',
+ '19 October 1952: Potti Sriramulu begins his fast',
+ '15 December 1952: he dies after 58 days',
+ '19 December 1952: Nehru announces Andhra State',
+ '1 October 1953: Andhra State; Prakasam first CM; Kurnool capital'])
+
+SM('ap-hyd',
+'Hyderabad State under the Nizam saw the Andhra Jana Sangham, Andhra Mahasabha and the Telangana armed struggle against feudal landlords. Komaram Bheem\'s fight, the Razakars\' violence and Operation Polo (1948) led to Hyderabad joining India.',
+['The struggle had both anti-feudal and anti-Nizam aspects.',
+ 'Libraries and literature built political consciousness in Telangana.',
+ 'Operation Polo was a police action that took only five days.',
+ 'Land issues raised by the struggle influenced later land reform.'],
+['1921: Andhra Jana Sangham',
+ '1930: first Andhra Mahasabha at Jogipet',
+ 'Komaram Bheem\'s fight ("Jal, Jangal, Zameen")',
+ '1946: Telangana armed struggle (Doddi Komurayya)',
+ 'Chakali Ilamma resists the landlord',
+ 'Razakars under Kasim Razvi',
+ 'September 1948: Operation Polo',
+ '1951: armed struggle withdrawn'])
+
+SM('ap-1956',
+'The States Reorganisation Commission (Fazl Ali) studied the merger of Andhra and Telangana. The Gentlemen\'s Agreement (1956) gave safeguards to Telangana. Andhra Pradesh was formed on 1 November 1956 with Hyderabad as capital and Neelam Sanjiva Reddy as first CM.',
+['It was the first state formed by merging two Telugu-speaking regions.',
+ 'SRC was cautious about immediate merger; it suggested Hyderabad state could stay separate until 1961.',
+ 'The Gentlemen\'s Agreement safeguards were later seen as poorly implemented, leading to protests.',
+ '1 November is celebrated as formation day.'],
+['1953: SRC appointed (Fazl Ali, Kunzru, Panikkar)',
+ '1955: SRC report',
+ 'Debates in Hyderabad and Andhra assemblies',
+ 'February 1956: Gentlemen\'s Agreement',
+ 'Telangana Regional Council promised',
+ 'Mulki rules safeguarded',
+ '1 November 1956: Andhra Pradesh formed',
+ 'Neelam Sanjiva Reddy first CM; Hyderabad capital'])
+
+SM('ap-after',
+'After 1956, the Jai Telangana movement (1969) and Jai Andhra movement (1972) showed regional tension. The Six-Point Formula (1973) and Article 371D followed. NTR\'s Telugu Desam Party (1982) changed state politics. Development, irrigation and IT growth followed.',
+['Both regional movements sprang from jobs and Mulki rules.',
+ 'Article 371D gave constitutional protection for local jobs and education.',
+ 'TDP\'s rise made Telugu pride a political force.',
+ 'Unresolved regional feelings resurfaced in the 2000s.'],
+['1969: Jai Telangana movement (Telangana Praja Samithi)',
+ '1972: Supreme Court upholds Mulki rules',
+ '1972–73: Jai Andhra movement',
+ '1973: Six-Point Formula; Article 371D',
+ '1982: NTR founds TDP; CM in 1983',
+ '1975: Presidential Order on local cadres; 1985: GO 610',
+ 'Green Revolution and irrigation projects',
+ '1990s: IT growth in Hyderabad'])
+
+SM('ap-2014',
+'Telangana became a separate state on 2 June 2014. KCR founded the TRS in 2001; his fast in 2009 led to the Centre\'s announcement. The Srikrishna Committee gave options; the AP Reorganisation Act was passed in 2014. Residual AP planned Amaravati as its capital.',
+['The demand rested on water, jobs, funds and cultural identity.',
+ 'The Srikrishna Committee preferred keeping the state united with safeguards, but politics decided differently.',
+ 'The Act gave special provisions: Polavaram as national project, shared capital for 10 years.',
+ 'Bifurcation created new challenges for residual AP: capital, revenue and institutions.'],
+['2001: TRS founded by K. Chandrashekar Rao',
+ 'November 2009: KCR\'s fast',
+ '9 December 2009: Centre\'s announcement',
+ 'December 2010: Srikrishna Committee report',
+ '2011: Sakala Janula Samme',
+ 'July 2013: UPA decision',
+ 'February 2014: AP Reorganisation Act passed',
+ '2 June 2014: Telangana formed; Hyderabad shared capital'])
+
+SM('ap-culture',
+'Telugu literature runs from Nannaya (11th c.) to modern writers. Tikkana and Errana completed the Mahabharata; Srinatha and Pothana flourished in the 15th century; the Ashtadiggajas glorified Krishnadevaraya\'s court. Vemana, Annamacharya, Tyagaraja, Gurajada, Sri Sri and Viswanatha Satyanarayana added new voices.',
+['The Kavitrayam translation of the Mahabharata set the tone for classical Telugu.',
+ 'Prabandha literature peaked under Krishnadevaraya.',
+ 'Vemana\'s satire and bhakti poets made literature popular among common people.',
+ 'Modern poets (Gurajada, Sri Sri) linked literature to social change.'],
+['Nannaya: Adi Kavi (11th c.)',
+ 'Tikkana (13th c.) and Errana (14th c.) complete the Mahabharata',
+ 'Srinatha and Pothana (15th c.)',
+ 'Annamacharya: 32,000 kirtanas',
+ 'Ashtadiggajas: Allasani Peddana and others',
+ 'Vemana: satirical verses',
+ 'Gurajada (Kanyasulkam) and Sri Sri (Mahaprasthanam)',
+ 'Viswanatha Satyanarayana: first Telugu Jnanpith (1970)'])
+
 /* ============ CHAPTER MAP (McGraw Hill Indian History themes + AP history) ============ */
 const GROUPS = [
  {id:'t1', en:'Ancient India', te:'ప్రాచీన భారతదేశం', ch:[
@@ -3355,7 +4277,9 @@ const TECHNIQUES = [
 /* ============ STATE ============ */
 let S = {};
 try{ S = JSON.parse(localStorage.getItem('itihasam_v2')) || {}; }catch(e){ S = {}; }
-S.seen = S.seen || []; S.wrong = S.wrong || {}; S.days = S.days || {}; S.read = S.read || {}; S.orders = S.orders || {};
+S.seen = S.seen || []; S.wrong = S.wrong || {};
+if(!S.right){ S.right = {}; S.seen.forEach(i => { if(!S.wrong[i]) S.right[i] = 1; }); }
+ S.days = S.days || {}; S.read = S.read || {}; S.orders = S.orders || {};
 let LANG = S.lang || 'en';
 let R = S.route || 'home';
 let Z = null;          /* current non-daily quiz (chapter or mock) */
@@ -3368,6 +4292,61 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 const T = (en, te) => (LANG === 'te' && te) ? te : en;
 const DAILY = 30, MOCK = 50;
 const CHAPTERS = []; GROUPS.forEach(g => g.ch.forEach(c => CHAPTERS.push({id:c[0], en:c[1], te:c[2], g})));
+
+/* ============ EXTRA QUESTIONS FROM CHAPTER DATA ============ */
+/* Made from timelines, writings, monuments and inscriptions, so every chapter has enough for daily tests.
+   Built in a fixed order, so question numbers stay the same on every visit. */
+(function(){
+ const hash = s => { let h = 2166136261; for(let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+ const ok = v => v && !/^[—-]/.test(v) && v.length >= 2 && v.length < 95;
+ const have = new Set(BANK.map(q => q[0]+'|'+q[1]));
+ function wrongs(ans, own, wider, key){
+  const a = ans.toLowerCase(), used = new Set([a]), out = [];
+  const add = list => { list.filter(ok).slice().sort((x,y) => hash(key+x) - hash(key+y)).forEach(v => { const k = v.toLowerCase(); if(out.length < 3 && !used.has(k) && !k.includes(a) && !a.includes(k)){ used.add(k); out.push(v); } }); };
+  add(own); if(out.length < 3) add(wider);
+  return out.length === 3 ? out : null;
+ }
+ function add(ch, q, ans, own, wider, expl){
+  if(!ok(ans) || have.has(ch+'|'+q) || q.toLowerCase().includes(ans.toLowerCase())) return;
+  const w = wrongs(ans, own, wider, q); if(!w) return;
+  have.add(ch+'|'+q); BANK.push([ch, q, [ans].concat(w), expl]);
+ }
+ const col = (rows, i) => (rows||[]).map(r => r[i]).filter(Boolean);
+ const uniq = (rows, i) => { const c = {}; (rows||[]).forEach(r => c[r[i]] = (c[r[i]]||0)+1); return v => c[v] === 1; };
+ GROUPS.forEach(g => {
+  const all = f => [].concat(...g.ch.map(c => f(c[0])));
+  const P = {
+   who: all(id => col((TLD[id]||{}).rulers, 1)), yr: all(id => col((TLD[id]||{}).events, 0)),
+   au: all(id => col((TLD[id]||{}).writings, 1)), mp: all(id => col((ARTD[id]||{}).monuments, 1)),
+   mb: all(id => col((ARTD[id]||{}).monuments, 2)), ip: all(id => col(INSD[id], 1)), it: all(id => col(INSD[id], 3))
+  };
+  g.ch.forEach(c => {
+   const id = c[0], t = TLD[id] || {}, a = ARTD[id] || {}, ins = (INSD[id]||[]).filter(r => ok(r[0]));
+   const R = t.rulers || [], E = t.events || [], W = t.writings || [], M = (a.monuments||[]).filter(m => ok(m[0]));
+   const oneNote = uniq(R, 2), oneYear = uniq(R, 0), oneDate = uniq(E, 0);
+   E.forEach(e => { if(oneDate(e[0])) add(id, 'When did this happen: “'+e[1]+'”?', e[0], col(E,0), P.yr, e[1]+' — '+e[0]+'.'); });
+   R.forEach(r => {
+    const ex = r[1]+' ('+r[0]+')'+(r[2] ? ': '+r[2] : '')+'.';
+    if(r[2] && r[2].length >= 8 && oneNote(r[2])) add(id, 'Who is described here: “'+r[2]+'”?', r[1], col(R,1), P.who, ex);
+    if(ok(r[0]) && oneYear(r[0])) add(id, 'Who belongs to the period '+r[0]+'?', r[1], col(R,1), P.who, ex);
+   });
+   W.forEach(w => { if(ok(w[1]) && w[1] !== w[0]) add(id, 'Who wrote or composed “'+w[0]+'”?', w[1], col(W,1), P.au, w[0]+' — '+w[1]+(w[2] ? ' ('+w[2]+')' : '')+'.'); });
+   M.forEach(m => {
+    const ex = m[0]+', '+m[1]+' — '+m[2]+(m[3] ? '. '+m[3] : '')+'.';
+    add(id, 'Where is the '+m[0]+'?', m[1], col(M,1), P.mp, ex);
+    const mine = col(M,2); add(id, 'Which ruler, dynasty or builder is linked with the '+m[0]+'?', m[2], [], P.mb.filter(v => !mine.includes(v)), ex);
+   });
+   ins.forEach(r => {
+    const ex = r[0]+' ('+r[1]+'; '+r[2]+'): '+r[3]+'.';
+    add(id, 'Where is the '+r[0]+' found?', r[1], col(ins,1), P.ip, ex);
+    add(id, 'What does the '+r[0]+' tell us?', r[3], col(ins,3), P.it, ex);
+   });
+  });
+ });
+})();
+const chPool = id => BANK.map((q,i) => q[0] === id ? i : -1).filter(i => i >= 0);
+const chMastered = id => chPool(id).filter(i => (S.right||{})[i] && !S.wrong[i]).length;
+const chDone = id => chMastered(id) === chPool(id).length;
 const chName = id => { const c = CHAPTERS.find(x => x.id === id); return c ? T(c.en, c.te) : id; };
 function todayStr(){ try{ return new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'}); }catch(e){ return new Date().toISOString().slice(0,10); } }
 function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
@@ -3380,7 +4359,7 @@ function renderSide(){
  h += '<input id="q" class="search" type="search" placeholder="'+T('Search topics, kings…','అంశాలు, రాజులు వెతకండి…')+'" value="'+esc(S.q||'')+'">';
  h += navBtn('home','🏠 '+T('Home','హోమ్'));
  h += '<details open><summary>'+T('Practice','అభ్యాసం')+'</summary>';
- h += navBtn('daily','📝 '+T('Daily Prelims (30)','రోజువారీ ప్రిలిమ్స్ (30)'));
+ h += navBtn('daily','📝 '+T('Daily chapter test','రోజువారీ అధ్యాయ పరీక్ష'));
  h += navBtn('mock','⏱️ '+T('Mock Test (50)','మాక్ టెస్ట్ (50)'));
  h += navBtn('mains','✍️ '+T('Mains 150 / 250','మెయిన్స్ 150 / 250'));
  h += navBtn('kings','👑 '+T('Kings & Kingdoms','రాజులు, రాజ్యాలు'));
@@ -3423,12 +4402,12 @@ function renderHome(){
     'ఏపీపీఎస్సీ గ్రూప్ 1, గ్రూప్ 2, సివిల్ సర్వీసెస్ కోసం. '+CHAPTERS.length+' అధ్యాయాలు, '+BANK.length+' ప్రిలిమ్స్ ప్రశ్నలు, రాజుల క్రమం, మెయిన్స్ సాధన.')+'</p></div>';
  h += '<div class="grid">';
  h += stat(Object.keys(S.read).length+' / '+CHAPTERS.length, T('Chapters read','చదివిన అధ్యాయాలు'));
- h += stat((t ? t.i : 0)+' / '+DAILY, T("Today's Prelims",'నేటి ప్రిలిమ్స్'));
+ h += stat(Object.keys(S.chdone||{}).length+' / '+CHAPTERS.length, T('Chapters complete in tests','పరీక్షల్లో పూర్తైన అధ్యాయాలు'));
  h += stat(Object.keys(S.wrong).length, T('Questions to revise','పునశ్చరణ ప్రశ్నలు'));
  h += stat(streak(), T('Day streak','రోజుల వరుస'));
  h += '</div>';
  h += '<div class="tiles">';
- h += tile('daily','📝',T("Today's 30 questions",'నేటి 30 ప్రశ్నలు'),T('New questions plus your mistakes','కొత్త ప్రశ్నలు, మీ తప్పులు'));
+ h += tile('daily','📝',T("Today's chapter test",'నేటి అధ్యాయ పరీక్ష'),chName(dailyCh())+(t && t.i ? ' · '+t.i+' / '+t.ids.length : ''));
  h += tile('kings','👑',T('Kings in order','రాజుల క్రమం'),T('Dynasty charts and order games','రాజవంశ పట్టికలు, క్రమ ఆటలు'));
  h += tile('mains','✍️',T("Today's Mains question",'నేటి మెయిన్స్ ప్రశ్న'),T('150 or 250 words with an outline','150 లేదా 250 పదాలు'));
  h += tile('ch:'+nextUnread(),'📖',T('Continue reading','చదవడం కొనసాగించండి'),chName(nextUnread()));
@@ -3452,9 +4431,15 @@ function renderChapter(id){
  const x = EXTRA[id] || {};
  const sec = (key, icon, en, te, body) => body ? '<div class="card" id="s-'+key+'"><h2>'+icon+' '+T(en,te)+'</h2>'+body+'</div>' : '';
  let h = '<div class="card"><span class="tag">'+esc(T(c.g.en,c.g.te))+'</span><h1>'+esc(c.en)+'</h1><div class="te-title">'+esc(c.te)+'</div>';
- const jumps = [['brief','📘 '+T('NIOS brief','NIOS సారాంశం')],['revise','🔗 '+T('Revision','పునశ్చరణ')],['map','🗺️ '+T('Map','పటం')],['figs','🖼️ '+T('Pictures','చిత్రాలు')],['mind','🧩 '+T('Mind map','మైండ్ మ్యాప్')],['table','📊 '+T('Table','పట్టిక')],['art','🏛️ '+T('Art','కళ')],['ins','📜 '+T('Inscriptions','శాసనాలు')],['tl','🕰️ '+T('Timeline','కాలక్రమం')],['life','👥 '+T('Life','జీవనం')],['extra','➕ '+T('Also important','ఇంకా ముఖ్యమైనవి')],['analysis','🧠 '+T('Analysis','విశ్లేషణ')],['qa','✍️ '+T('Mains Q&A','మెయిన్స్')]];
+ const jumps = [['sum','📌 '+T('Summary','సారాంశం')],['ord','🔢 '+T('In order','క్రమంలో')],['brief','📘 '+T('NIOS brief','NIOS సారాంశం')],['revise','🔗 '+T('Revision','పునశ్చరణ')],['map','🗺️ '+T('Map','పటం')],['figs','🖼️ '+T('Pictures','చిత్రాలు')],['mind','🧩 '+T('Mind map','మైండ్ మ్యాప్')],['table','📊 '+T('Table','పట్టిక')],['art','🏛️ '+T('Art','కళ')],['ins','📜 '+T('Inscriptions','శాసనాలు')],['tl','🕰️ '+T('Timeline','కాలక్రమం')],['life','👥 '+T('Life','జీవనం')],['extra','➕ '+T('Also important','ఇంకా ముఖ్యమైనవి')],['analysis','🧠 '+T('Analysis','విశ్లేషణ')],['qa','✍️ '+T('Mains Q&A','మెయిన్స్')]];
  h += '<div class="jumps">'+jumps.filter(j => j[0] !== 'figs' || (x.figs && x.figs.length)).map(j => '<button class="chip sm" data-jump="s-'+j[0]+'">'+j[1]+'</button>').join('')+'</div></div>';
  h += '<div class="card"><h2>'+T('Introduction','పరిచయం')+'</h2><p>'+esc(d.intro)+'</p></div>';
+ const sm = SUMD[id];
+ if(sm){
+  h += sec('sum','📌','Summary','సారాంశం','<p>'+esc(sm.s)+'</p>');
+  h += sec('insight','💡','Insights','అంతర్దృష్టులు','<ul class="anl">'+sm.ins.map(f => '<li>'+esc(f)+'</li>').join('')+'</ul>');
+  h += sec('ord','🔢','Points to remember, in order','క్రమంలో గుర్తుంచుకోవాల్సిన అంశాలు','<ol class="ordp">'+sm.ord.map(f => '<li>'+esc(f)+'</li>').join('')+'</ol>');
+ }
  h += '<div class="card"><h2>'+T('Key points','ముఖ్యాంశాలు')+'</h2><ul>'+d.points.map(p => '<li>'+esc(p)+'</li>').join('')+'</ul></div>';
  if(x.brief) h += sec('brief','📘','From the NIOS book','NIOS పుస్తకం నుండి','<span class="tag">'+esc(x.lesson)+'</span><p>'+esc(x.brief)+'</p>');
  if(x.revise) h += sec('revise','🔗','Quick revision: how the ideas connect','త్వరిత పునశ్చరణ: అంశాల అనుసంధానం','<ol class="rev">'+x.revise.map(r => '<li>'+arrows(r)+'</li>').join('')+'</ol>');
@@ -3565,7 +4550,7 @@ function answerZ(z, oi){
  if(z.answered !== null) return;
  const qi = z.ids[z.i];
  z.answered = oi;
- if(oi === 0){ z.score++; delete S.wrong[qi]; } else { S.wrong[qi] = (S.wrong[qi]||0)+1; z.wrongIds.push(qi); }
+ if(oi === 0){ z.score++; delete S.wrong[qi]; S.right = S.right || {}; S.right[qi] = 1; } else { S.wrong[qi] = (S.wrong[qi]||0)+1; z.wrongIds.push(qi); }
  if(!S.seen.includes(qi)) S.seen.push(qi);
  save();
 }
@@ -3573,25 +4558,52 @@ function currentQuiz(){ return R === 'daily' ? S.today : Z; }
 function answer(oi){ const z = currentQuiz(); if(!z) return; answerZ(z, oi); render(); }
 function nextQ(){ const z = currentQuiz(); if(!z) return; z.i++; z.answered = null; save(); render(); window.scrollTo(0,0); }
 
-/* Daily: 30 a day; up to 10 past mistakes, then unseen, then least recent */
+/* Daily: one chapter at a time, in book order. Up to 30 questions a day from the current chapter:
+   past mistakes first, then questions not yet answered correctly, then revision.
+   A chapter is complete when every one of its questions has been answered correctly. Then the next chapter starts. */
+function dailyCh(){ if(!CHAPTERS.some(c => c.id === S.dch)) S.dch = CHAPTERS[0].id; return S.dch; }
+function nextChId(id){ const i = CHAPTERS.findIndex(c => c.id === id); return CHAPTERS[(i+1) % CHAPTERS.length].id; }
 function todaySession(){
  const d = todayStr();
- if(S.today && S.today.date === d && S.today.ids.length) return S.today;
- const all = BANK.map((_,i) => i);
- const wrong = shuffle(Object.keys(S.wrong).map(Number).filter(i => i < BANK.length)).slice(0,10);
- const unseen = shuffle(all.filter(i => !S.seen.includes(i) && !wrong.includes(i)));
- const old = S.seen.filter(i => !wrong.includes(i) && i < BANK.length);
- S.today = Object.assign(makeQuiz(wrong.concat(unseen, old).slice(0, DAILY)), {date:d});
+ if(S.today && S.today.complete && S.today.date !== d){ S.dch = nextChId(S.today.ch); S.today = null; }
+ const ch = dailyCh();
+ if(S.today && S.today.date === d && S.today.ch === ch && S.today.ids.length) return S.today;
+ const pool = chPool(ch), right = S.right || {};
+ const wrong = shuffle(pool.filter(i => S.wrong[i]));
+ const fresh = shuffle(pool.filter(i => !S.wrong[i] && !right[i]));
+ const rev = shuffle(pool.filter(i => !S.wrong[i] && right[i]));
+ S.today = Object.assign(makeQuiz(wrong.concat(fresh, rev).slice(0, DAILY)), {date:d, ch});
  save(); return S.today;
 }
+function dailyHead(ch){
+ const n = chPool(ch).length, m = chMastered(ch), pos = CHAPTERS.findIndex(c => c.id === ch)+1;
+ const done = CHAPTERS.filter(c => (S.chdone||{})[c.id]).length;
+ return '<div class="card"><span class="tag">'+T('Chapter','అధ్యాయం')+' '+pos+' / '+CHAPTERS.length+'</span><h2>'+esc(chName(ch))+'</h2>'+
+  '<div class="bar"><span style="width:'+(n ? m/n*100 : 0)+'%"></span></div><p class="muted">'+m+' / '+n+' '+T('questions answered correctly','ప్రశ్నలు సరిగ్గా జవాబిచ్చారు')+' · '+done+' '+T('chapters complete','అధ్యాయాలు పూర్తి')+'</p>'+
+  '<div class="btns" style="justify-content:flex-start"><button class="btn alt" data-go="ch:'+ch+'">📖 '+T('Read summary first','ముందు సారాంశం చదవండి')+'</button></div>'+
+  '<select id="dpick" class="pick"><option value="">'+T('Change chapter…','అధ్యాయం మార్చండి…')+'</option>'+CHAPTERS.map((c,i) => '<option value="'+c.id+'">'+(i+1)+'. '+esc(T(c.en,c.te))+((S.chdone||{})[c.id] ? ' ✓' : '')+'</option>').join('')+'</select></div>';
+}
 function renderDaily(){
- crumb(T('Daily Prelims','రోజువారీ ప్రిలిమ్స్'));
- const t = todaySession();
+ crumb(T('Daily chapter test','రోజువారీ అధ్యాయ పరీక్ష'));
+ const t = todaySession(), ch = t.ch;
  if(t.i >= t.ids.length){
-  S.days[t.date] = {score:t.score, total:t.ids.length}; save();
-  return view(resultHTML(t, T("Today's test is done",'నేటి పరీక్ష పూర్తయింది'), T('Mistakes come back in the coming days. Come back tomorrow for the next 30.','తప్పు జవాబులు రాబోయే రోజుల్లో మళ్లీ వస్తాయి. రేపు మరో 30 ప్రశ్నల కోసం రండి.')));
+  if(!t.saved){
+   const p = S.days[t.date] || {score:0, total:0};
+   S.days[t.date] = {score:p.score + t.score, total:p.total + t.ids.length, ch:chName(ch)};
+   t.saved = 1;
+   if(chDone(ch)){ t.complete = 1; S.chdone = S.chdone || {}; S.chdone[ch] = t.date; }
+   save();
+  }
+  const nx = nextChId(ch);
+  let h = resultHTML(t, t.complete ? '🎉 '+T('Chapter complete','అధ్యాయం పూర్తయింది') : T("Today's test is done",'నేటి పరీక్ష పూర్తయింది'),
+   t.complete ? T('You have answered every question of this chapter correctly. Tomorrow\'s test is the next chapter: ','ఈ అధ్యాయంలోని అన్ని ప్రశ్నలకు సరైన జవాబులు ఇచ్చారు. రేపటి పరీక్ష తదుపరి అధ్యాయం: ')+chName(nx)
+              : T('Tomorrow you stay on this chapter. Your mistakes and the remaining questions come first.','రేపు కూడా ఇదే అధ్యాయం. మీ తప్పులు, మిగిలిన ప్రశ్నలు ముందు వస్తాయి.'));
+  h += '<div class="btns">'+(t.complete
+   ? '<button class="btn alt" data-go="ch:'+nx+'">📖 '+T('Read next chapter','తదుపరి అధ్యాయం చదవండి')+'</button><button class="btn" data-dailynext="1">'+T('Start next chapter now','తదుపరి అధ్యాయం ఇప్పుడే')+' →</button>'
+   : '<button class="btn alt" data-go="ch:'+ch+'">📖 '+T('Revise chapter','అధ్యాయం పునశ్చరణ')+'</button><button class="btn" data-dailymore="1">'+T('Practise more now','ఇప్పుడే మరింత సాధన')+'</button>')+'</div>';
+  return view(dailyHead(ch)+h);
  }
- view(quizHTML(t, T('Daily Prelims','రోజువారీ ప్రిలిమ్స్')+' · '+t.date));
+ view((t.i === 0 && t.answered === null ? dailyHead(ch) : '')+quizHTML(t, T('Daily test','రోజువారీ పరీక్ష')+' · '+t.date));
 }
 function startChapterQuiz(id){ Z = Object.assign(makeQuiz(shuffle(BANK.map((q,i) => q[0] === id ? i : -1).filter(i => i >= 0))), {title:chName(id), ch:id}); go('cquiz'); }
 function renderCQuiz(){
@@ -3730,7 +4742,7 @@ function renderProgress(){
  h += '<div class="card"><h2>'+T('Weak chapters','బలహీన అధ్యాయాలు')+'</h2>'+(wl.length ? '<div class="list">'+wl.map(id => '<button data-go="ch:'+id+'"><b>'+esc(chName(id))+'</b> <span class="muted">· '+weak[id]+' '+T('to revise','పునశ్చరణ')+'</span></button>').join('')+'</div>' : '<p class="muted">'+T('No mistakes yet.','ఇంకా తప్పులు లేవు.')+'</p>')+'</div>';
  const rev = CHAPTERS.filter(c => { const r = S.read[c.id]; if(!r) return false; const age = Math.round((new Date(todayStr()) - new Date(r))/86400000); return [1,3,7,21].includes(age); });
  h += '<div class="card"><h2>'+T('Revise today (spaced revision)','నేడు పునశ్చరణ')+'</h2>'+(rev.length ? '<div class="list">'+rev.map(c => '<button data-go="ch:'+c.id+'">'+esc(T(c.en,c.te))+'</button>').join('')+'</div>' : '<p class="muted">'+T('Nothing due today.','నేడు ఏమీ లేదు.')+'</p>')+'</div>';
- h += '<div class="card"><h2>'+T('Recent daily tests','ఇటీవలి పరీక్షలు')+'</h2>'+(days.length ? '<ul>'+days.slice(0,14).map(d => '<li>'+d+': '+S.days[d].score+' / '+S.days[d].total+'</li>').join('')+'</ul>' : '<p class="muted">'+T('No tests yet.','ఇంకా పరీక్షలు లేవు.')+'</p>')+'</div>';
+ h += '<div class="card"><h2>'+T('Recent daily tests','ఇటీవలి పరీక్షలు')+'</h2>'+(days.length ? '<ul>'+days.slice(0,14).map(d => '<li>'+d+': '+S.days[d].score+' / '+S.days[d].total+(S.days[d].ch ? ' · '+esc(S.days[d].ch) : '')+'</li>').join('')+'</ul>' : '<p class="muted">'+T('No tests yet.','ఇంకా పరీక్షలు లేవు.')+'</p>')+'</div>';
  h += '<div class="card"><button class="btn alt" data-reset="1">'+T('Reset all progress','మొత్తం ప్రగతి తొలగించు')+'</button></div>';
  view(h);
 }
@@ -3739,7 +4751,7 @@ function renderSearch(){
  crumb(T('Search','వెతుకు')+': '+q);
  if(q.length < 2) return view('<div class="card"><p class="muted">'+T('Type at least 2 letters.','కనీసం 2 అక్షరాలు టైప్ చేయండి.')+'</p></div>');
  const hits = [];
- CHAPTERS.forEach(c => { const d = CONTENT[c.id]; const x = EXTRA[c.id] || {}; const txt = [c.en, c.te, d.intro, d.points.join(' '), d.persons, d.places, d.hook, x.brief||'', (x.revise||[]).join(' '), (x.analysis||[]).join(' '), (x.places||[]).map(p => p[0]).join(' '), JSON.stringify(TLD[c.id]||''), JSON.stringify(ARTD[c.id]||''), JSON.stringify(INSD[c.id]||''), (LIFE[c.id]||[]).join(' ')].join(' ').toLowerCase(); if(txt.includes(q)) hits.push('<button data-go="ch:'+c.id+'"><b>'+esc(T(c.en,c.te))+'</b><br><span class="muted">'+esc(snippet(d, q))+'</span></button>'); });
+ CHAPTERS.forEach(c => { const d = CONTENT[c.id]; const x = EXTRA[c.id] || {}; const txt = [c.en, c.te, d.intro, d.points.join(' '), d.persons, d.places, d.hook, x.brief||'', (x.revise||[]).join(' '), (x.analysis||[]).join(' '), (x.places||[]).map(p => p[0]).join(' '), JSON.stringify(SUMD[c.id]||''), JSON.stringify(TLD[c.id]||''), JSON.stringify(ARTD[c.id]||''), JSON.stringify(INSD[c.id]||''), (LIFE[c.id]||[]).join(' ')].join(' ').toLowerCase(); if(txt.includes(q)) hits.push('<button data-go="ch:'+c.id+'"><b>'+esc(T(c.en,c.te))+'</b><br><span class="muted">'+esc(snippet(d, q))+'</span></button>'); });
  DYN_AP.concat(DYN_IN).forEach(d => { const k = d.kings.find(k => k.join(' ').toLowerCase().includes(q)); if(k || d.name.toLowerCase().includes(q)) hits.push('<button data-go="kings"><b>👑 '+esc(T(d.name,d.te))+'</b><br><span class="muted">'+esc(k ? k[0]+' — '+k[1]+' '+k[2] : d.years)+'</span></button>'); });
  view('<div class="card"><h1>'+hits.length+' '+T('results','ఫలితాలు')+'</h1><div class="list">'+hits.join('')+'</div></div>');
 }
@@ -3766,6 +4778,8 @@ document.addEventListener('click', e => {
  const g = t.closest('[data-go]'); if(g && !g.disabled){ if(g.dataset.go.startsWith('order:')) G = null; go(g.dataset.go); return; }
  const a = t.closest('[data-ans]'); if(a){ answer(Number(a.dataset.ans)); return; }
  if(t.closest('[data-next]')){ nextQ(); return; }
+ if(t.closest('[data-dailynext]')){ S.dch = nextChId(S.today.ch); S.today = null; save(); renderDaily(); window.scrollTo(0,0); return; }
+ if(t.closest('[data-dailymore]')){ S.today = null; save(); renderDaily(); window.scrollTo(0,0); return; }
  const cq = t.closest('[data-cquiz]'); if(cq){ startChapterQuiz(cq.dataset.cquiz); return; }
  if(t.closest('[data-startmock]')){ startMock(); return; }
  const tg = t.closest('[data-target]'); if(tg){ S.target = Number(tg.dataset.target); save(); renderMains(); return; }
@@ -3784,7 +4798,10 @@ document.addEventListener('input', e => {
  if(e.target.id === 'ans'){ S.drafts = S.drafts || {}; S.drafts[currentMQ().key] = e.target.value; save(); countWords(); }
  if(e.target.id === 'q'){ S.q = e.target.value; save(); if(S.q.trim().length >= 2){ R = 'search'; S.route = R; renderSearch(); } }
 });
-document.addEventListener('change', e => { if(e.target.id === 'mpick' && e.target.value){ S.mainsQ = e.target.value; save(); renderMains(); } });
+document.addEventListener('change', e => {
+ if(e.target.id === 'mpick' && e.target.value){ S.mainsQ = e.target.value; save(); renderMains(); }
+ if(e.target.id === 'dpick' && e.target.value){ S.dch = e.target.value; S.today = null; save(); renderDaily(); }
+});
 function openZoom(src, cap){ const d = document.createElement('div'); d.id = 'zoom'; d.innerHTML = '<img src="'+src+'" alt=""><p>'+cap+'</p><span>✕</span>'; document.body.appendChild(d); }
 document.addEventListener('keydown', e => { if(e.target.id === 'q' && e.key === 'Enter'){ e.target.blur(); go('search'); } });
 $('#burger').onclick = () => document.body.classList.toggle('menu-open');

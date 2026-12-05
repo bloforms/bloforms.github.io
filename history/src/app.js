@@ -98,7 +98,9 @@ const TECHNIQUES = [
 /* ============ STATE ============ */
 let S = {};
 try{ S = JSON.parse(localStorage.getItem('itihasam_v2')) || {}; }catch(e){ S = {}; }
-S.seen = S.seen || []; S.wrong = S.wrong || {}; S.days = S.days || {}; S.read = S.read || {}; S.orders = S.orders || {};
+S.seen = S.seen || []; S.wrong = S.wrong || {};
+if(!S.right){ S.right = {}; S.seen.forEach(i => { if(!S.wrong[i]) S.right[i] = 1; }); }
+ S.days = S.days || {}; S.read = S.read || {}; S.orders = S.orders || {};
 let LANG = S.lang || 'en';
 let R = S.route || 'home';
 let Z = null;          /* current non-daily quiz (chapter or mock) */
@@ -111,6 +113,61 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 const T = (en, te) => (LANG === 'te' && te) ? te : en;
 const DAILY = 30, MOCK = 50;
 const CHAPTERS = []; GROUPS.forEach(g => g.ch.forEach(c => CHAPTERS.push({id:c[0], en:c[1], te:c[2], g})));
+
+/* ============ EXTRA QUESTIONS FROM CHAPTER DATA ============ */
+/* Made from timelines, writings, monuments and inscriptions, so every chapter has enough for daily tests.
+   Built in a fixed order, so question numbers stay the same on every visit. */
+(function(){
+ const hash = s => { let h = 2166136261; for(let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+ const ok = v => v && !/^[—-]/.test(v) && v.length >= 2 && v.length < 95;
+ const have = new Set(BANK.map(q => q[0]+'|'+q[1]));
+ function wrongs(ans, own, wider, key){
+  const a = ans.toLowerCase(), used = new Set([a]), out = [];
+  const add = list => { list.filter(ok).slice().sort((x,y) => hash(key+x) - hash(key+y)).forEach(v => { const k = v.toLowerCase(); if(out.length < 3 && !used.has(k) && !k.includes(a) && !a.includes(k)){ used.add(k); out.push(v); } }); };
+  add(own); if(out.length < 3) add(wider);
+  return out.length === 3 ? out : null;
+ }
+ function add(ch, q, ans, own, wider, expl){
+  if(!ok(ans) || have.has(ch+'|'+q) || q.toLowerCase().includes(ans.toLowerCase())) return;
+  const w = wrongs(ans, own, wider, q); if(!w) return;
+  have.add(ch+'|'+q); BANK.push([ch, q, [ans].concat(w), expl]);
+ }
+ const col = (rows, i) => (rows||[]).map(r => r[i]).filter(Boolean);
+ const uniq = (rows, i) => { const c = {}; (rows||[]).forEach(r => c[r[i]] = (c[r[i]]||0)+1); return v => c[v] === 1; };
+ GROUPS.forEach(g => {
+  const all = f => [].concat(...g.ch.map(c => f(c[0])));
+  const P = {
+   who: all(id => col((TLD[id]||{}).rulers, 1)), yr: all(id => col((TLD[id]||{}).events, 0)),
+   au: all(id => col((TLD[id]||{}).writings, 1)), mp: all(id => col((ARTD[id]||{}).monuments, 1)),
+   mb: all(id => col((ARTD[id]||{}).monuments, 2)), ip: all(id => col(INSD[id], 1)), it: all(id => col(INSD[id], 3))
+  };
+  g.ch.forEach(c => {
+   const id = c[0], t = TLD[id] || {}, a = ARTD[id] || {}, ins = (INSD[id]||[]).filter(r => ok(r[0]));
+   const R = t.rulers || [], E = t.events || [], W = t.writings || [], M = (a.monuments||[]).filter(m => ok(m[0]));
+   const oneNote = uniq(R, 2), oneYear = uniq(R, 0), oneDate = uniq(E, 0);
+   E.forEach(e => { if(oneDate(e[0])) add(id, 'When did this happen: “'+e[1]+'”?', e[0], col(E,0), P.yr, e[1]+' — '+e[0]+'.'); });
+   R.forEach(r => {
+    const ex = r[1]+' ('+r[0]+')'+(r[2] ? ': '+r[2] : '')+'.';
+    if(r[2] && r[2].length >= 8 && oneNote(r[2])) add(id, 'Who is described here: “'+r[2]+'”?', r[1], col(R,1), P.who, ex);
+    if(ok(r[0]) && oneYear(r[0])) add(id, 'Who belongs to the period '+r[0]+'?', r[1], col(R,1), P.who, ex);
+   });
+   W.forEach(w => { if(ok(w[1]) && w[1] !== w[0]) add(id, 'Who wrote or composed “'+w[0]+'”?', w[1], col(W,1), P.au, w[0]+' — '+w[1]+(w[2] ? ' ('+w[2]+')' : '')+'.'); });
+   M.forEach(m => {
+    const ex = m[0]+', '+m[1]+' — '+m[2]+(m[3] ? '. '+m[3] : '')+'.';
+    add(id, 'Where is the '+m[0]+'?', m[1], col(M,1), P.mp, ex);
+    const mine = col(M,2); add(id, 'Which ruler, dynasty or builder is linked with the '+m[0]+'?', m[2], [], P.mb.filter(v => !mine.includes(v)), ex);
+   });
+   ins.forEach(r => {
+    const ex = r[0]+' ('+r[1]+'; '+r[2]+'): '+r[3]+'.';
+    add(id, 'Where is the '+r[0]+' found?', r[1], col(ins,1), P.ip, ex);
+    add(id, 'What does the '+r[0]+' tell us?', r[3], col(ins,3), P.it, ex);
+   });
+  });
+ });
+})();
+const chPool = id => BANK.map((q,i) => q[0] === id ? i : -1).filter(i => i >= 0);
+const chMastered = id => chPool(id).filter(i => (S.right||{})[i] && !S.wrong[i]).length;
+const chDone = id => chMastered(id) === chPool(id).length;
 const chName = id => { const c = CHAPTERS.find(x => x.id === id); return c ? T(c.en, c.te) : id; };
 function todayStr(){ try{ return new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'}); }catch(e){ return new Date().toISOString().slice(0,10); } }
 function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
@@ -123,7 +180,7 @@ function renderSide(){
  h += '<input id="q" class="search" type="search" placeholder="'+T('Search topics, kings…','అంశాలు, రాజులు వెతకండి…')+'" value="'+esc(S.q||'')+'">';
  h += navBtn('home','🏠 '+T('Home','హోమ్'));
  h += '<details open><summary>'+T('Practice','అభ్యాసం')+'</summary>';
- h += navBtn('daily','📝 '+T('Daily Prelims (30)','రోజువారీ ప్రిలిమ్స్ (30)'));
+ h += navBtn('daily','📝 '+T('Daily chapter test','రోజువారీ అధ్యాయ పరీక్ష'));
  h += navBtn('mock','⏱️ '+T('Mock Test (50)','మాక్ టెస్ట్ (50)'));
  h += navBtn('mains','✍️ '+T('Mains 150 / 250','మెయిన్స్ 150 / 250'));
  h += navBtn('kings','👑 '+T('Kings & Kingdoms','రాజులు, రాజ్యాలు'));
@@ -166,12 +223,12 @@ function renderHome(){
     'ఏపీపీఎస్సీ గ్రూప్ 1, గ్రూప్ 2, సివిల్ సర్వీసెస్ కోసం. '+CHAPTERS.length+' అధ్యాయాలు, '+BANK.length+' ప్రిలిమ్స్ ప్రశ్నలు, రాజుల క్రమం, మెయిన్స్ సాధన.')+'</p></div>';
  h += '<div class="grid">';
  h += stat(Object.keys(S.read).length+' / '+CHAPTERS.length, T('Chapters read','చదివిన అధ్యాయాలు'));
- h += stat((t ? t.i : 0)+' / '+DAILY, T("Today's Prelims",'నేటి ప్రిలిమ్స్'));
+ h += stat(Object.keys(S.chdone||{}).length+' / '+CHAPTERS.length, T('Chapters complete in tests','పరీక్షల్లో పూర్తైన అధ్యాయాలు'));
  h += stat(Object.keys(S.wrong).length, T('Questions to revise','పునశ్చరణ ప్రశ్నలు'));
  h += stat(streak(), T('Day streak','రోజుల వరుస'));
  h += '</div>';
  h += '<div class="tiles">';
- h += tile('daily','📝',T("Today's 30 questions",'నేటి 30 ప్రశ్నలు'),T('New questions plus your mistakes','కొత్త ప్రశ్నలు, మీ తప్పులు'));
+ h += tile('daily','📝',T("Today's chapter test",'నేటి అధ్యాయ పరీక్ష'),chName(dailyCh())+(t && t.i ? ' · '+t.i+' / '+t.ids.length : ''));
  h += tile('kings','👑',T('Kings in order','రాజుల క్రమం'),T('Dynasty charts and order games','రాజవంశ పట్టికలు, క్రమ ఆటలు'));
  h += tile('mains','✍️',T("Today's Mains question",'నేటి మెయిన్స్ ప్రశ్న'),T('150 or 250 words with an outline','150 లేదా 250 పదాలు'));
  h += tile('ch:'+nextUnread(),'📖',T('Continue reading','చదవడం కొనసాగించండి'),chName(nextUnread()));
@@ -195,9 +252,15 @@ function renderChapter(id){
  const x = EXTRA[id] || {};
  const sec = (key, icon, en, te, body) => body ? '<div class="card" id="s-'+key+'"><h2>'+icon+' '+T(en,te)+'</h2>'+body+'</div>' : '';
  let h = '<div class="card"><span class="tag">'+esc(T(c.g.en,c.g.te))+'</span><h1>'+esc(c.en)+'</h1><div class="te-title">'+esc(c.te)+'</div>';
- const jumps = [['brief','📘 '+T('NIOS brief','NIOS సారాంశం')],['revise','🔗 '+T('Revision','పునశ్చరణ')],['map','🗺️ '+T('Map','పటం')],['figs','🖼️ '+T('Pictures','చిత్రాలు')],['mind','🧩 '+T('Mind map','మైండ్ మ్యాప్')],['table','📊 '+T('Table','పట్టిక')],['art','🏛️ '+T('Art','కళ')],['ins','📜 '+T('Inscriptions','శాసనాలు')],['tl','🕰️ '+T('Timeline','కాలక్రమం')],['life','👥 '+T('Life','జీవనం')],['extra','➕ '+T('Also important','ఇంకా ముఖ్యమైనవి')],['analysis','🧠 '+T('Analysis','విశ్లేషణ')],['qa','✍️ '+T('Mains Q&A','మెయిన్స్')]];
+ const jumps = [['sum','📌 '+T('Summary','సారాంశం')],['ord','🔢 '+T('In order','క్రమంలో')],['brief','📘 '+T('NIOS brief','NIOS సారాంశం')],['revise','🔗 '+T('Revision','పునశ్చరణ')],['map','🗺️ '+T('Map','పటం')],['figs','🖼️ '+T('Pictures','చిత్రాలు')],['mind','🧩 '+T('Mind map','మైండ్ మ్యాప్')],['table','📊 '+T('Table','పట్టిక')],['art','🏛️ '+T('Art','కళ')],['ins','📜 '+T('Inscriptions','శాసనాలు')],['tl','🕰️ '+T('Timeline','కాలక్రమం')],['life','👥 '+T('Life','జీవనం')],['extra','➕ '+T('Also important','ఇంకా ముఖ్యమైనవి')],['analysis','🧠 '+T('Analysis','విశ్లేషణ')],['qa','✍️ '+T('Mains Q&A','మెయిన్స్')]];
  h += '<div class="jumps">'+jumps.filter(j => j[0] !== 'figs' || (x.figs && x.figs.length)).map(j => '<button class="chip sm" data-jump="s-'+j[0]+'">'+j[1]+'</button>').join('')+'</div></div>';
  h += '<div class="card"><h2>'+T('Introduction','పరిచయం')+'</h2><p>'+esc(d.intro)+'</p></div>';
+ const sm = SUMD[id];
+ if(sm){
+  h += sec('sum','📌','Summary','సారాంశం','<p>'+esc(sm.s)+'</p>');
+  h += sec('insight','💡','Insights','అంతర్దృష్టులు','<ul class="anl">'+sm.ins.map(f => '<li>'+esc(f)+'</li>').join('')+'</ul>');
+  h += sec('ord','🔢','Points to remember, in order','క్రమంలో గుర్తుంచుకోవాల్సిన అంశాలు','<ol class="ordp">'+sm.ord.map(f => '<li>'+esc(f)+'</li>').join('')+'</ol>');
+ }
  h += '<div class="card"><h2>'+T('Key points','ముఖ్యాంశాలు')+'</h2><ul>'+d.points.map(p => '<li>'+esc(p)+'</li>').join('')+'</ul></div>';
  if(x.brief) h += sec('brief','📘','From the NIOS book','NIOS పుస్తకం నుండి','<span class="tag">'+esc(x.lesson)+'</span><p>'+esc(x.brief)+'</p>');
  if(x.revise) h += sec('revise','🔗','Quick revision: how the ideas connect','త్వరిత పునశ్చరణ: అంశాల అనుసంధానం','<ol class="rev">'+x.revise.map(r => '<li>'+arrows(r)+'</li>').join('')+'</ol>');
@@ -308,7 +371,7 @@ function answerZ(z, oi){
  if(z.answered !== null) return;
  const qi = z.ids[z.i];
  z.answered = oi;
- if(oi === 0){ z.score++; delete S.wrong[qi]; } else { S.wrong[qi] = (S.wrong[qi]||0)+1; z.wrongIds.push(qi); }
+ if(oi === 0){ z.score++; delete S.wrong[qi]; S.right = S.right || {}; S.right[qi] = 1; } else { S.wrong[qi] = (S.wrong[qi]||0)+1; z.wrongIds.push(qi); }
  if(!S.seen.includes(qi)) S.seen.push(qi);
  save();
 }
@@ -316,25 +379,52 @@ function currentQuiz(){ return R === 'daily' ? S.today : Z; }
 function answer(oi){ const z = currentQuiz(); if(!z) return; answerZ(z, oi); render(); }
 function nextQ(){ const z = currentQuiz(); if(!z) return; z.i++; z.answered = null; save(); render(); window.scrollTo(0,0); }
 
-/* Daily: 30 a day; up to 10 past mistakes, then unseen, then least recent */
+/* Daily: one chapter at a time, in book order. Up to 30 questions a day from the current chapter:
+   past mistakes first, then questions not yet answered correctly, then revision.
+   A chapter is complete when every one of its questions has been answered correctly. Then the next chapter starts. */
+function dailyCh(){ if(!CHAPTERS.some(c => c.id === S.dch)) S.dch = CHAPTERS[0].id; return S.dch; }
+function nextChId(id){ const i = CHAPTERS.findIndex(c => c.id === id); return CHAPTERS[(i+1) % CHAPTERS.length].id; }
 function todaySession(){
  const d = todayStr();
- if(S.today && S.today.date === d && S.today.ids.length) return S.today;
- const all = BANK.map((_,i) => i);
- const wrong = shuffle(Object.keys(S.wrong).map(Number).filter(i => i < BANK.length)).slice(0,10);
- const unseen = shuffle(all.filter(i => !S.seen.includes(i) && !wrong.includes(i)));
- const old = S.seen.filter(i => !wrong.includes(i) && i < BANK.length);
- S.today = Object.assign(makeQuiz(wrong.concat(unseen, old).slice(0, DAILY)), {date:d});
+ if(S.today && S.today.complete && S.today.date !== d){ S.dch = nextChId(S.today.ch); S.today = null; }
+ const ch = dailyCh();
+ if(S.today && S.today.date === d && S.today.ch === ch && S.today.ids.length) return S.today;
+ const pool = chPool(ch), right = S.right || {};
+ const wrong = shuffle(pool.filter(i => S.wrong[i]));
+ const fresh = shuffle(pool.filter(i => !S.wrong[i] && !right[i]));
+ const rev = shuffle(pool.filter(i => !S.wrong[i] && right[i]));
+ S.today = Object.assign(makeQuiz(wrong.concat(fresh, rev).slice(0, DAILY)), {date:d, ch});
  save(); return S.today;
 }
+function dailyHead(ch){
+ const n = chPool(ch).length, m = chMastered(ch), pos = CHAPTERS.findIndex(c => c.id === ch)+1;
+ const done = CHAPTERS.filter(c => (S.chdone||{})[c.id]).length;
+ return '<div class="card"><span class="tag">'+T('Chapter','అధ్యాయం')+' '+pos+' / '+CHAPTERS.length+'</span><h2>'+esc(chName(ch))+'</h2>'+
+  '<div class="bar"><span style="width:'+(n ? m/n*100 : 0)+'%"></span></div><p class="muted">'+m+' / '+n+' '+T('questions answered correctly','ప్రశ్నలు సరిగ్గా జవాబిచ్చారు')+' · '+done+' '+T('chapters complete','అధ్యాయాలు పూర్తి')+'</p>'+
+  '<div class="btns" style="justify-content:flex-start"><button class="btn alt" data-go="ch:'+ch+'">📖 '+T('Read summary first','ముందు సారాంశం చదవండి')+'</button></div>'+
+  '<select id="dpick" class="pick"><option value="">'+T('Change chapter…','అధ్యాయం మార్చండి…')+'</option>'+CHAPTERS.map((c,i) => '<option value="'+c.id+'">'+(i+1)+'. '+esc(T(c.en,c.te))+((S.chdone||{})[c.id] ? ' ✓' : '')+'</option>').join('')+'</select></div>';
+}
 function renderDaily(){
- crumb(T('Daily Prelims','రోజువారీ ప్రిలిమ్స్'));
- const t = todaySession();
+ crumb(T('Daily chapter test','రోజువారీ అధ్యాయ పరీక్ష'));
+ const t = todaySession(), ch = t.ch;
  if(t.i >= t.ids.length){
-  S.days[t.date] = {score:t.score, total:t.ids.length}; save();
-  return view(resultHTML(t, T("Today's test is done",'నేటి పరీక్ష పూర్తయింది'), T('Mistakes come back in the coming days. Come back tomorrow for the next 30.','తప్పు జవాబులు రాబోయే రోజుల్లో మళ్లీ వస్తాయి. రేపు మరో 30 ప్రశ్నల కోసం రండి.')));
+  if(!t.saved){
+   const p = S.days[t.date] || {score:0, total:0};
+   S.days[t.date] = {score:p.score + t.score, total:p.total + t.ids.length, ch:chName(ch)};
+   t.saved = 1;
+   if(chDone(ch)){ t.complete = 1; S.chdone = S.chdone || {}; S.chdone[ch] = t.date; }
+   save();
+  }
+  const nx = nextChId(ch);
+  let h = resultHTML(t, t.complete ? '🎉 '+T('Chapter complete','అధ్యాయం పూర్తయింది') : T("Today's test is done",'నేటి పరీక్ష పూర్తయింది'),
+   t.complete ? T('You have answered every question of this chapter correctly. Tomorrow\'s test is the next chapter: ','ఈ అధ్యాయంలోని అన్ని ప్రశ్నలకు సరైన జవాబులు ఇచ్చారు. రేపటి పరీక్ష తదుపరి అధ్యాయం: ')+chName(nx)
+              : T('Tomorrow you stay on this chapter. Your mistakes and the remaining questions come first.','రేపు కూడా ఇదే అధ్యాయం. మీ తప్పులు, మిగిలిన ప్రశ్నలు ముందు వస్తాయి.'));
+  h += '<div class="btns">'+(t.complete
+   ? '<button class="btn alt" data-go="ch:'+nx+'">📖 '+T('Read next chapter','తదుపరి అధ్యాయం చదవండి')+'</button><button class="btn" data-dailynext="1">'+T('Start next chapter now','తదుపరి అధ్యాయం ఇప్పుడే')+' →</button>'
+   : '<button class="btn alt" data-go="ch:'+ch+'">📖 '+T('Revise chapter','అధ్యాయం పునశ్చరణ')+'</button><button class="btn" data-dailymore="1">'+T('Practise more now','ఇప్పుడే మరింత సాధన')+'</button>')+'</div>';
+  return view(dailyHead(ch)+h);
  }
- view(quizHTML(t, T('Daily Prelims','రోజువారీ ప్రిలిమ్స్')+' · '+t.date));
+ view((t.i === 0 && t.answered === null ? dailyHead(ch) : '')+quizHTML(t, T('Daily test','రోజువారీ పరీక్ష')+' · '+t.date));
 }
 function startChapterQuiz(id){ Z = Object.assign(makeQuiz(shuffle(BANK.map((q,i) => q[0] === id ? i : -1).filter(i => i >= 0))), {title:chName(id), ch:id}); go('cquiz'); }
 function renderCQuiz(){
@@ -473,7 +563,7 @@ function renderProgress(){
  h += '<div class="card"><h2>'+T('Weak chapters','బలహీన అధ్యాయాలు')+'</h2>'+(wl.length ? '<div class="list">'+wl.map(id => '<button data-go="ch:'+id+'"><b>'+esc(chName(id))+'</b> <span class="muted">· '+weak[id]+' '+T('to revise','పునశ్చరణ')+'</span></button>').join('')+'</div>' : '<p class="muted">'+T('No mistakes yet.','ఇంకా తప్పులు లేవు.')+'</p>')+'</div>';
  const rev = CHAPTERS.filter(c => { const r = S.read[c.id]; if(!r) return false; const age = Math.round((new Date(todayStr()) - new Date(r))/86400000); return [1,3,7,21].includes(age); });
  h += '<div class="card"><h2>'+T('Revise today (spaced revision)','నేడు పునశ్చరణ')+'</h2>'+(rev.length ? '<div class="list">'+rev.map(c => '<button data-go="ch:'+c.id+'">'+esc(T(c.en,c.te))+'</button>').join('')+'</div>' : '<p class="muted">'+T('Nothing due today.','నేడు ఏమీ లేదు.')+'</p>')+'</div>';
- h += '<div class="card"><h2>'+T('Recent daily tests','ఇటీవలి పరీక్షలు')+'</h2>'+(days.length ? '<ul>'+days.slice(0,14).map(d => '<li>'+d+': '+S.days[d].score+' / '+S.days[d].total+'</li>').join('')+'</ul>' : '<p class="muted">'+T('No tests yet.','ఇంకా పరీక్షలు లేవు.')+'</p>')+'</div>';
+ h += '<div class="card"><h2>'+T('Recent daily tests','ఇటీవలి పరీక్షలు')+'</h2>'+(days.length ? '<ul>'+days.slice(0,14).map(d => '<li>'+d+': '+S.days[d].score+' / '+S.days[d].total+(S.days[d].ch ? ' · '+esc(S.days[d].ch) : '')+'</li>').join('')+'</ul>' : '<p class="muted">'+T('No tests yet.','ఇంకా పరీక్షలు లేవు.')+'</p>')+'</div>';
  h += '<div class="card"><button class="btn alt" data-reset="1">'+T('Reset all progress','మొత్తం ప్రగతి తొలగించు')+'</button></div>';
  view(h);
 }
@@ -482,7 +572,7 @@ function renderSearch(){
  crumb(T('Search','వెతుకు')+': '+q);
  if(q.length < 2) return view('<div class="card"><p class="muted">'+T('Type at least 2 letters.','కనీసం 2 అక్షరాలు టైప్ చేయండి.')+'</p></div>');
  const hits = [];
- CHAPTERS.forEach(c => { const d = CONTENT[c.id]; const x = EXTRA[c.id] || {}; const txt = [c.en, c.te, d.intro, d.points.join(' '), d.persons, d.places, d.hook, x.brief||'', (x.revise||[]).join(' '), (x.analysis||[]).join(' '), (x.places||[]).map(p => p[0]).join(' '), JSON.stringify(TLD[c.id]||''), JSON.stringify(ARTD[c.id]||''), JSON.stringify(INSD[c.id]||''), (LIFE[c.id]||[]).join(' ')].join(' ').toLowerCase(); if(txt.includes(q)) hits.push('<button data-go="ch:'+c.id+'"><b>'+esc(T(c.en,c.te))+'</b><br><span class="muted">'+esc(snippet(d, q))+'</span></button>'); });
+ CHAPTERS.forEach(c => { const d = CONTENT[c.id]; const x = EXTRA[c.id] || {}; const txt = [c.en, c.te, d.intro, d.points.join(' '), d.persons, d.places, d.hook, x.brief||'', (x.revise||[]).join(' '), (x.analysis||[]).join(' '), (x.places||[]).map(p => p[0]).join(' '), JSON.stringify(SUMD[c.id]||''), JSON.stringify(TLD[c.id]||''), JSON.stringify(ARTD[c.id]||''), JSON.stringify(INSD[c.id]||''), (LIFE[c.id]||[]).join(' ')].join(' ').toLowerCase(); if(txt.includes(q)) hits.push('<button data-go="ch:'+c.id+'"><b>'+esc(T(c.en,c.te))+'</b><br><span class="muted">'+esc(snippet(d, q))+'</span></button>'); });
  DYN_AP.concat(DYN_IN).forEach(d => { const k = d.kings.find(k => k.join(' ').toLowerCase().includes(q)); if(k || d.name.toLowerCase().includes(q)) hits.push('<button data-go="kings"><b>👑 '+esc(T(d.name,d.te))+'</b><br><span class="muted">'+esc(k ? k[0]+' — '+k[1]+' '+k[2] : d.years)+'</span></button>'); });
  view('<div class="card"><h1>'+hits.length+' '+T('results','ఫలితాలు')+'</h1><div class="list">'+hits.join('')+'</div></div>');
 }
@@ -509,6 +599,8 @@ document.addEventListener('click', e => {
  const g = t.closest('[data-go]'); if(g && !g.disabled){ if(g.dataset.go.startsWith('order:')) G = null; go(g.dataset.go); return; }
  const a = t.closest('[data-ans]'); if(a){ answer(Number(a.dataset.ans)); return; }
  if(t.closest('[data-next]')){ nextQ(); return; }
+ if(t.closest('[data-dailynext]')){ S.dch = nextChId(S.today.ch); S.today = null; save(); renderDaily(); window.scrollTo(0,0); return; }
+ if(t.closest('[data-dailymore]')){ S.today = null; save(); renderDaily(); window.scrollTo(0,0); return; }
  const cq = t.closest('[data-cquiz]'); if(cq){ startChapterQuiz(cq.dataset.cquiz); return; }
  if(t.closest('[data-startmock]')){ startMock(); return; }
  const tg = t.closest('[data-target]'); if(tg){ S.target = Number(tg.dataset.target); save(); renderMains(); return; }
@@ -527,7 +619,10 @@ document.addEventListener('input', e => {
  if(e.target.id === 'ans'){ S.drafts = S.drafts || {}; S.drafts[currentMQ().key] = e.target.value; save(); countWords(); }
  if(e.target.id === 'q'){ S.q = e.target.value; save(); if(S.q.trim().length >= 2){ R = 'search'; S.route = R; renderSearch(); } }
 });
-document.addEventListener('change', e => { if(e.target.id === 'mpick' && e.target.value){ S.mainsQ = e.target.value; save(); renderMains(); } });
+document.addEventListener('change', e => {
+ if(e.target.id === 'mpick' && e.target.value){ S.mainsQ = e.target.value; save(); renderMains(); }
+ if(e.target.id === 'dpick' && e.target.value){ S.dch = e.target.value; S.today = null; save(); renderDaily(); }
+});
 function openZoom(src, cap){ const d = document.createElement('div'); d.id = 'zoom'; d.innerHTML = '<img src="'+src+'" alt=""><p>'+cap+'</p><span>✕</span>'; document.body.appendChild(d); }
 document.addEventListener('keydown', e => { if(e.target.id === 'q' && e.key === 'Enter'){ e.target.blur(); go('search'); } });
 $('#burger').onclick = () => document.body.classList.toggle('menu-open');

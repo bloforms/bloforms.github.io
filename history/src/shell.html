@@ -153,6 +153,9 @@ ul.anl{padding-left:0}
  body{font-size:16px}
  .card{padding:15px 16px}
 }
+ol.ordp{counter-reset:o;list-style:none;padding:0;margin:0}
+ol.ordp li{counter-increment:o;position:relative;padding:8px 8px 8px 44px;margin:6px 0;border-left:3px solid var(--accent);background:rgba(127,127,127,.07);border-radius:8px}
+ol.ordp li:before{content:counter(o);position:absolute;left:8px;top:7px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;text-align:center;line-height:26px;font-size:.85em}
 </style>
 </head>
 <body>
