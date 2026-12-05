@@ -5071,6 +5071,7 @@ if(!S.right){ S.right = {}; S.seen.forEach(i => { if(!S.wrong[i]) S.right[i] = 1
  S.days = S.days || {}; S.read = S.read || {}; S.orders = S.orders || {};
 let LANG = S.lang || 'en';
 let R = S.route || 'home';
+if(/^#paper/.test(location.hash||'')){ R = 'paper'; S.pdate = todayStr(); }
 let Z = null;          /* current non-daily quiz (chapter or mock) */
 let G = null;          /* current order game */
 let TIMER = null;
