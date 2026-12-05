@@ -157,6 +157,12 @@ ul.anl{padding-left:0}
 ol.ordp{counter-reset:o;list-style:none;padding:0;margin:0}
 ol.ordp li{counter-increment:o;position:relative;padding:8px 8px 8px 44px;margin:6px 0;border-left:3px solid var(--accent);background:rgba(127,127,127,.07);border-radius:8px}
 ol.ordp li:before{content:counter(o);position:absolute;left:8px;top:7px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;text-align:center;line-height:26px;font-size:.85em}
+p.st{margin:2px 0 2px 12px}
+table.mt{border-collapse:collapse;width:100%;margin:6px 0}table.mt td,table.mt th{border:1px solid var(--line);padding:5px 7px;text-align:left;font-size:.92em}
+.card.paper .ph{border:2px solid var(--ink);border-radius:8px;padding:8px;text-align:center;margin-bottom:12px}.card.paper .pt{font-weight:700;font-size:1.1rem}.card.paper .pm{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;font-size:.85em;color:var(--muted)}
+.card.paper .pq{display:flex;gap:6px;margin:0 0 14px;padding-bottom:10px;border-bottom:1px dashed var(--line)}.card.paper .pn{font-weight:700;min-width:26px}.card.paper .pb{flex:1}.card.paper h2.q{font-size:1rem;color:var(--ink)}.card.paper ol.po{list-style:none;padding:0;margin:4px 0 0}.card.paper ol.po li{margin:3px 0}
+@media screen{#printArea{display:none}}
+@media print{body>*:not(#printArea){display:none!important}#printArea{display:block}}
 </style>
 </head>
 <body>

@@ -157,6 +157,12 @@ ul.anl{padding-left:0}
 ol.ordp{counter-reset:o;list-style:none;padding:0;margin:0}
 ol.ordp li{counter-increment:o;position:relative;padding:8px 8px 8px 44px;margin:6px 0;border-left:3px solid var(--accent);background:rgba(127,127,127,.07);border-radius:8px}
 ol.ordp li:before{content:counter(o);position:absolute;left:8px;top:7px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;text-align:center;line-height:26px;font-size:.85em}
+p.st{margin:2px 0 2px 12px}
+table.mt{border-collapse:collapse;width:100%;margin:6px 0}table.mt td,table.mt th{border:1px solid var(--line);padding:5px 7px;text-align:left;font-size:.92em}
+.card.paper .ph{border:2px solid var(--ink);border-radius:8px;padding:8px;text-align:center;margin-bottom:12px}.card.paper .pt{font-weight:700;font-size:1.1rem}.card.paper .pm{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;font-size:.85em;color:var(--muted)}
+.card.paper .pq{display:flex;gap:6px;margin:0 0 14px;padding-bottom:10px;border-bottom:1px dashed var(--line)}.card.paper .pn{font-weight:700;min-width:26px}.card.paper .pb{flex:1}.card.paper h2.q{font-size:1rem;color:var(--ink)}.card.paper ol.po{list-style:none;padding:0;margin:4px 0 0}.card.paper ol.po li{margin:3px 0}
+@media screen{#printArea{display:none}}
+@media print{body>*:not(#printArea){display:none!important}#printArea{display:block}}
 </style>
 </head>
 <body>
@@ -4677,6 +4683,193 @@ const CHAPTERS = []; GROUPS.forEach(g => g.ch.forEach(c => CHAPTERS.push({id:c[0
   ar.features.slice(0,3).forEach((f, i) => stmt(c.id, c.en+' — art feature', 'Which is a feature of art and architecture in “'+c.en+'”?', f, [].concat(...pool.map(o => (ARTD[o.id]||{features:[]}).features)), 'Art & architecture', c.id+'f'+i));
  });
 })();
+/* ============ APPSC-PATTERN QUESTIONS ============ */
+/* Same formats as the APPSC Group 1 Prelims paper: match the following, multi-statement codes,
+   Statement I / II, incorrect statement, wrongly matched pair, chronology, "which of the above belong". */
+const PAT_TYPES = ['Statements','Match the following','Incorrect statement','Chronology','Which belong','Wrongly matched'];
+const RN = ['I','II','III','IV','V'];
+function hashS(s){ let h = 2166136261; for(let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function seeded(arr, key){ return arr.map(v => [hashS(key+'|'+JSON.stringify(v)), v]).sort((a,b) => a[0]-b[0]).map(x => x[1]); }
+function eraOf(c){ const ap = {'ap-geo':1,'ap-pre':1,'ap-sata':1,'ap-ikshvaku':1,'ap-postik':1,'ap-chalukya':2,'ap-kakatiya':3,'ap-reddi':3,'ap-vijay':3,'ap-qutb':3}; return c.g.id === 'ap' ? (ap[c.id] || 4) : ({t1:1,t2:2,t3:3,t4:4}[c.g.id] || 0); }
+function yearOf(s){
+ if(!s || /lakh|million/i.test(s)) return null;
+ const bc = /\bBC/.test(s);
+ let m = s.match(/(\d{1,2})(st|nd|rd|th)\s*c/); if(m){ const c = +m[1]*100-50; return bc ? -c : c; }
+ m = s.match(/\d{3,4}/) || ((/\b(BC|AD)\b/.test(s)) && s.match(/\d+/)); if(!m) return null;
+ return bc ? -Number(m[0]) : Number(m[0]);
+}
+(function(){
+ const okv = v => v && !/^[—-]/.test(v) && v.length >= 2 && v.length < 80;
+ const distinct = rows => { const ks = new Set(), vs = []; return rows.filter(r => { const k = r[0].toLowerCase(), v = r[1].toLowerCase(); if(ks.has(k) || vs.some(x => x === v || x.includes(v) || v.includes(x))) return false; ks.add(k); vs.push(v); return true; }); };
+ const have = new Set(BANK.map(q => q[0]+'|'+q[1]));
+ const push = (ch, q, opts, ex, asp, extra) => { if(have.has(ch+'|'+q) || new Set(opts).size !== 4) return; have.add(ch+'|'+q); BANK.push([ch, q, opts, ex, asp, extra]); };
+ const PERMS = []; (function p(a, r){ if(!a.length){ PERMS.push(r); return; } a.forEach((x,i) => p(a.slice(0,i).concat(a.slice(i+1)), r.concat(x))); })([0,1,2,3], []);
+ const subsetLabel = (s, n) => { const r = s.map(i => RN[i]); return r.length === n ? (n === 3 ? 'I, II and III' : 'I, II, III and IV') : r.length === 1 ? r[0]+' only' : r.slice(0,-1).join(', ')+' and '+r[r.length-1]+(r.length < n ? ' only' : ''); };
+ const subsets = n => { const out = []; for(let m = 1; m < (1<<n); m++){ const s = []; for(let i = 0; i < n; i++) if(m & (1<<i)) s.push(i); out.push(s); } return out; };
+ const codeOpts = (correct, n, key) => { const all = subsets(n).map(s => subsetLabel(s, n)).filter(l => l !== correct); return [correct].concat(seeded(all, key).slice(0,3)); };
+
+ CHAPTERS.forEach(c => {
+  const id = c.id, en = c.en, t = TLD[id] || {}, a = ARTD[id] || {};
+  const F = [
+   {n:'w', h1:'Work', h2:'Author', rows:(t.writings||[]).filter(w => okv(w[0]) && okv(w[1]) && w[0] !== w[1]).map(w => [w[0], w[1]]), st:(k,v) => '“'+k+'” was written by '+v+'.'},
+   {n:'m', h1:'Monument', h2:'Place', rows:(a.monuments||[]).filter(m => okv(m[0]) && okv(m[1])).map(m => [m[0], m[1]]), st:(k,v) => 'The '+k+' is located at '+v+'.'},
+   {n:'i', h1:'Inscription', h2:'Place', rows:(INSD[id]||[]).filter(r => okv(r[0]) && okv(r[1])).map(r => [r[0], r[1]]), st:(k,v) => 'The '+k+' is found at '+v+'.'},
+   {n:'r', h1:'Ruler / person', h2:'Known for', rows:(t.rulers||[]).filter(r => okv(r[1]) && r[2] && r[2].length >= 8 && r[2].length < 80).map(r => [r[1], r[2]]), st:(k,v) => k+' is known for: '+v+'.'},
+   {n:'e', h1:'Event', h2:'Year', rows:(t.events||[]).filter(e => okv(e[0]) && e[1] && e[1].length < 80).map(e => [e[1], e[0]]), st:(k,v) => 'The event “'+k+'” is dated '+v+'.'}
+  ].map(f => Object.assign(f, {rows:distinct(f.rows)}));
+  const pair = (k,v) => k+' : '+v;
+
+  /* statements: true or false versions */
+  const cands = [];
+  F.forEach(f => { if(f.rows.length >= 2) f.rows.forEach((r, i) => { const alt = seeded(f.rows.filter((_,j) => j !== i), id+f.n+i)[0][1]; cands.push({T:f.st(r[0], r[1]), F:f.st(r[0], alt), fix:r[0]+' — '+r[1]}); }); });
+
+  F.forEach(f => {
+   const R = seeded(f.rows, id+f.n);
+   if(R.length >= 4){ /* match the following */
+    const four = R.slice(0,4), l1 = four.map(r => r[0]), l2 = seeded(four.map(r => r[1]), id+f.n+'l2');
+    const code = p => p.map((x,i) => 'ABCD'[i]+'–'+RN[x]).join(', ');
+    const right = four.map(r => l2.indexOf(r[1]));
+    const wrong = seeded(PERMS.filter(p => p.join() !== right.join()), id+f.n+'pm').slice(0,3);
+    push(id, 'Match List-I ('+f.h1+') with List-II ('+f.h2+') and choose the correct answer using the codes given below:', [code(right)].concat(wrong.map(code)),
+     four.map(r => r[0]+' – '+r[1]).join('; ')+'.', 'Match the following', {match:{h1:f.h1, h2:f.h2, l1, l2}});
+   }
+   if(R.length >= 5){ /* wrongly matched pair, incorrect statement */
+    const four = R.slice(0,4), extra = R[4][1], w = hashS(id+f.n+'w') % 4;
+    const pairs = four.map((r,i) => i === w ? pair(r[0], extra) : pair(r[0], r[1]));
+    push(id, 'Which of the following pairs is wrongly matched?', [pairs[w]].concat(pairs.filter((_,i) => i !== w)), 'Correct pair: '+pair(four[w][0], four[w][1])+'.', 'Wrongly matched');
+    const w2 = (w+1) % 4, sts = four.map((r,i) => i === w2 ? f.st(r[0], extra) : f.st(r[0], r[1]));
+    push(id, 'Identify the incorrect statement regarding “'+en+'”:', [sts[w2]].concat(sts.filter((_,i) => i !== w2)), 'Correct: '+f.st(four[w2][0], four[w2][1]), 'Incorrect statement');
+   }
+  });
+
+  /* multi-statement with codes (3 and 4 statements) */
+  [3,4].forEach(n => {
+   if(cands.length < n) return;
+   const pick = seeded(cands, id+'ms'+n).slice(0,n), mask = hashS(id+'mask'+n) % ((1<<n)-1) + 1; /* at least one true */
+   const truth = pick.map((_,i) => !!(mask & (1<<i)));
+   const lines = pick.map((s,i) => RN[i]+'. '+(truth[i] ? s.T : s.F));
+   const correct = subsetLabel(truth.map((v,i) => v ? i : -1).filter(i => i >= 0), n);
+   push(id, 'Consider the following statements regarding “'+en+'”:\n'+lines.join('\n')+'\nWhich of the above statements are correct?', codeOpts(correct, n, id+'co'+n),
+    pick.map((s,i) => RN[i]+(truth[i] ? ' is correct.' : ' is wrong — '+s.T)).join(' '), 'Statements');
+  });
+  /* Statement I / II */
+  if(cands.length >= 2){
+   const pick = seeded(cands, id+'two').slice(0,2), k = hashS(id+'tk') % 4; /* 0: I only, 1: II only, 2: both, 3: neither */
+   const tr = [[1,0],[0,1],[1,1],[0,0]][k], canon = ['Statement I only','Statement II only','Both of them','None of them'];
+   const opts = [canon[k]].concat(canon.filter((_,i) => i !== k));
+   push(id, 'Consider the following statements:\nI. '+(tr[0] ? pick[0].T : pick[0].F)+'\nII. '+(tr[1] ? pick[1].T : pick[1].F)+'\nWhich of the above statements is/are correct?', opts,
+    'I: '+pick[0].T+' II: '+pick[1].T, 'Statements', {fixed:canon.map(x => opts.indexOf(x))});
+  }
+  /* chronology */
+  [['e', (t.events||[]).map(e => [e[1], yearOf(e[0]), e[0]])], ['r', (t.rulers||[]).map(r => [r[1], yearOf(r[0]), r[0]])]].forEach(([n, rows]) => {
+   const seen = new Set(), ok = rows.filter(r => okv(r[0]) && r[1] !== null && !seen.has(r[1]) && !seen.has(r[0]) && seen.add(r[1]) && seen.add(r[0]));
+   if(ok.length < 4) return;
+   const four = seeded(ok, id+'ch'+n).slice(0,4);
+   const sorted = four.slice().sort((x,y) => x[1]-y[1]).map(r => four.indexOf(r));
+   const fmt = p => p.map(i => RN[i]).join(' – ');
+   const wrong = seeded(PERMS.filter(p => p.join() !== sorted.join()), id+'cp'+n).slice(0,3);
+   push(id, 'Arrange the following in the correct chronological order:\n'+four.map((r,i) => RN[i]+'. '+r[0]).join('\n'), [fmt(sorted)].concat(wrong.map(fmt)),
+    sorted.map(i => four[i][0]+' ('+four[i][2]+')').join(' → '), 'Chronology');
+  });
+  /* which of the above belong */
+  const others = CHAPTERS.filter(o => o.id !== id && eraOf(o) !== eraOf(c) && o.g.id !== 't5');
+  [['m', 'monuments', x => (ARTD[x]||{monuments:[]}).monuments.map(m => m[0])], ['w', 'works', x => ((TLD[x]||{}).writings||[]).map(w => w[0])]].forEach(([n, word, get]) => {
+   const mine = get(id).filter(okv); if(mine.length < 2) return;
+   const k = 2 + hashS(id+'bk'+n) % Math.min(2, mine.length - 1);
+   const outside = seeded([].concat(...others.map(o => get(o.id))).filter(v => okv(v) && !mine.includes(v)), id+'bo'+n).slice(0, 4-k);
+   if(outside.length < 4-k) return;
+   const items = seeded(seeded(mine, id+'bm'+n).slice(0,k).concat(outside), id+'bi'+n);
+   const yes = items.map((v,i) => mine.includes(v) ? i : -1).filter(i => i >= 0);
+   push(id, 'Consider the following '+word+':\n'+items.map((v,i) => RN[i]+'. '+v).join('\n')+'\nWhich of the above belong to “'+en+'”?', codeOpts(subsetLabel(yes, 4), 4, id+'bc'+n),
+    'Belong: '+yes.map(i => items[i]).join(', ')+'.', 'Which belong');
+  });
+ });
+})();
+
+/* ============ DAILY PRELIMS PAPER (APPSC style, downloadable) ============ */
+const PAPER_N = 30, PAPER_MIN = 30;
+function matchTable(m){
+ return '<table class="mt"><tr><th>'+T('List-I','జాబితా-I')+' ('+esc(m.h1)+')</th><th>'+T('List-II','జాబితా-II')+' ('+esc(m.h2)+')</th></tr>'+
+  m.l1.map((v,i) => '<tr><td>'+'ABCD'[i]+'. '+esc(v)+'</td><td>'+RN[i]+'. '+esc(m.l2[i])+'</td></tr>').join('')+'</table>';
+}
+function qBody(q){
+ const lines = q[1].split('\n');
+ return '<h2 class="q">'+esc(lines[0])+'</h2>'+lines.slice(1).map(l => '<p class="st">'+esc(l)+'</p>').join('')+(q[5] && q[5].match ? matchTable(q[5].match) : '');
+}
+function fixedOrder(i){ const x = BANK[i][5]; return x && x.fixed ? x.fixed.slice() : null; }
+function paperIds(date){
+ const chs = seeded(CHAPTERS.map(c => c.id), 'paper'+date).slice(0, PAPER_N).sort((a,b) => CHAPTERS.findIndex(c => c.id === a) - CHAPTERS.findIndex(c => c.id === b));
+ return chs.map((ch, k) => {
+  const pool = BANK.map((q,i) => q[0] === ch ? i : -1).filter(i => i >= 0);
+  const want = PAT_TYPES[hashS(date+ch) % PAT_TYPES.length];
+  const tries = [pool.filter(i => BANK[i][4] === want), pool.filter(i => PAT_TYPES.includes(BANK[i][4])), pool.filter(i => BANK[i][4] && !/Events|Rulers|Inscriptions|Literature/.test(BANK[i][4])), pool];
+  const c = tries.find(x => x.length);
+  return seeded(c, 'pick'+date)[0];
+ });
+}
+function paperOrder(i, date){ return fixedOrder(i) || seeded([0,1,2,3], 'po'+date+i); }
+function paperDate(){ return S.pdate && S.pdate <= todayStr() ? S.pdate : todayStr(); }
+function paperHTML(date, withKey){
+ const ids = paperIds(date);
+ let h = '<div class="ph"><div class="pt">'+T('Itihasam · Daily Prelims Paper','ఇతిహాసం · రోజువారీ ప్రిలిమ్స్ పేపర్')+'</div><div>APPSC Group 1 / Group 2 '+T('pattern','నమూనా')+' · Part A: History and Culture</div>'+
+  '<div class="pm"><span>'+T('Date','తేదీ')+': '+date+'</span><span>'+PAPER_N+' '+T('questions','ప్రశ్నలు')+'</span><span>'+PAPER_MIN+' '+T('minutes','నిమిషాలు')+'</span><span>'+T('1 mark each; ⅓ negative','ఒక్కో మార్కు; ⅓ నెగెటివ్')+'</span></div></div>';
+ ids.forEach((i, n) => {
+  const q = BANK[i], ord = paperOrder(i, date);
+  h += '<div class="pq"><div class="pn">'+(n+1)+'.</div><div class="pb">'+qBody(q)+'<ol class="po">'+ord.map((oi,k) => '<li><b>('+(k+1)+')</b> '+esc(q[2][oi])+'</li>').join('')+'</ol></div></div>';
+ });
+ if(withKey){
+  h += '<div class="key"><h2>'+T('Answer key with explanations','జవాబుల కీ, వివరణలు')+' · '+date+'</h2><ol>'+ids.map(i => {
+   const q = BANK[i], ord = paperOrder(i, date);
+   return '<li><b>('+(ord.indexOf(0)+1)+')</b> '+esc(q[2][0])+' <span class="muted">— '+esc(chName(q[0]))+'. '+esc(q[3])+'</span></li>';
+  }).join('')+'</ol></div>';
+ }
+ return h;
+}
+function renderPaper(){
+ crumb(T('Daily Prelims paper','రోజువారీ ప్రిలిమ్స్ పేపర్'));
+ const date = paperDate(), past = (S.papers||{})[date];
+ let h = '<div class="card"><h1>'+T('Daily Prelims paper','రోజువారీ ప్రిలిమ్స్ పేపర్')+'</h1><p class="muted">'+T('A new 30-question History and Culture paper every day, in the APPSC Group 1 format: statements with codes, match the following, chronology, incorrect statement and wrongly matched pairs. Questions run in book order, from ancient India to Andhra Pradesh.','ప్రతి రోజు APPSC గ్రూప్ 1 పద్ధతిలో 30 ప్రశ్నల కొత్త చరిత్ర, సంస్కృతి పేపర్.')+'</p>';
+ h += '<label class="muted">'+T('Paper date','పేపర్ తేదీ')+' <input type="date" id="pdate" class="pick" value="'+date+'" max="'+todayStr()+'"></label>';
+ if(past) h += '<p><span class="badge ok">'+T('Your score','మీ స్కోర్')+': '+past.marks+' / '+PAPER_N+'</span> <span class="muted">✅ '+past.score+' · ❌ '+past.wrong+' · ⏭️ '+past.skip+'</span></p>';
+ h += '<div class="btns" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn" data-pprint="1">⬇️ '+T('Download PDF','PDF డౌన్‌లోడ్')+'</button><button class="btn alt" data-pfile="1">💾 '+T('Save as file','ఫైల్‌గా సేవ్')+'</button><button class="btn alt" data-ptake="1">⏱️ '+T('Write it online','ఆన్‌లైన్‌లో రాయండి')+'</button></div>';
+ h += '<p class="muted small">'+T('Download PDF opens the print screen: choose “Save as PDF”. The paper and the answer key (on the last page) are included.','PDF డౌన్‌లోడ్ నొక్కితే ప్రింట్ స్క్రీన్ వస్తుంది: “Save as PDF” ఎంచుకోండి. చివరి పేజీలో జవాబుల కీ ఉంటుంది.')+'</p></div>';
+ h += '<div class="card paper">'+paperHTML(date, false)+'</div>';
+ h += '<details class="card"><summary><b>🔑 '+T('Answer key with explanations','జవాబుల కీ, వివరణలు')+'</b></summary>'+paperHTML(date, true).split('<div class="key">')[1].replace(/<\/div>$/,'')+'</details>';
+ view(h);
+}
+const PAPER_CSS = 'body{font-family:Georgia,"Noto Serif Telugu",serif;color:#111;margin:18px;font-size:13.5px;line-height:1.45}.ph{border:2px solid #111;padding:8px 12px;margin-bottom:12px;text-align:center}.pt{font-size:18px;font-weight:700}.pm{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:6px;font-size:12px}.pq{display:flex;gap:6px;break-inside:avoid;page-break-inside:avoid;margin:0 0 12px}.pn{font-weight:700;min-width:24px}.pb{flex:1}.pb h2.q{font-size:13.5px;font-weight:600;margin:0 0 4px;color:#111}.st{margin:2px 0 2px 10px}.po{list-style:none;padding:0;margin:4px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:2px 16px}table.mt{border-collapse:collapse;margin:4px 0;width:100%}table.mt td,table.mt th{border:1px solid #999;padding:3px 6px;text-align:left;font-size:12.5px}.key{break-before:page;page-break-before:always}.key li{margin-bottom:5px}.muted{color:#555}.foot{margin-top:14px;font-size:11px;color:#666;text-align:center}';
+function paperDoc(date){ return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Itihasam Prelims Paper '+date+'</title><style>'+PAPER_CSS+'</style></head><body>'+paperHTML(date, true)+'<div class="foot">Itihasam · Designed by Sivananda Pujari</div></body></html>'; }
+function printPaper(){
+ let d = document.getElementById('printArea');
+ if(!d){ d = document.createElement('div'); d.id = 'printArea'; document.body.appendChild(d); }
+ d.innerHTML = '<style>@media print{'+PAPER_CSS.replace(/body\{/,'#printArea{')+'}</style>'+paperHTML(paperDate(), true)+'<div class="foot">Itihasam · Designed by Sivananda Pujari</div>';
+ const old = document.title; document.title = 'Itihasam-Prelims-Paper-'+paperDate();
+ setTimeout(() => { window.print(); document.title = old; }, 50);
+}
+function savePaperFile(){
+ const date = paperDate(), b = new Blob([paperDoc(date)], {type:'text/html'}), a = document.createElement('a');
+ a.href = URL.createObjectURL(b); a.download = 'Itihasam-Prelims-Paper-'+date+'.html'; document.body.appendChild(a); a.click();
+ setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+function startPaper(){
+ const date = paperDate(), ids = paperIds(date);
+ Z = Object.assign(makeQuiz(ids, ids.map(i => paperOrder(i, date))), {paper:1, date, end:Date.now()+PAPER_MIN*60000, skip:0});
+ go('ptest');
+}
+function renderPTest(){
+ if(!Z || !Z.paper) return go('paper');
+ crumb(T('Daily Prelims paper','రోజువారీ ప్రిలిమ్స్ పేపర్')+' · '+Z.date);
+ if(Z.i >= Z.ids.length || Date.now() > Z.end){
+  const n = Z.ids.length, wrong = Z.wrongIds.length, skip = n - Z.score - wrong, marks = Math.round((Z.score - wrong/3)*100)/100;
+  if(!Z.saved){ S.papers = S.papers || {}; S.papers[Z.date] = {score:Z.score, wrong, skip, marks}; Z.saved = 1; save(); }
+  return view(resultHTML(Z, T('Paper finished','పేపర్ పూర్తయింది'), T('Marks with ⅓ negative marking: ','⅓ నెగెటివ్ మార్కింగ్‌తో మార్కులు: ')+marks+' / '+n+' · ✅ '+Z.score+' · ❌ '+wrong+' · ⏭️ '+skip)+
+   '<div class="btns"><button class="btn alt" data-go="paper">'+T('Back to paper','పేపర్‌కు')+'</button><button class="btn" data-pprint="1">⬇️ '+T('Download PDF','PDF డౌన్‌లోడ్')+'</button></div>');
+ }
+ view(quizHTML(Z, T('Prelims paper','ప్రిలిమ్స్ పేపర్')));
+ tick();
+ if(!TIMER) TIMER = setInterval(() => { if(R !== 'ptest'){ clearInterval(TIMER); TIMER = null; return; } if(Date.now() > Z.end){ clearInterval(TIMER); TIMER = null; render(); } else tick(); }, 1000);
+}
+
 const chPool = id => BANK.map((q,i) => q[0] === id ? i : -1).filter(i => i >= 0);
 const chMastered = id => chPool(id).filter(i => (S.right||{})[i] && !S.wrong[i]).length;
 const chDone = id => chMastered(id) === chPool(id).length;
@@ -4693,6 +4886,7 @@ function renderSide(){
  h += navBtn('home','🏠 '+T('Home','హోమ్'));
  h += '<details open><summary>'+T('Practice','అభ్యాసం')+'</summary>';
  h += navBtn('daily','📝 '+T('Daily chapter test','రోజువారీ అధ్యాయ పరీక్ష'));
+ h += navBtn('paper','📄 '+T('Daily Prelims paper','రోజువారీ ప్రిలిమ్స్ పేపర్'));
  h += navBtn('mock','⏱️ '+T('Mock Test (50)','మాక్ టెస్ట్ (50)'));
  h += navBtn('mains','✍️ '+T('Mains 150 / 250','మెయిన్స్ 150 / 250'));
  h += navBtn('kings','👑 '+T('Kings & Kingdoms','రాజులు, రాజ్యాలు'));
@@ -4719,7 +4913,7 @@ function render(){
  $('#langBtn').textContent = LANG === 'en' ? 'తెలుగు' : 'English';
  if(R.startsWith('ch:')) return renderChapter(R.slice(3));
  if(R.startsWith('order:')) return renderOrder();
- const views = {daily:renderDaily, mock:renderMock, cquiz:renderCQuiz, mains:renderMains, kings:renderKings, timeline:renderTimeline,
+ const views = {paper:renderPaper, ptest:renderPTest, daily:renderDaily, mock:renderMock, cquiz:renderCQuiz, mains:renderMains, kings:renderKings, timeline:renderTimeline,
    memory:renderMemory, books:renderBooks, progress:renderProgress, search:renderSearch};
  (views[R] || renderHome)();
 }
@@ -4741,6 +4935,7 @@ function renderHome(){
  h += '</div>';
  h += '<div class="tiles">';
  h += tile('daily','📝',T("Today's chapter test",'నేటి అధ్యాయ పరీక్ష'),chName(dailyCh())+(t && t.i ? ' · '+t.i+' / '+t.ids.length : ''));
+ h += tile('paper','📄',T('Today\'s Prelims paper','నేటి ప్రిలిమ్స్ పేపర్'),T('APPSC format · download PDF','APPSC పద్ధతి · PDF డౌన్‌లోడ్'));
  h += tile('kings','👑',T('Kings in order','రాజుల క్రమం'),T('Dynasty charts and order games','రాజవంశ పట్టికలు, క్రమ ఆటలు'));
  h += tile('mains','✍️',T("Today's Mains question",'నేటి మెయిన్స్ ప్రశ్న'),T('150 or 250 words with an outline','150 లేదా 250 పదాలు'));
  h += tile('ch:'+nextUnread(),'📖',T('Continue reading','చదవడం కొనసాగించండి'),chName(nextUnread()));
@@ -4853,18 +5048,19 @@ function mindHTML(m){
 }
 
 /* ============ QUIZ ENGINE ============ */
-function makeQuiz(ids){ return {ids:ids, i:0, score:0, answered:null, order:ids.map(() => shuffle([0,1,2,3])), wrongIds:[]}; }
+function makeQuiz(ids, orders){ return {ids:ids, i:0, score:0, answered:null, order:orders || ids.map(i => fixedOrder(i) || shuffle([0,1,2,3])), wrongIds:[]}; }
 function quizHTML(z, title){
  const n = z.ids.length, qi = z.ids[z.i], q = BANK[qi];
  let h = '<div class="card"><div class="qhead"><span>'+esc(title)+'</span><span>'+T('Q','ప్ర')+' '+(z.i+1)+' / '+n+' · ✅ '+z.score+'</span></div>';
  if(z.end) h += '<div class="muted" id="clock"></div>';
  h += '<div class="bar"><span style="width:'+(z.i/n*100)+'%"></span></div>';
- h += '<span class="tag">'+esc(chName(q[0]))+'</span>'+(q[4] ? ' <span class="tag asp">'+esc(q[4])+'</span>' : '')+'<h2 class="q">'+esc(q[1])+'</h2>';
- z.order[z.i].forEach(oi => {
+ h += '<span class="tag">'+esc(chName(q[0]))+'</span>'+(q[4] ? ' <span class="tag asp">'+esc(q[4])+'</span>' : '')+qBody(q);
+ z.order[z.i].forEach((oi, k) => {
   let cls = 'opt';
   if(z.answered !== null){ if(oi === 0) cls += ' right'; else if(oi === z.answered) cls += ' wrong'; }
-  h += '<button class="'+cls+'" data-ans="'+oi+'">'+esc(q[2][oi])+'</button>';
+  h += '<button class="'+cls+'" data-ans="'+oi+'"><b>('+(k+1)+')</b> '+esc(q[2][oi])+'</button>';
  });
+ if(z.paper && z.answered === null) h += '<div class="btns"><span></span><button class="btn alt" data-next="1">'+T('Skip','వదిలేయి')+' →</button></div>';
  if(z.answered !== null){
   h += '<p class="hook">'+(z.answered === 0 ? '✅ ' : '❌ ')+esc(q[3])+'</p>';
   h += '<div class="btns"><button class="btn alt" data-go="ch:'+q[0]+'">'+T('Read chapter','అధ్యాయం చదవండి')+'</button><button class="btn" data-next="1">'+T('Next','తదుపరి')+' →</button></div>';
@@ -5117,6 +5313,9 @@ document.addEventListener('click', e => {
  if(t.closest('[data-dailymore]')){ S.today = null; save(); renderDaily(); window.scrollTo(0,0); return; }
  const cq = t.closest('[data-cquiz]'); if(cq){ startChapterQuiz(cq.dataset.cquiz); return; }
  if(t.closest('[data-startmock]')){ startMock(); return; }
+ if(t.closest('[data-pprint]')){ printPaper(); return; }
+ if(t.closest('[data-pfile]')){ savePaperFile(); return; }
+ if(t.closest('[data-ptake]')){ startPaper(); return; }
  const tg = t.closest('[data-target]'); if(tg){ S.target = Number(tg.dataset.target); save(); renderMains(); return; }
  const mq = t.closest('[data-mainsq]'); if(mq){ S.mainsQ = mq.dataset.mainsq; go('mains'); return; }
  if(t.closest('[data-mainsreset]')){ S.mainsQ = null; save(); renderMains(); return; }
@@ -5135,6 +5334,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => {
  if(e.target.id === 'mpick' && e.target.value){ S.mainsQ = e.target.value; save(); renderMains(); }
+ if(e.target.id === 'pdate' && e.target.value){ S.pdate = e.target.value; save(); renderPaper(); }
  if(e.target.id === 'dpick' && e.target.value){ S.dch = e.target.value; S.today = null; save(); renderDaily(); }
 });
 function openZoom(src, cap){ const d = document.createElement('div'); d.id = 'zoom'; d.innerHTML = '<img src="'+src+'" alt=""><p>'+cap+'</p><span>✕</span>'; document.body.appendChild(d); }
@@ -5144,6 +5344,7 @@ $('#scrim').onclick = () => document.body.classList.remove('menu-open');
 $('#langBtn').onclick = () => { LANG = LANG === 'en' ? 'te' : 'en'; S.lang = LANG; save(); render(); };
 if(R === 'cquiz' || R.startsWith('order:')) R = 'home';
 if(R === 'mock') Z = null;
+if(R === 'ptest') R = 'paper';
 render();
 
 </script>
