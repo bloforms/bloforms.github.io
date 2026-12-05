@@ -361,7 +361,8 @@ function renderPaper(){
  let h = '<div class="card"><h1>'+T('Daily Prelims paper','రోజువారీ ప్రిలిమ్స్ పేపర్')+'</h1><p class="muted">'+T('A new 30-question History and Culture paper every day, in the APPSC Group 1 format: statements with codes, match the following, chronology, incorrect statement and wrongly matched pairs. Questions run in book order, from ancient India to Andhra Pradesh.','ప్రతి రోజు APPSC గ్రూప్ 1 పద్ధతిలో 30 ప్రశ్నల కొత్త చరిత్ర, సంస్కృతి పేపర్.')+'</p>';
  h += '<label class="muted">'+T('Paper date','పేపర్ తేదీ')+' <input type="date" id="pdate" class="pick" value="'+date+'" max="'+todayStr()+'"></label>';
  if(past) h += '<p><span class="badge ok">'+T('Your score','మీ స్కోర్')+': '+past.marks+' / '+PAPER_N+'</span> <span class="muted">✅ '+past.score+' · ❌ '+past.wrong+' · ⏭️ '+past.skip+'</span></p>';
- h += '<div class="btns" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn" data-pprint="1">⬇️ '+T('Download PDF','PDF డౌన్‌లోడ్')+'</button><button class="btn alt" data-pfile="1">💾 '+T('Save as file','ఫైల్‌గా సేవ్')+'</button><button class="btn alt" data-ptake="1">⏱️ '+T('Write it online','ఆన్‌లైన్‌లో రాయండి')+'</button></div>';
+ const att = (S.pans||{})[date];
+ h += '<div class="btns" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn" data-ptake="1">⏱️ '+(past ? T('Write it again online','మళ్లీ ఆన్‌లైన్‌లో రాయండి') : T('Write today\'s exam online','నేటి పరీక్ష ఆన్‌లైన్‌లో రాయండి'))+' (30 min)</button><button class="btn alt" data-pprint="1">⬇️ '+(att ? T('Download PDF with my answers','నా జవాబులతో PDF') : T('Download PDF','PDF డౌన్‌లోడ్'))+'</button><button class="btn alt" data-pfile="1">💾 '+T('Save as file','ఫైల్‌గా సేవ్')+'</button></div>';
  h += '<p class="muted small">'+T('Download PDF opens the print screen: choose “Save as PDF”. The paper and the answer key (on the last page) are included.','PDF డౌన్‌లోడ్ నొక్కితే ప్రింట్ స్క్రీన్ వస్తుంది: “Save as PDF” ఎంచుకోండి. చివరి పేజీలో జవాబుల కీ ఉంటుంది.')+'</p></div>';
  h += '<div class="card paper">'+paperHTML(date, false)+'</div>';
  h += '<details class="card"><summary><b>🔑 '+T('Answer key with explanations','జవాబుల కీ, వివరణలు')+'</b></summary>'+paperHTML(date, true).split('<div class="key">')[1].replace(/<\/div>$/,'')+'</details>';
@@ -397,6 +398,17 @@ const BK_CSS = `
 .bk .omr .row{display:flex;align-items:center;gap:9px;padding:5px 8px;font:10pt Arial,sans-serif}
 .bk .omr .row b{width:20px;text-align:right;color:#1f4e46}
 .bk .bub{width:19px;height:19px;border:1.3px solid #8a1c1c;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font:8pt Arial,sans-serif;color:#8a1c1c}
+
+.bk .yours{margin:12px 14px 0;border:1.5px solid #1f4e46}
+.bk .yours h3{margin:0;background:#e3efec;color:#1f4e46;font:700 10pt Arial,sans-serif;padding:5px 8px;border-bottom:1px solid #1f4e46;display:flex;justify-content:space-between}
+.bk .ygrid{display:grid;grid-template-columns:repeat(6,1fr);gap:0}
+.bk .ygrid div{border:1px solid #cfd8d5;text-align:center;padding:5px 0;font:9pt Arial,sans-serif}
+.bk .ygrid div b{display:block;color:#666;font-size:8pt}.bk .ygrid div span{font:700 12pt Arial,sans-serif;color:#1f4e46}.bk .ygrid div i{display:block;font:700 8.5pt Arial,sans-serif;font-style:normal}
+.bk .ygrid .ok{background:#e6f4ea}.bk .ygrid .ok i{color:#1b7a3d}.bk .ygrid .no{background:#fde8e8}.bk .ygrid .no i{color:#a32020}.bk .ygrid .sk span{color:#999}.bk .ygrid .an{background:#fff8e1}
+.bk .ysum{padding:6px 10px;font:10pt Arial,sans-serif;border-top:1px solid #1f4e46;background:#fffaf0}
+.bk .rough{margin:12px 14px 0;border:1.5px dashed #9bb3ad;height:120mm}.bk .rough h3{margin:0;padding:5px 8px;font:700 9pt Arial,sans-serif;color:#9bb3ad}
+.bk .q ol li.mine{background:#fff3c4;border-radius:3px}.bk .q ol li.mine.ok{background:#dff3e4}.bk .q ol li.mine.no{background:#fbe0e0}
+.bk .q ol li em{font:italic 700 8pt Arial,sans-serif;color:#8a1c1c}
 .bk .sign{position:absolute;bottom:8px;left:14px;right:14px;display:flex;justify-content:space-between;font:8.5pt Arial,sans-serif;color:#555}
 .bk .qhd{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #1f4e46;margin-bottom:8px;padding-bottom:3px}
 .bk .qhd .pa{font:700 12pt Georgia,serif;color:#1f4e46}.bk .qhd .pb2{font:9pt Arial,sans-serif;color:#555}
@@ -421,7 +433,8 @@ const BK_CSS = `
 .bk .marks{border:1.5px dashed #c9a227;background:#fffaf0;padding:6px 10px;margin:8px 0;font:9.5pt Arial,sans-serif}
 `;
 function bookletHTML(date){
- const ids = paperIds(date), e = esc;
+ const ids = paperIds(date), e = esc, att = (S.pans||{})[date], picks = att ? att.picks : {}, done = !att || att.done, has = att && Object.keys(picks).length;
+ const pickNo = n => picks[n] === undefined ? 0 : paperOrder(ids[n], date).indexOf(picks[n])+1, keyNo = n => paperOrder(ids[n], date).indexOf(0)+1;
  const d = new Date(date+'T00:00:00Z'), dstr = d.toLocaleDateString('en-GB', {day:'2-digit', month:'short', year:'numeric', timeZone:'UTC'});
  let h = '<div class="bk">';
  /* cover */
@@ -429,41 +442,49 @@ function bookletHTML(date){
  h += '<div class="meta"><div>Date<b>'+dstr+'</b></div><div>Questions<b>'+PAPER_N+'</b></div><div>Time allowed<b>'+PAPER_MIN+' minutes</b></div><div>Maximum marks<b>'+PAPER_N+'</b></div></div>';
  h += '<div class="cand"><div>Name of the candidate<span></span></div><div>Roll number<span></span></div><div>Signature<span></span></div></div>';
  h += '<div class="ins"><h3>Instructions to candidates</h3><ol>'+
-  ['This booklet has '+PAPER_N+' questions. Check that no page is missing.','All questions carry equal marks: 1 mark each.','There is negative marking: ⅓ of a mark is deducted for each wrong answer. No marks are deducted for unanswered questions.','Each question has four answers marked (1), (2), (3) and (4). Choose the ONE most appropriate answer.','Mark your answer by fully darkening the circle on the answer sheet below with a black or blue ball-point pen.','Do not make any stray marks on the answer sheet. Use the margins for rough work.','Questions are arranged from Ancient India to Andhra Pradesh, as in the APPSC paper.','The answer key and explanations are on the last pages. Check them only after finishing the test.'].map(x => '<li>'+x+'</li>').join('')+'</ol></div>';
- h += '<div class="omr"><h3><span>ANSWER SHEET (OMR)</span><span>Darken one circle per question</span></h3><div class="grid">';
- for(let c = 0; c < 3; c++){ h += '<div>'; for(let r = 0; r < 10; r++){ const n = c*10+r+1; h += '<div class="row"><b>'+n+'</b>'+[1,2,3,4].map(k => '<span class="bub">'+k+'</span>').join('')+'</div>'; } h += '</div>'; }
- h += '</div></div><div class="sign"><span>Correct: ____ &nbsp; Wrong: ____ &nbsp; Marks: ____</span><span>Invigilator’s signature: ______________</span></div></div>';
+  ['This booklet has '+PAPER_N+' questions. Check that no page is missing.','All questions carry equal marks: 1 mark each.','There is negative marking: ⅓ of a mark is deducted for each wrong answer. No marks are deducted for unanswered questions.','Each question has four answers marked (1), (2), (3) and (4). Choose the ONE most appropriate answer.','Write the exam online in the Itihasam app, or write your answers on paper and check them with the key.','Use the margins for rough work.','Questions are arranged from Ancient India to Andhra Pradesh, as in the APPSC paper.','The answer key and explanations are on the last pages. Check them only after finishing the test.'].map(x => '<li>'+x+'</li>').join('')+'</ol></div>';
+ if(has){
+  const sc = ids.filter((_,n) => picks[n] === 0).length, wr = ids.filter((_,n) => picks[n] !== undefined && picks[n] !== 0).length, sk = ids.length - sc - wr;
+  h += '<div class="yours"><h3><span>YOUR ANSWERS — written online</span><span>'+(done ? 'Completed' : 'Not completed · '+(sc+wr)+' of '+ids.length+' answered')+'</span></h3><div class="ygrid">'+
+   ids.map((_,n) => { const pk = pickNo(n), cls = !pk ? 'sk' : !done ? 'an' : picks[n] === 0 ? 'ok' : 'no'; return '<div class="'+cls+'"><b>Q '+(n+1)+'</b><span>'+(pk ? '('+pk+')' : '—')+'</span>'+(done && pk ? '<i>'+(picks[n] === 0 ? '✓' : '✗ ('+keyNo(n)+')')+'</i>' : '')+'</div>'; }).join('')+'</div>';
+  if(done) h += '<div class="ysum">Correct <b>'+sc+'</b> · Wrong <b>'+wr+'</b> · Not answered <b>'+sk+'</b> · Marks <b>'+(Math.round((sc - wr/3)*100)/100)+' / '+ids.length+'</b></div>';
+  h += '</div>';
+ } else h += '<div class="rough"><h3>ROUGH WORK</h3></div>';
+ h += '<div class="sign"><span>Itihasam · Indian &amp; AP History</span><span>Designed by Sivananda Pujari</span></div></div>';
  /* questions */
  h += '<div class="qhd"><span class="pa">Part A · History and Culture</span><span class="pb2">Series A · '+dstr+'</span></div><div class="cols">';
  ids.forEach((i, n) => {
   const q = BANK[i], ord = paperOrder(i, date), lines = q[1].split('\n');
   h += '<div class="q"><span class="n">'+(n+1)+'.</span><div class="x"><p class="s">'+e(lines[0])+'</p>'+lines.slice(1).map(l => '<p class="l">'+e(l)+'</p>').join('');
   if(q[5] && q[5].match){ const m = q[5].match; h += '<table class="mt"><tr><th>List-I<br>('+e(m.h1)+')</th><th>List-II<br>('+e(m.h2)+')</th></tr>'+m.l1.map((v,k) => '<tr><td>'+'ABCD'[k]+'. '+e(v)+'</td><td>'+RN[k]+'. '+e(m.l2[k])+'</td></tr>').join('')+'</table>'; }
-  h += '<ol>'+ord.map((oi,k) => '<li><b>('+(k+1)+')</b>'+e(q[2][oi])+'</li>').join('')+'</ol></div></div>';
+  h += '<ol>'+ord.map((oi,k) => { const mine = picks[n] === oi, cls = mine ? (done ? (oi === 0 ? ' class="mine ok"' : ' class="mine no"') : ' class="mine"') : ''; return '<li'+cls+'><b>('+(k+1)+')</b>'+e(q[2][oi])+(mine ? ' <em>◀ your answer</em>' : '')+'</li>'; }).join('')+'</ol></div></div>';
  });
  h += '<div class="end">— END OF QUESTIONS —</div></div>';
  /* key */
+ if(!done){ h += '<div class="key"><h2>ANSWER KEY</h2><div class="marks">You have not finished this paper yet, so the answer key is not included. Finish the exam online, then download again for the key, your score and explanations.</div></div></div>'; return h; }
  h += '<div class="key"><h2>ANSWER KEY · Series A · '+dstr+'</h2><div class="kgrid">'+ids.map((i,n) => '<div><b>Q '+(n+1)+'</b><span>('+(paperOrder(i, date).indexOf(0)+1)+')</span></div>').join('')+'</div>';
  h += '<div class="marks">Marks = Correct − (Wrong ÷ 3). Example: 22 correct, 6 wrong, 2 left → 22 − 2 = <b>20 / 30</b>.</div><div class="exp">'+
   ids.map((i,n) => { const q = BANK[i]; return '<p><b>'+(n+1)+'. ('+(paperOrder(i, date).indexOf(0)+1)+')</b> '+e(q[2][0])+' — <i>'+e(chName(q[0]))+'.</i> '+e(q[3])+'</p>'; }).join('')+'</div></div></div>';
  return h;
 }
 function paperDoc(date){ return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Itihasam-Prelims-Paper-'+date+'</title><style>body{margin:0;background:#fff}@media screen{.bk{max-width:190mm;margin:10px auto;padding:8px}}'+BK_CSS+'</style></head><body>'+bookletHTML(date)+'</body></html>'; }
+function printDate(){ return R === 'ptest' && Z && Z.paper ? Z.date : paperDate(); }
 function printPaper(){
  let d = document.getElementById('printArea');
  if(!d){ d = document.createElement('div'); d.id = 'printArea'; document.body.appendChild(d); }
- d.innerHTML = '<style>@media print{html,body{background:#fff!important;margin:0!important;padding:0!important}'+BK_CSS+'}</style>'+bookletHTML(paperDate());
- const old = document.title; document.title = 'Itihasam-Prelims-Paper-'+paperDate();
+ const dt = printDate(); d.innerHTML = '<style>@media print{html,body{background:#fff!important;margin:0!important;padding:0!important}'+BK_CSS+'}</style>'+bookletHTML(dt);
+ const old = document.title; document.title = 'Itihasam-Prelims-Paper-'+dt;
  setTimeout(() => { window.print(); document.title = old; }, 60);
 }
 function savePaperFile(){
- const date = paperDate(), b = new Blob([paperDoc(date)], {type:'text/html'}), a = document.createElement('a');
+ const date = printDate(), b = new Blob([paperDoc(date)], {type:'text/html'}), a = document.createElement('a');
  a.href = URL.createObjectURL(b); a.download = 'Itihasam-Prelims-Paper-'+date+'.html'; document.body.appendChild(a); a.click();
  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
 function startPaper(){
  const date = paperDate(), ids = paperIds(date);
  Z = Object.assign(makeQuiz(ids, ids.map(i => paperOrder(i, date))), {paper:1, date, end:Date.now()+PAPER_MIN*60000, skip:0});
+ S.pans = S.pans || {}; S.pans[date] = {picks:{}, done:0}; save();
  go('ptest');
 }
 function renderPTest(){
@@ -471,11 +492,11 @@ function renderPTest(){
  crumb(T('Daily Prelims paper','రోజువారీ ప్రిలిమ్స్ పేపర్')+' · '+Z.date);
  if(Z.i >= Z.ids.length || Date.now() > Z.end){
   const n = Z.ids.length, wrong = Z.wrongIds.length, skip = n - Z.score - wrong, marks = Math.round((Z.score - wrong/3)*100)/100;
-  if(!Z.saved){ S.papers = S.papers || {}; S.papers[Z.date] = {score:Z.score, wrong, skip, marks}; Z.saved = 1; save(); }
+  if(!Z.saved){ S.papers = S.papers || {}; S.papers[Z.date] = {score:Z.score, wrong, skip, marks}; S.pans = S.pans || {}; (S.pans[Z.date] = S.pans[Z.date] || {picks:{}}).done = 1; Z.saved = 1; save(); }
   return view(resultHTML(Z, T('Paper finished','పేపర్ పూర్తయింది'), T('Marks with ⅓ negative marking: ','⅓ నెగెటివ్ మార్కింగ్‌తో మార్కులు: ')+marks+' / '+n+' · ✅ '+Z.score+' · ❌ '+wrong+' · ⏭️ '+skip)+
    '<div class="btns"><button class="btn alt" data-go="paper">'+T('Back to paper','పేపర్‌కు')+'</button><button class="btn" data-pprint="1">⬇️ '+T('Download PDF','PDF డౌన్‌లోడ్')+'</button></div>');
  }
- view(quizHTML(Z, T('Prelims paper','ప్రిలిమ్స్ పేపర్')));
+ view(quizHTML(Z, T('Prelims paper','ప్రిలిమ్స్ పేపర్'))+'<div class="card"><button class="btn alt wide" data-pprint="1">⬇️ '+T('Download PDF with my answers so far','ఇప్పటివరకు నా జవాబులతో PDF')+'</button><p class="muted small">'+T('The answer key is added to the PDF after you finish the paper.','పేపర్ పూర్తయ్యాక PDFలో జవాబుల కీ వస్తుంది.')+'</p></div>');
  tick();
  if(!TIMER) TIMER = setInterval(() => { if(R !== 'ptest'){ clearInterval(TIMER); TIMER = null; return; } if(Date.now() > Z.end){ clearInterval(TIMER); TIMER = null; render(); } else tick(); }, 1000);
 }
@@ -691,6 +712,7 @@ function answerZ(z, oi){
  z.answered = oi;
  if(oi === 0){ z.score++; delete S.wrong[qi]; S.right = S.right || {}; S.right[qi] = 1; } else { S.wrong[qi] = (S.wrong[qi]||0)+1; z.wrongIds.push(qi); }
  if(!S.seen.includes(qi)) S.seen.push(qi);
+ if(z.paper){ S.pans = S.pans || {}; const p = S.pans[z.date] = S.pans[z.date] || {picks:{}, done:0}; p.picks[z.i] = oi; }
  save();
 }
 function currentQuiz(){ return R === 'daily' ? S.today : Z; }
