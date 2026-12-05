@@ -48,6 +48,7 @@ h2.q{color:var(--ink);font-size:1.15rem}
 .te-title{color:var(--muted);font-size:1.05rem}
 .muted{color:var(--muted)}
 .hero .muted{color:#dfe9e4}
+.tag.asp{background:#dcebe6;color:var(--accent)}
 .tag{display:inline-block;font-size:.75rem;padding:2px 10px;border-radius:999px;background:#e9e4d4;color:var(--muted);margin:0 6px 6px 0}
 .hook{background:#fbf1d6;border-left:4px solid var(--accent2);padding:10px 14px;border-radius:8px}
 .chain{font-weight:600;color:var(--accent)}
@@ -4177,6 +4178,317 @@ SM('ap-culture',
  'Gurajada (Kanyasulkam) and Sri Sri (Mahaprasthanam)',
  'Viswanatha Satyanarayana: first Telugu Jnanpith (1970)'])
 
+/* Hand-written questions by aspect: Administration, Society & economy, Art & architecture, Culture */
+const ASPQ = [];
+function QA(ch, a, q, o, e){ ASPQ.push([ch, q, o, e, a]); }
+const AD = 'Administration & politics', SE = 'Society & economy', AA = 'Art & architecture', CU = 'Culture';
+
+QA('prehistory',AD,'How were prehistoric hunter-gatherer groups mainly organised?',['Small bands based on kinship','Kingdoms with officials','Village councils with written laws','Guild-based towns'],'Hunter-gatherers lived in small mobile kin groups; there was no state.');
+QA('prehistory',SE,'Which change of the Neolithic age created food surplus and settled villages?',['Farming and animal domestication','Use of iron ploughs','Coinage and trade','Use of copper tools'],'Neolithic farming (e.g. Mehrgarh) produced surplus and permanent villages.');
+QA('prehistory',AA,'Bhimbetka is best known for which kind of art?',['Rock paintings in shelters','Stone temples','Bronze sculptures','Terracotta seals'],'Bhimbetka rock shelters (MP) have paintings of hunting, dancing and animals.');
+QA('prehistory',CU,'Burial of dogs with their masters has been found at which Neolithic site?',['Burzahom','Chirand','Utnur','Brahmagiri'],'Burzahom in Kashmir had pit dwellings and dog burials.');
+
+QA('chalco',AD,'Chalcolithic settlements like Inamgaon show signs of which social arrangement?',['Chiefdoms with a ranked society','A centralised empire','Republics with assemblies','Feudal jagirs'],'Larger houses and rich burials at Inamgaon suggest chiefs and ranks.');
+QA('chalco',SE,'Chalcolithic people were mainly',['Rural farmers using copper and stone','Urban traders using iron','Nomadic herders with horses','Coastal fishers using bronze ships'],'They lived in villages, farming with stone and copper tools.');
+QA('chalco',AA,'Which pottery is typical of Chalcolithic cultures?',['Black-and-red painted ware','Northern Black Polished Ware','Glazed Chinese ware','Rouletted ware'],'Black-and-red painted pottery is common in Chalcolithic sites.');
+QA('chalco',CU,'Megalithic burials of south India show belief in',['Life after death, with grave goods','Rebirth through cremation only','Fire worship at altars','Burial in temples'],'Pots, tools and ornaments were placed in graves for the afterlife.');
+
+QA('indus',AD,'The uniform bricks, weights and town plans of Harappan cities suggest',['A strong common authority or rules','Rule by a single known emperor','No organisation at all','Rule by foreign traders'],'Standardisation points to strong control, though no palace or king is known.');
+QA('indus',SE,'Which was the main item of Harappan long-distance trade evidence in Mesopotamia?',['Harappan seals and beads','Iron tools','Silver coins','Silk cloth'],'Harappan seals and carnelian beads have been found in Mesopotamia (Meluhha).');
+QA('indus',AA,'The Great Bath was found at',['Mohenjo-daro','Harappa','Lothal','Kalibangan'],'The Great Bath is in the citadel of Mohenjo-daro.');
+QA('indus',CU,'Which object suggests worship of a "proto-Shiva" in Harappan culture?',['Pashupati seal','Dancing Girl','Priest-King bust','Lothal dock'],'The Pashupati seal shows a figure surrounded by animals.');
+
+QA('vedic',AD,'Which popular assemblies advised the early Vedic king?',['Sabha and Samiti','Mantriparishad and Paura','Ur and Nagaram','Panchayat and Khap'],'Sabha and Samiti were tribal assemblies in the Rig Vedic age.');
+QA('vedic',SE,'In the early Vedic age wealth was mainly counted in',['Cattle','Land','Gold coins','Slaves'],'The Rig Veda uses gavishti (search for cows) for war; cattle were wealth.');
+QA('vedic',AA,'Painted Grey Ware is associated with',['Later Vedic settlements','Harappan cities','Mauryan cities','Megalithic graves'],'PGW is found at later Vedic sites in the Ganga–Yamuna doab.');
+QA('vedic',CU,'Which Veda is a collection of chants for singing?',['Sama Veda','Rig Veda','Yajur Veda','Atharva Veda'],'Sama Veda verses are arranged for singing, the root of Indian music.');
+
+QA('sixth',AD,'Vajji and Malla were examples of',['Gana-sanghas (republics)','Monarchies','Empires','Feudal states'],'Some Mahajanapadas were republics ruled by assemblies of clan chiefs.');
+QA('sixth',SE,'Which group supported Buddhism and Jainism strongly in the 6th century BC?',['Merchants (setthis)','Brahmin priests','Hill tribes','Foreign kings'],'Traders liked non-violence and lack of ritual; they gave large donations.');
+QA('sixth',AA,'Early stupas were built to',['Hold relics of the Buddha','Serve as royal palaces','Store grain','Mark city gates'],'Stupas are relic mounds; the first were over the Buddha\'s ashes.');
+QA('sixth',CU,'The Buddha taught in which language of the people?',['Pali','Sanskrit','Tamil','Persian'],'He taught in Pali/Prakrit so ordinary people could understand.');
+
+QA('maurya',AD,'According to Megasthenes, Pataliputra was run by',['Six committees of five members','A single mayor','A council of priests','A guild of merchants'],'Indica describes six boards of five members each managing the city.');
+QA('maurya',SE,'Who were the Dhamma Mahamattas appointed by Ashoka?',['Officers to spread Dhamma and welfare','Tax collectors','Army generals','Temple priests'],'They were special officers to spread Dhamma and look after welfare.');
+QA('maurya',AA,'Mauryan pillars are known for',['Polished sandstone and animal capitals','Painted murals','Brick construction','Bronze casting'],'Chunar sandstone pillars have a mirror-like polish and lion or bull capitals.');
+QA('maurya',CU,'Ashoka sent which relatives to Sri Lanka to spread Buddhism?',['Mahinda and Sanghamitra','Kunala and Charumati','Bindusara and Dasharatha','Tissa and Upagupta'],'His son Mahinda and daughter Sanghamitra went to Sri Lanka.');
+
+QA('postmaurya',AD,'Which administrative practice did the Shakas and Kushanas introduce?',['Satrap (kshatrapa) system','Ryotwari settlement','Nayankara system','Mansabdari'],'Provinces were ruled by satraps, a Persian-style governor system.');
+QA('postmaurya',SE,'Arikamedu in Tamil Nadu is important as evidence of',['Trade with Rome','A Harappan port','A Mughal fort','A Chola capital'],'Roman pottery and beads at Arikamedu show Indo-Roman trade.');
+QA('postmaurya',AA,'The Gandhara school of art shows which influence?',['Greco-Roman','Chinese','Persian Mughal','Egyptian'],'Gandhara Buddhas have Greek-style faces and robes.');
+QA('postmaurya',CU,'Which Kushana king patronised the fourth Buddhist council?',['Kanishka','Kadphises I','Huvishka','Vasudeva'],'The fourth council was held in Kashmir under Kanishka.');
+
+QA('gupta',AD,'Which official title in Gupta inscriptions meant a minister for war and peace?',['Sandhivigrahika','Dandanayaka','Kumaramatya','Mahamatta'],'Harishena held the post of Sandhivigrahika under Samudragupta.');
+QA('gupta',SE,'Fa-Hien\'s account notes that in Gupta times',['Chandalas lived outside the towns','There was no caste','Slavery was abolished by law','Women ruled every town'],'He noted untouchability: Chandalas lived apart.');
+QA('gupta',AA,'The Dashavatara temple at Deogarh is an early example of',['Nagara style with a shikhara','Dravida vimana','Indo-Islamic dome','Rock-cut chaitya'],'Deogarh has one of the earliest shikharas.');
+QA('gupta',CU,'Which work was written by Kalidasa?',['Abhijnana Shakuntalam','Mudrarakshasa','Harshacharita','Mrichchhakatika'],'Kalidasa wrote Shakuntalam, Meghadutam and Raghuvamsham.');
+
+QA('postgupta',AD,'Harsha held a great religious assembly every five years at',['Prayag','Kanauj only','Thanesar','Nalanda'],'Hiuen Tsang describes Harsha\'s quinquennial assembly at Prayag.');
+QA('postgupta',SE,'Which feature marks the post-Gupta economy?',['More land grants and fewer towns','Rapid growth of Roman trade','Large-scale coinage','Industrial factories'],'Decline of towns and more land grants mark the period.');
+QA('postgupta',AA,'The Shore Temple at Mamallapuram was built by the',['Pallavas','Chalukyas of Badami','Cholas','Rashtrakutas'],'Narasimhavarman II (Rajasimha) built the Shore Temple.');
+QA('postgupta',CU,'Who wrote the Harshacharita?',['Banabhatta','Hiuen Tsang','Kalidasa','Bhavabhuti'],'Banabhatta, Harsha\'s court poet, wrote Harshacharita.');
+
+QA('earlymed',AD,'The Uttaramerur inscriptions describe',['Village assemblies elected by lot','The Mughal mansab ranks','Mauryan city committees','Kakatiya nayakas'],'Chola village sabhas chose members by lot (kudavolai).');
+QA('earlymed',SE,'Which was a major feature of the Chola economy?',['Overseas trade with South-East Asia','Ban on sea travel','Only barter trade','Roman gold coins'],'Chola merchants and navy traded with Srivijaya and China.');
+QA('earlymed',AA,'Brihadeshvara temple at Thanjavur was built by',['Rajaraja I','Rajendra I','Vijayalaya','Kulottunga I'],'Rajaraja I completed it around 1010.');
+QA('earlymed',CU,'Vikramashila university was founded by',['Dharmapala','Devapala','Mihira Bhoja','Krishna I'],'The Pala king Dharmapala founded Vikramashila.');
+
+QA('c13',AD,'The iqta system meant',['Assigning land revenue to officers for service','Hereditary ownership of land by peasants','A tax on pilgrims','A Maratha revenue share'],'Iqtadars collected revenue and kept troops; begun widely by Iltutmish.');
+QA('c13',SE,'Alauddin Khalji\'s market reforms aimed to',['Keep prices low to pay a large army','Increase prices for merchants','Abolish trade','Introduce paper money'],'Fixed prices helped him maintain a big army against the Mongols.');
+QA('c13',AA,'Which building has the first true arch in India?',['Tomb of Balban','Qutb Minar','Taj Mahal','Charminar'],'Balban\'s tomb has the earliest true arch; Alai Darwaza the first true dome.');
+QA('c13',CU,'Amir Khusrau is linked with',['Qawwali and Hindavi poetry','Carnatic kritis','Sanskrit drama','Telugu prabandha'],'Khusrau, disciple of Nizamuddin Auliya, wrote in Persian and Hindavi.');
+
+QA('c14',AD,'Mahmud Gawan reformed the Bahmani state by',['Dividing provinces into smaller units','Starting the iqta system','Creating the Ashtapradhan','Introducing ryotwari'],'He split large tarafs to reduce governors\' power.');
+QA('c14',SE,'The Raichur doab was fought over because it was',['Fertile and rich','A desert','A port city','A holy forest'],'The land between Krishna and Tungabhadra was fertile.');
+QA('c14',AA,'The Gol Gumbaz at Bijapur is famous for its',['Huge dome and whispering gallery','Minarets of marble','Rock-cut caves','Star-shaped base'],'Tomb of Muhammad Adil Shah; one of the largest domes.');
+QA('c14',CU,'Which Kashmir ruler was known as "Budshah" for tolerance?',['Zain-ul-Abidin','Sikandar','Shah Mir','Yusuf Shah Chak'],'Zain-ul-Abidin allowed temples and patronised learning.');
+
+QA('mughal',AD,'Under the mansabdari system, "zat" referred to',['Personal rank and pay','Number of horses','Land tax rate','Province name'],'Zat = personal rank; sawar = number of horsemen.');
+QA('mughal',SE,'Todar Mal\'s land revenue system under Akbar was called',['Zabti (dahsala)','Permanent Settlement','Mahalwari','Iqta'],'Average yield and prices of ten years fixed the revenue.');
+QA('mughal',AA,'Pietra dura inlay is a feature of',['Taj Mahal and Itimad-ud-Daula','Qutb Minar','Ajanta caves','Konark temple'],'Inlay of coloured stones in marble became popular under Jahangir and Shah Jahan.');
+QA('mughal',CU,'Akbar\'s translation bureau translated the Mahabharata into Persian as',['Razmnama','Akbarnama','Baburnama','Ain-i-Akbari'],'The Razmnama was the Persian Mahabharata.');
+
+QA('maratha',AD,'Shivaji\'s council of eight ministers was called',['Ashtapradhan','Ashtadiggajas','Navaratnas','Panch Pir'],'Ashtapradhan included the Peshwa and others.');
+QA('maratha',SE,'Chauth was',['One-fourth of revenue taken from neighbouring areas','A land measure','A Sikh tax','A trade duty at ports'],'Chauth (1/4) and sardeshmukhi (1/10) were Maratha levies.');
+QA('maratha',AA,'The Golden Temple (Harmandir Sahib) was built by',['Guru Arjan','Guru Nanak','Guru Gobind Singh','Ranjit Singh'],'Guru Arjan built it; Ranjit Singh later covered it with gold.');
+QA('maratha',CU,'Langar, the community kitchen, shows which Sikh value?',['Equality of all','Royal charity only','Caste separation','Fasting'],'All sit together to eat, regardless of caste.');
+
+QA('bhakti',AD,'Sufi silsilas (orders) were organised around',['A pir and his disciples in a khanqah','A king and nobles','A temple trust','A village council'],'Each order had a master (pir) and disciples (murids).');
+QA('bhakti',SE,'Bhakti saints mainly challenged',['Caste and ritual','Trade and money','Farming','Kingship'],'They stressed devotion open to all castes.');
+QA('bhakti',AA,'The dargah of Moinuddin Chishti is at',['Ajmer','Delhi','Fatehpur Sikri','Gulbarga'],'Ajmer Sharif is the Chishti centre.');
+QA('bhakti',CU,'Annamacharya composed kirtanas in praise of',['Lord Venkateswara','Lord Rama','Lord Shiva','Lord Jagannatha'],'Tallapaka Annamacharya wrote about 32,000 kirtanas for Venkateswara.');
+
+QA('c18',AD,'Successor states like Awadh and Hyderabad',['Ruled independently but kept nominal loyalty to the Mughals','Were directly ruled by Delhi','Were British provinces','Were Maratha territories'],'They issued orders on their own but used the Mughal emperor\'s name.');
+QA('c18',SE,'The 18th century in India is now seen as',['A time of regional growth, not only decline','A complete economic collapse','A time of no trade','A time of industrial revolution'],'Regional economies like Bengal and Awadh stayed productive.');
+QA('c18',AA,'Jai Singh II of Amber is known for building',['Jantar Mantar observatories','Taj Mahal','Gol Gumbaz','Red Fort'],'He built observatories at Jaipur, Delhi, Ujjain, Varanasi and Mathura.');
+QA('c18',CU,'Which ruler of Mysore planted a "tree of liberty" and joined a Jacobin club?',['Tipu Sultan','Haider Ali','Krishnaraja Wodeyar','Chikka Devaraja'],'Tipu admired the French Revolution.');
+
+QA('europeans',AD,'The English East India Company was given its charter in 1600 by',['Queen Elizabeth I','King James I','Charles II','Queen Victoria'],'Elizabeth I granted the charter on 31 December 1600.');
+QA('europeans',SE,'Why did Europeans first come to India by sea?',['Spices and textiles','Gold mines','Rice exports','Slaves only'],'Pepper and other spices, and later cotton cloth, drew them.');
+QA('europeans',AA,'Basilica of Bom Jesus in Goa was built by the',['Portuguese','Dutch','French','Danes'],'It holds the remains of St Francis Xavier.');
+QA('europeans',CU,'The first printing press in India was set up by the Portuguese at',['Goa (1556)','Madras','Calcutta','Surat'],'Jesuits started a press in Goa in 1556.');
+
+QA('britraj',AD,'Under the Subsidiary Alliance an Indian ruler had to',['Keep British troops and a Resident at his court','Pay chauth to the Marathas','Give up his religion','Move his capital to Calcutta'],'He paid for British troops and could not deal with other powers on his own.');
+QA('britraj',SE,'The Diwani of Bengal (1765) gave the Company the right to',['Collect revenue','Make laws for Britain','Coin gold mohurs','Appoint the Mughal emperor'],'It received revenue rights from Shah Alam II.');
+QA('britraj',AA,'Fort William, built by the British, is in',['Calcutta','Madras','Bombay','Surat'],'Fort William was the Company\'s base in Bengal.');
+QA('britraj',CU,'The Asiatic Society of Bengal (1784) was founded by',['William Jones','Warren Hastings','Charles Wilkins','James Prinsep'],'Sir William Jones founded it to study Indian culture.');
+
+QA('consol',AD,'Who is called the father of the Indian Civil Service?',['Cornwallis','Wellesley','Dalhousie','Ripon'],'Cornwallis reorganised and Europeanised the civil service.');
+QA('consol',SE,'Under the Permanent Settlement land revenue was fixed with',['Zamindars','Ryots directly','Village communities','Iqtadars'],'Zamindars became owners and paid a fixed sum forever.');
+QA('consol',AA,'Indo-Saracenic architecture mixed',['Indian, Islamic and Gothic styles','Greek and Chinese styles','Dravida and Nagara only','Mauryan and Gupta styles'],'Buildings like Madras High Court show this mix.');
+QA('consol',CU,'Macaulay\'s Minute (1835) supported',['English education','Sanskrit only','Persian as court language','No education'],'It led to English-medium education by the English Education Act.');
+
+QA('econ',AD,'Which committee first discussed famine relief codes after 1876–78?',['Strachey Famine Commission','Hunter Commission','Simon Commission','Fraser Commission'],'The Strachey Commission (1880) led to famine codes.');
+QA('econ',SE,'"De-industrialisation" in colonial India means',['Decline of traditional handicrafts','Growth of factories','Decline of farming','Growth of exports of cloth'],'British machine goods ruined Indian artisans.');
+QA('econ',AA,'Victoria Terminus (now CSMT) in Mumbai is in which style?',['Victorian Gothic','Indo-Islamic','Nagara','Dravida'],'Designed by F. W. Stevens; a UNESCO site.');
+QA('econ',CU,'Who wrote "Poverty and Un-British Rule in India"?',['Dadabhai Naoroji','R. C. Dutt','M. G. Ranade','G. K. Gokhale'],'Naoroji set out the drain of wealth theory.');
+
+QA('reform',AD,'Sati was banned in 1829 by',['William Bentinck','Dalhousie','Canning','Wellesley'],'Bentinck passed Regulation XVII, supported by Ram Mohan Roy.');
+QA('reform',SE,'Jyotiba Phule\'s Satyashodhak Samaj worked for',['Lower castes and women','Only Brahmins','Merchants','British officials'],'Phule opened schools for girls and lower castes.');
+QA('reform',AA,'Belur Math, headquarters of the Ramakrishna Mission, blends styles of',['Temple, church and mosque','Only Dravida temple','Gothic cathedral only','Mughal tomb only'],'Its design symbolises unity of religions.');
+QA('reform',CU,'"Satyarth Prakash" was written by',['Dayananda Saraswati','Vivekananda','Ram Mohan Roy','Keshab Chandra Sen'],'Dayananda founded the Arya Samaj in 1875.');
+
+QA('revolts',AD,'Tribal revolts were often against',['Outsiders (dikus) and forest laws','Mughal mansabdars','Maratha chauth','Village panchayats'],'Moneylenders, traders and forest laws took tribal land.');
+QA('revolts',SE,'The Indigo revolt (1859–60) was against',['Forced indigo cultivation by planters','Salt tax','Grazing tax','Toddy tax'],'Bengal ryots refused to grow indigo; Neel Darpan described it.');
+QA('revolts',AA,'Birsa Munda is remembered in a memorial at',['Ranchi','Kolkata','Patna','Bhubaneswar'],'Birsa died in Ranchi jail in 1900.');
+QA('revolts',CU,'Birsa Munda\'s followers called him',['Dharti Aba','Baba Ramdev','Mahatma','Guru'],'Dharti Aba means "father of the earth".');
+
+QA('r1857',AD,'After 1857, India came under',['The British Crown','The Mughal emperor','A Maratha confederacy','The French'],'The Government of India Act 1858 ended Company rule.');
+QA('r1857',SE,'Which grievance hit the sepoys economically?',['Loss of overseas allowance (bhatta)','Higher salaries','Land grants','Promotion to officers'],'Bhatta cuts and low pay caused anger.');
+QA('r1857',AA,'The Residency at Lucknow is linked with',['The siege of 1857','Plassey','Quit India','Dandi March'],'Its ruins preserve the siege.');
+QA('r1857',CU,'Who called 1857 the "First War of Indian Independence"?',['V. D. Savarkar','R. C. Majumdar','S. N. Sen','Karl Marx'],'Savarkar wrote the book in 1909.');
+
+QA('nm1',AD,'The Indian Councils Act 1909 is known for introducing',['Separate electorates for Muslims','Dyarchy','Provincial autonomy','Universal suffrage'],'Morley–Minto reforms began separate electorates.');
+QA('nm1',SE,'The Swadeshi movement promoted',['Indian goods and boycott of British goods','Foreign investment','British cloth','Indentured labour'],'It began against the Partition of Bengal (1905).');
+QA('nm1',AA,'The Victoria Memorial in Kolkata is built in',['White Makrana marble','Red sandstone','Brick','Granite'],'Made of Makrana marble like the Taj Mahal.');
+QA('nm1',CU,'"Vande Mataram" comes from which novel?',['Anandamath','Gitanjali','Devdas','Neel Darpan'],'Bankim Chandra Chatterjee wrote Anandamath.');
+
+QA('nm2',AD,'Dyarchy in the provinces was introduced by the',['Government of India Act 1919','Act of 1935','Act of 1909','Act of 1858'],'Montagu–Chelmsford reforms divided subjects into reserved and transferred.');
+QA('nm2',SE,'The Bardoli Satyagraha (1928) was against',['Increase in land revenue','Salt tax','Indigo','Partition'],'Vallabhbhai Patel led it and got the title Sardar.');
+QA('nm2',AA,'Sabarmati Ashram\'s simple style reflected',['Gandhi\'s idea of simple living','Mughal grandeur','Gothic design','Temple architecture'],'Plain buildings matched the message of self-reliance.');
+QA('nm2',CU,'Which journal did Gandhi publish in English?',['Young India','Kesari','Bengalee','Amrita Bazar Patrika'],'Young India and Harijan were his weeklies.');
+
+QA('facts',AD,'Who was the first Viceroy of India?',['Lord Canning','Lord Dalhousie','Lord Mayo','Lord Lytton'],'Canning became Viceroy in 1858.');
+QA('facts',SE,'Which Viceroy is linked with the first census (1872)?',['Lord Mayo','Lord Ripon','Lord Curzon','Lord Lytton'],'The first, non-synchronous census was under Mayo; the first regular one in 1881 under Ripon.');
+QA('facts',AA,'New Delhi was designed mainly by',['Edwin Lutyens and Herbert Baker','F. W. Stevens','Robert Chisholm','Le Corbusier'],'Lutyens and Baker planned the imperial capital.');
+QA('facts',CU,'The Vernacular Press Act 1878 was passed by',['Lord Lytton','Lord Ripon','Lord Curzon','Lord Minto'],'Ripon repealed it in 1882.');
+
+QA('postind',AD,'The States Reorganisation Act was passed in',['1956','1950','1953','1960'],'It reorganised states mainly on linguistic lines.');
+QA('postind',SE,'The Green Revolution mainly increased production of',['Wheat and rice','Cotton and jute','Tea and coffee','Pulses and oilseeds'],'High-yielding varieties raised wheat and rice output.');
+QA('postind',AA,'Chandigarh was planned by',['Le Corbusier','Edwin Lutyens','Charles Correa','B. V. Doshi'],'Le Corbusier\'s Capitol Complex is a UNESCO site.');
+QA('postind',CU,'The Sangeet Natak Akademi was set up in',['1953','1947','1961','1975'],'It promotes music, dance and drama.');
+
+QA('caves',AD,'Barabar caves were donated by Ashoka to the',['Ajivikas','Jains','Buddhists only','Brahmins'],'Ashoka and Dasharatha gave them to Ajivika monks.');
+QA('caves',SE,'Who mainly paid for the Buddhist caves of western India like Karle?',['Merchants and guilds','Only kings','Foreign armies','Peasant councils'],'Donor inscriptions name traders and artisans.');
+QA('caves',AA,'Which is a feature of the Dravida style?',['Pyramidal vimana and gopurams','Curved shikhara','Onion dome','Chhatri on roof'],'Dravida temples have a stepped vimana and gateway gopurams.');
+QA('caves',CU,'The Kailasa temple at Ellora is',['Carved from one rock','Built of bricks','A Jain stupa','A Mughal tomb'],'Krishna I (Rashtrakuta) had it cut from a single rock.');
+
+QA('music',AD,'Which body gives national awards in music and dance?',['Sangeet Natak Akademi','Sahitya Akademi','Lalit Kala Akademi','NSD'],'Sangeet Natak Akademi was set up in 1953.');
+QA('music',SE,'Bobbili in Andhra Pradesh is famous for making',['Veena','Sitar','Tabla','Flute'],'Bobbili veena has a GI tag.');
+QA('music',AA,'Musical pillars that make notes are found at',['Vitthala temple, Hampi','Qutb Minar','Sanchi','Ajanta'],'Vijayanagara builders carved musical pillars.');
+QA('music',CU,'Tyagaraja composed mainly in',['Telugu','Tamil','Kannada','Sanskrit only'],'Most Tyagaraja kritis are in Telugu.');
+
+QA('dance',AD,'How many classical dances does the Sangeet Natak Akademi recognise?',['Eight','Six','Ten','Twelve'],'Eight: Bharatanatyam, Kathak, Kathakali, Kuchipudi, Manipuri, Mohiniyattam, Odissi, Sattriya.');
+QA('dance',SE,'Kuchipudi takes its name from',['A village in Krishna district','A temple in Kerala','A Mughal court','A river'],'Kuchipudi village, Krishna district, AP.');
+QA('dance',AA,'Dance sculptures of Ramappa temple helped revive',['Perini Shivatandavam','Kathak','Odissi','Manipuri'],'Nataraja Ramakrishna used them and Nritta Ratnavali.');
+QA('dance',CU,'Sattriya dance belongs to',['Assam','Odisha','Manipur','Kerala'],'Started by Srimanta Sankaradeva in the sattras.');
+
+QA('crafts',AD,'GI tags in India are registered under the',['Geographical Indications of Goods Act, 1999','Copyright Act','Patents Act','Trade Marks Act 1958'],'The GI Act came into force in 2003.');
+QA('crafts',SE,'Kondapalli toys are made from',['Light wood (tella poniki)','Clay','Brass','Paper'],'Soft tella poniki wood, near Vijayawada.');
+QA('crafts',AA,'Srikalahasti Kalamkari is done mainly by',['Hand with a pen (kalam)','Block printing','Machine printing','Embroidery'],'Machilipatnam uses blocks; Srikalahasti uses the pen.');
+QA('crafts',CU,'Etikoppaka toys of Andhra are coloured with',['Natural lacquer dyes','Oil paint','Plastic coating','Gold leaf'],'They use lac and vegetable dyes.');
+
+QA('theatre',AD,'Which ancient text is the rule book for drama?',['Natya Shastra','Arthashastra','Manusmriti','Amarakosha'],'Bharata\'s Natya Shastra.');
+QA('theatre',SE,'Burra Katha was used in the 1940s mainly for',['Political and social awareness','Royal court shows','Temple rituals only','Foreign tourists'],'Artists like Sunkara and Nazar used it in movements.');
+QA('theatre',AA,'Kutiyattam was performed in temple theatres called',['Koothambalam','Mandapa','Gopuram','Garbhagriha'],'Kerala temples have special koothambalams.');
+QA('theatre',CU,'Who wrote the Telugu play "Kanyasulkam"?',['Gurajada Apparao','Veeresalingam','Sri Sri','Chilakamarthi'],'Written in 1892 against bride price.');
+
+QA('puppet',AD,'Tholu Bommalata belongs to which type of puppetry?',['Shadow puppetry','String puppetry','Rod puppetry','Glove puppetry'],'Leather figures cast coloured shadows on a screen.');
+QA('puppet',SE,'Puppeteer families traditionally earned by',['Travelling and performing in villages','Working in factories','Government salaries','Temple ownership'],'They moved from village to village.');
+QA('puppet',AA,'Tholu Bommalata puppets are made of',['Leather','Wood','Cloth','Clay'],'Painted, translucent leather.');
+QA('puppet',CU,'Kathputli string puppetry belongs to',['Rajasthan','Odisha','Kerala','Bengal'],'Kathputli is from Rajasthan.');
+
+QA('martial',AD,'Kalaripayattu training takes place in a',['Kalari','Akhada of wrestlers only','Gurudwara','Temple tank'],'A kalari is the training pit.');
+QA('martial',SE,'Kalaripayattu is also linked with',['Traditional healing and massage','Pottery','Weaving','Shipbuilding'],'Kalari masters practise marma healing.');
+QA('martial',AA,'Gatka is linked with',['Sikh warriors','Manipuri kings','Maratha navy','Chola army'],'Gatka is a Sikh stick and sword art.');
+QA('martial',CU,'Karra Samu is a stick fight tradition from',['Andhra Pradesh','Punjab','Kerala','Manipur'],'Karra Samu is Telugu stick fighting.');
+
+QA('unesco',AD,'Which body names World Heritage sites?',['UNESCO World Heritage Committee','ASI','UN Security Council','Ministry of Tourism'],'The committee decides on nominations.');
+QA('unesco',SE,'The first GI tag in India went to',['Darjeeling Tea','Tirupati Laddu','Banarasi saree','Mysore silk'],'Darjeeling Tea in 2004.');
+QA('unesco',AA,'Ramappa temple became a World Heritage site in',['2021','2019','2014','2023'],'Kakatiya Rudreshwara (Ramappa) temple, 2021.');
+QA('unesco',CU,'Which is on the UNESCO intangible heritage list?',['Kumbh Mela','Diwali crackers','Ugadi pachadi','Bonalu'],'Kumbh Mela was inscribed in 2017.');
+
+QA('lang',AD,'How many languages are in the Eighth Schedule of the Constitution?',['22','18','14','24'],'22 languages after the 92nd Amendment (2003).');
+QA('lang',SE,'Which language was used in Ashoka\'s edicts in most of India?',['Prakrit','Sanskrit','Tamil','Greek'],'Prakrit in Brahmi script; Greek and Aramaic in the north-west.');
+QA('lang',AA,'Most Indian scripts developed from',['Brahmi','Kharosthi','Arabic','Greek'],'Brahmi gave rise to Devanagari, Telugu and others.');
+QA('lang',CU,'Telugu was declared a classical language in',['2008','2004','2011','2014'],'Telugu and Kannada in 2008.');
+
+QA('philo',AD,'Kautilya\'s Arthashastra is a text on',['Statecraft and administration','Grammar','Medicine','Music'],'It covers government, spies, taxes and law.');
+QA('philo',SE,'Which school rejected the Vedas and believed only in the material world?',['Charvaka','Mimamsa','Vedanta','Nyaya'],'Charvaka (Lokayata) was materialist.');
+QA('philo',AA,'Nagarjuna, the Buddhist philosopher, is linked with which Andhra site?',['Nagarjunakonda','Lepakshi','Kondapalli','Hampi'],'The site is named after him.');
+QA('philo',CU,'Advaita philosophy was taught by',['Shankaracharya','Ramanuja','Madhva','Vallabha'],'Shankara taught non-dualism.');
+
+QA('scitech',AD,'Which Mughal noble\'s work recorded the empire\'s administration and statistics?',['Abul Fazl (Ain-i-Akbari)','Badauni','Bernier','Birbal'],'Ain-i-Akbari has detailed statistics.');
+QA('scitech',SE,'The rust-free iron pillar at Delhi shows',['Advanced metallurgy','Chinese trade','Roman engineering','Mughal gunpowder'],'Gupta-era wrought iron has not rusted.');
+QA('scitech',AA,'Jantar Mantar at Jaipur is an',['Astronomical observatory','Water palace','Stepwell','Fort'],'Built by Jai Singh II; UNESCO site.');
+QA('scitech',CU,'Who wrote the Aryabhatiya?',['Aryabhata','Varahamihira','Brahmagupta','Bhaskara'],'Written in AD 499.');
+
+QA('fest',AD,'Which festival is the state festival of Telangana?',['Bathukamma','Ugadi','Pongal','Onam'],'Bathukamma, a flower festival of women.');
+QA('fest',SE,'Sankranti is mainly a festival of',['Harvest','Monsoon','New moon','Spring flowers'],'It marks the winter harvest and the sun\'s northward move.');
+QA('fest',AA,'Rangoli (muggulu) drawn during Sankranti is a form of',['Folk floor art','Temple sculpture','Mural painting','Calligraphy'],'Women draw patterns with rice flour.');
+QA('fest',CU,'Ugadi pachadi with six tastes symbolises',['Different experiences of life','Victory in war','Rain','Wealth only'],'Sweet, sour, bitter and others for the year ahead.');
+
+QA('coins',AD,'Which Sultan issued the silver tanka and copper jital?',['Iltutmish','Balban','Alauddin Khalji','Firoz Tughlaq'],'Iltutmish standardised the currency.');
+QA('coins',SE,'Satavahana coins with ship motifs show',['Sea trade','River worship','Naval wars only','Fishing tax'],'Ship coins of Yajna Sri point to maritime trade.');
+QA('coins',AA,'Samudragupta is shown on a coin',['Playing the veena','Riding an elephant','Holding a sword only','Sitting on a throne with Buddha'],'The lyrist type gold coin.');
+QA('coins',CU,'Who introduced the rupiya?',['Sher Shah Suri','Akbar','Babur','Muhammad bin Tughlaq'],'Sher Shah\'s silver rupiya.');
+
+QA('travellers',AD,'Ibn Battuta served Muhammad bin Tughlaq as',['Qazi (judge) of Delhi','Army general','Treasurer','Court poet'],'He was made qazi and later sent to China.');
+QA('travellers',SE,'Tavernier described which industry of Golconda?',['Diamond mining and trade','Silk weaving','Shipbuilding','Coffee'],'He visited the Kollur mines.');
+QA('travellers',AA,'Domingo Paes described which city?',['Vijayanagara','Delhi','Agra','Golconda'],'Paes visited during Krishnadevaraya\'s reign.');
+QA('travellers',CU,'Al-Biruni\'s book on India is',['Kitab-ul-Hind','Rihla','Indica','Si-yu-ki'],'Written in Arabic in the 11th century.');
+
+QA('ap-geo',AD,'Which is the earliest text to mention the Andhras?',['Aitareya Brahmana','Rig Veda','Arthashastra','Indica'],'It calls the Andhras descendants of Vishvamitra.');
+QA('ap-geo',SE,'The Krishna–Godavari deltas made Andhra rich mainly through',['Rice farming and ports','Mining gold','Desert trade','Tea gardens'],'Fertile deltas and coastal ports.');
+QA('ap-geo',AA,'Ashokan edicts in Andhra are at',['Erragudi (Kurnool)','Lepakshi','Warangal','Hampi'],'Erragudi and Rajula Mandagiri in Kurnool district.');
+QA('ap-geo',CU,'The earliest Telugu inscription is the',['Kalamalla inscription','Addanki inscription','Motupalli inscription','Nasik inscription'],'Kalamalla (Kadapa), c. 575, Renati Cholas.');
+
+QA('ap-pre',AD,'Who explored the Billa Surgam caves in 1884?',['Robert Bruce Foote','John Marshall','Mortimer Wheeler','Alexander Cunningham'],'Bruce Foote is called the father of Indian prehistory.');
+QA('ap-pre',SE,'The Utnur ash mounds point to',['Cattle keeping','Iron smelting','Rice farming','Sea trade'],'Burnt cow dung from cattle pens.');
+QA('ap-pre',AA,'Megalithic burials in Andhra are mainly',['Stone circles and cists','Brick tombs','Domed tombs','Cave temples'],'Stone circles mark the graves.');
+QA('ap-pre',CU,'Which Andhra site shows a sequence from Old Stone Age to historical times?',['Nagarjunakonda','Lepakshi','Golconda','Tirupati'],'Excavations before the dam revealed all stages.');
+
+QA('ap-sata',AD,'Satavahana provinces were called',['Aharas','Mandalams','Parganas','Subahs'],'Aharas were under amatyas.');
+QA('ap-sata',SE,'Satavahana land grants to Brahmins and monks were',['Free of tax and royal interference','Taxed heavily','Only for soldiers','Given to foreign traders'],'The earliest land grants with immunities.');
+QA('ap-sata',AA,'The Amaravati stupa reached its peak under the',['Satavahanas','Mughals','Kakatiyas','Reddis'],'Carved limestone panels of the Amaravati school.');
+QA('ap-sata',CU,'The Gathasaptasati in Prakrit was compiled by',['Hala','Gautamiputra Satakarni','Simuka','Naganika'],'Hala\'s anthology of 700 verses on village life.');
+
+QA('ap-ikshvaku',AD,'The capital of the Ikshvakus was',['Vijayapuri','Dhanyakataka','Vengi','Warangal'],'Vijayapuri (Nagarjunakonda).');
+QA('ap-ikshvaku',SE,'Who mainly donated to Buddhist monasteries in Ikshvaku times?',['Royal women','Foreign kings','Village headmen only','Mughal nobles'],'Queens like Chamtisri gave large gifts.');
+QA('ap-ikshvaku',AA,'Nagarjunakonda had a stadium-like structure called',['Amphitheatre','Gopuram','Minar','Chhatri'],'It is one of the earliest amphitheatres.');
+QA('ap-ikshvaku',CU,'Ikshvaku kings followed which religion while queens supported Buddhism?',['Vedic religion','Jainism','Islam','Sikhism'],'Santamula performed the Ashvamedha.');
+
+QA('ap-postik',AD,'Which Vengi ruler was defeated by Samudragupta?',['Hastivarman','Madhavavarman','Vishnuvardhana','Mahendravarman'],'Named in the Prayag inscription.');
+QA('ap-postik',SE,'In this period, religious patronage shifted from Buddhism towards',['Vedic and Brahmanical religion','Islam','Christianity','Sikhism'],'Vishnukundins performed many sacrifices.');
+QA('ap-postik',AA,'Undavalli caves near Vijayawada are linked with the',['Vishnukundins','Kakatiyas','Qutb Shahis','Satavahanas'],'Rock-cut caves with a large reclining Vishnu.');
+QA('ap-postik',CU,'The Vishnukundins worshipped mainly',['Shri Parvata Swami (Shiva)','Buddha','Mahavira','Allah'],'Their family deity was Shri Parvata Swami.');
+
+QA('ap-chalukya',AD,'Eastern Chalukya capital moved from Vengi to',['Rajamahendravaram','Warangal','Kondavidu','Golconda'],'Under Rajaraja Narendra.');
+QA('ap-chalukya',SE,'Eastern Chalukya rule saw the rise of',['Temple-centred agrarian villages','Rapid urban industry','Roman trade','European factories'],'Land grants and temples organised village life.');
+QA('ap-chalukya',AA,'Draksharamam and Samalkot temples were built by',['Chalukya Bhima I','Kubja Vishnuvardhana','Kulottunga I','Ganapatideva'],'They are among the Pancharama shrines.');
+QA('ap-chalukya',CU,'Nannaya translated the Mahabharata under',['Rajaraja Narendra','Krishnadevaraya','Prataparudra','Ibrahim Qutb Shah'],'He began the Andhra Mahabharatam.');
+
+QA('ap-kakatiya',AD,'The Nayankara system meant',['Giving land to military chiefs who kept troops','Electing village heads','Hereditary priests running the state','A tax on salt'],'Nayakas held land in return for military service.');
+QA('ap-kakatiya',SE,'Kakatiya agriculture grew mainly through',['Tanks (cheruvulu)','Canals from the Ganga','Wells only','Dams on the Krishna'],'Tanks like Ramappa, Pakhal and Laknavaram.');
+QA('ap-kakatiya',AA,'Kakatiya temples are known for',['Star-shaped platforms and floating bricks','Onion domes','Gothic arches','Rock-cut caves'],'Stellate bases, basalt pillars and light bricks.');
+QA('ap-kakatiya',CU,'Who wrote Nritta Ratnavali?',['Jayapa Senani','Tikkana','Vidyanatha','Palkuriki Somanatha'],'Ganapatideva\'s general wrote on dance.');
+
+QA('ap-reddi',AD,'Kondavidu was the capital of the',['Reddis','Kakatiyas','Velamas','Satavahanas'],'Reddis moved from Addanki to Kondavidu.');
+QA('ap-reddi',SE,'Reddi kings gave special support to',['Telugu poets and Brahmin settlements','Foreign traders only','Buddhist monks','Portuguese missionaries'],'Srinatha was their court poet.');
+QA('ap-reddi',AA,'Which fort is linked with the Velamas?',['Rachakonda','Golconda','Chandragiri','Gooty'],'Rachakonda and Devarakonda forts.');
+QA('ap-reddi',CU,'Pothana wrote',['Andhra Maha Bhagavatam','Kashikhandam','Amuktamalyada','Kanyasulkam'],'Pothana of Bammera wrote the Telugu Bhagavatam.');
+
+QA('ap-vijay',AD,'The Ayagar system in Vijayanagara refers to',['Twelve village servants paid with land','Military commanders','Foreign traders','Temple priests'],'Ayagars served the village and held tax-free land.');
+QA('ap-vijay',SE,'Vijayanagara imported which item in large numbers for its army?',['Horses','Elephants from Europe','Iron cannons from China','Camels'],'Arab and Portuguese horse trade was vital.');
+QA('ap-vijay',AA,'Tall entrance towers added by Krishnadevaraya are called',['Raya gopurams','Shikharas','Minarets','Chhatris'],'Raya gopurams mark Vijayanagara temples.');
+QA('ap-vijay',CU,'Amuktamalyada was written by',['Krishnadevaraya','Allasani Peddana','Tenali Ramakrishna','Nandi Thimmana'],'A Telugu prabandha on Andal.');
+
+QA('ap-qutb',AD,'Akkanna and Madanna were ministers of',['Abul Hasan Tana Shah','Muhammad Quli','Ibrahim Qutb Shah','Aurangzeb'],'Madanna was the chief minister.');
+QA('ap-qutb',SE,'Golconda was world famous for',['Diamonds','Tea','Silk','Spices'],'Kollur mines produced famous diamonds.');
+QA('ap-qutb',AA,'Charminar was built in',['1591','1687','1518','1724'],'By Muhammad Quli Qutb Shah.');
+QA('ap-qutb',CU,'Ibrahim Qutb Shah was called by Telugu poets',['Malki Bharama','Andhra Bhoja','Kavi Brahma','Abhinava Pothana'],'He patronised Telugu poets.');
+
+QA('ap-asaf',AD,'Who modernised the Hyderabad administration in the 19th century?',['Salar Jung I','Kasim Razvi','Mir Alam','Osman Ali Khan'],'Revenue, judicial and police reforms.');
+QA('ap-asaf',SE,'In Hyderabad state, villages were often controlled by',['Jagirdars and deshmukhs','Village republics','Zamindars of Bengal','The British directly'],'Feudal landlords caused later peasant revolts.');
+QA('ap-asaf',AA,'The Falaknuma Palace was built in a',['European style','Kakatiya style','Mughal Persian style only','Dravida style'],'Built by Viqar-ul-Umra; Italian and Tudor styles.');
+QA('ap-asaf',CU,'Osmania University was founded in',['1918','1857','1948','1884'],'The first Indian university teaching in Urdu.');
+
+QA('ap-british',AD,'Thomas Munro is linked with which system in Rayalaseema?',['Ryotwari','Permanent Settlement','Mahalwari','Nayankara'],'Revenue fixed directly with ryots.');
+QA('ap-british',SE,'The Guntur famine of 1832–33 is also called',['Nandana karuvu','Vikrama karuvu','Dhatu karuvu','Raktakshi karuvu'],'Named after the Telugu year Nandana (1832–33).');
+QA('ap-british',AA,'The Dowleswaram anicut on the Godavari was built by',['Arthur Cotton','Thomas Munro','C. P. Brown','Mackenzie'],'Completed in 1852.');
+QA('ap-british',CU,'Who revived Vemana\'s poems and compiled a Telugu dictionary?',['C. P. Brown','Thomas Munro','Arthur Cotton','Colin Mackenzie'],'Charles Philip Brown.');
+
+QA('ap-reform',AD,'Veeresalingam started which journal in 1874?',['Viveka Vardhini','Andhra Patrika','Krishna Patrika','Sakshi'],'For social reform.');
+QA('ap-reform',SE,'The first widow remarriage in Andhra took place in 1881 at',['Rajahmundry','Guntur','Vijayawada','Visakhapatnam'],'Arranged by Veeresalingam.');
+QA('ap-reform',AA,'Which public building did Veeresalingam build in Rajahmundry in 1890?',['Town Hall','Charminar','Victoria Memorial','Sri Bagh'],'The Rajahmundry Town Hall was built for public meetings; he also founded the Hitakarini Samaj.');
+QA('ap-reform',CU,'Gidugu Ramamurthy led the movement for',['Spoken Telugu (vyavaharika bhasha)','Sanskrit schools','English medium','Urdu'],'His birthday is Telugu Language Day (29 August).');
+
+QA('ap-national',AD,'Who was called "Andhra Kesari"?',['Tanguturi Prakasam','Pattabhi Sitaramayya','Duggirala Gopalakrishnayya','Konda Venkatappayya'],'He faced police guns in Madras, 1928.');
+QA('ap-national',SE,'The Pedanandipadu campaign (1922) was against',['Payment of taxes','Salt law','Indigo','Partition'],'A no-tax campaign in Guntur district.');
+QA('ap-national',AA,'The national flag design was presented at Bezawada in 1921 by',['Pingali Venkayya','Alluri Sitarama Raju','Prakasam','Sarojini Naidu'],'At the AICC meeting.');
+QA('ap-national',CU,'Alluri Sitarama Raju led the',['Rampa revolt (1922–24)','Chirala–Perala movement','Bardoli satyagraha','Vaikom satyagraha'],'Tribal armed revolt in the Agency.');
+
+QA('ap-andhra',AD,'Andhra State\'s first capital was',['Kurnool','Hyderabad','Guntur','Visakhapatnam'],'From 1 October 1953 to 1956.');
+QA('ap-andhra',SE,'The Sri Bagh Pact (1937) protected the interests of',['Rayalaseema','Telangana','Uttarandhra','Madras city'],'Signed at Kasinathuni Nageswara Rao\'s house.');
+QA('ap-andhra',AD,'Potti Sriramulu fasted in Madras at the house of',['Bulusu Sambamurthy','Prakasam','Nehru','Rajaji'],'He died there on 15 December 1952.');
+QA('ap-andhra',CU,'The Andhra Mahasabha first met in 1913 at',['Bapatla','Nellore','Guntur','Kakinada'],'Presided over by B. N. Sarma.');
+
+QA('ap-hyd',AD,'Operation Polo (1948) was a',['Police action to integrate Hyderabad','Naval battle','Election','Famine relief'],'September 1948, five days.');
+QA('ap-hyd',SE,'Vetti in Telangana meant',['Forced unpaid labour','Land tax','Rent for houses','Marriage tax'],'Landlords forced vetti; the struggle fought it.');
+QA('ap-hyd',AA,'The Hyderabad High Court building (1920) built under Osman Ali Khan is in which style?',['Indo-Saracenic','Kakatiya','Dravida','Gothic only'],'Pink and white stone with domes and arches.');
+QA('ap-hyd',CU,'Sri Krishnadevaraya Andhra Bhasha Nilayam (1901) in Hyderabad was a',['Library that spread Telugu awareness','Fort','Temple','Army school'],'Libraries built political and cultural awareness in Telangana.');
+QA('ap-hyd',CU,'Komaram Bheem\'s slogan was',['Jal, Jangal, Zameen','Do or Die','Inquilab Zindabad','Vande Mataram'],'Gond leader against the Nizam.');
+
+QA('ap-1956',AD,'The first Chief Minister of Andhra Pradesh (1956) was',['Neelam Sanjiva Reddy','Tanguturi Prakasam','Bezawada Gopala Reddy','Burgula Ramakrishna Rao'],'Hyderabad was the capital.');
+QA('ap-1956',SE,'The Gentlemen\'s Agreement promised Telangana',['Safeguards in jobs, funds and education','A separate army','No taxes','A separate high court only'],'Including a Regional Council.');
+QA('ap-1956',AD,'Andhra Pradesh was formed on',['1 November 1956','1 October 1953','2 June 2014','15 August 1947'],'Formation day.');
+QA('ap-1956',CU,'The SRC chairman was',['Fazl Ali','K. M. Panikkar','H. N. Kunzru','Justice Wanchoo'],'Fazl Ali Commission, 1953–55.');
+
+QA('ap-after',AD,'Article 371D deals with',['Local cadres and equal opportunity in AP','Special status of J&K','Nagaland','Sikkim'],'Added by the 32nd Amendment (1973).');
+QA('ap-after',SE,'Both Jai Telangana and Jai Andhra movements were about',['Jobs and Mulki rules','Language','Religion','Water from the Ganga'],'Local reservation in employment.');
+QA('ap-after',AD,'NTR\'s Telugu Desam Party was founded in',['1982','1977','1989','1969'],'TDP won in 1983.');
+QA('ap-after',CU,'TDP\'s campaign stressed',['Telugu self-respect (atma gauravam)','Hindi language','Socialism only','Regional autonomy for Rayalaseema'],'Telugu pride.');
+
+QA('ap-2014',AD,'Under the AP Reorganisation Act, Hyderabad was the common capital for up to',['10 years','5 years','15 years','2 years'],'Until 2 June 2024.');
+QA('ap-2014',SE,'The Act declared which project a national project?',['Polavaram','Nagarjuna Sagar','Srisailam','Pulichintala'],'Section 90.');
+QA('ap-2014',AA,'The new capital planned for residual Andhra Pradesh is',['Amaravati','Kurnool','Visakhapatnam','Tirupati'],'Foundation in October 2015.');
+QA('ap-2014',CU,'Sakala Janula Samme (2011) was a',['General strike for Telangana','Farmers\' rally','Election campaign','Festival'],'All sections joined.');
+
+QA('ap-culture',AD,'The Ashtadiggajas were poets at the court of',['Krishnadevaraya','Prataparudra','Ibrahim Qutb Shah','Rajaraja Narendra'],'Eight great poets.');
+QA('ap-culture',SE,'Vemana\'s poems mainly criticised',['Social evils and hypocrisy','Foreign rule','Temple building','Kings\' wars'],'Plain Telugu verses on society.');
+QA('ap-culture',AA,'Lepakshi temple paintings belong to which period?',['Vijayanagara','Satavahana','Kakatiya','Qutb Shahi'],'Built by Virupanna and Viranna (16th c.).');
+QA('ap-culture',CU,'The first Telugu Jnanpith award went to',['Viswanatha Satyanarayana','C. Narayana Reddy','Sri Sri','Ravuri Bharadwaja'],'For Ramayana Kalpavrukshamu, 1970.');
+
 /* ============ CHAPTER MAP (McGraw Hill Indian History themes + AP history) ============ */
 const GROUPS = [
  {id:'t1', en:'Ancient India', te:'ప్రాచీన భారతదేశం', ch:[
@@ -4306,10 +4618,10 @@ const CHAPTERS = []; GROUPS.forEach(g => g.ch.forEach(c => CHAPTERS.push({id:c[0
   add(own); if(out.length < 3) add(wider);
   return out.length === 3 ? out : null;
  }
- function add(ch, q, ans, own, wider, expl){
+ function add(ch, q, ans, own, wider, expl, asp){
   if(!ok(ans) || have.has(ch+'|'+q) || q.toLowerCase().includes(ans.toLowerCase())) return;
   const w = wrongs(ans, own, wider, q); if(!w) return;
-  have.add(ch+'|'+q); BANK.push([ch, q, [ans].concat(w), expl]);
+  have.add(ch+'|'+q); BANK.push([ch, q, [ans].concat(w), expl, asp]);
  }
  const col = (rows, i) => (rows||[]).map(r => r[i]).filter(Boolean);
  const uniq = (rows, i) => { const c = {}; (rows||[]).forEach(r => c[r[i]] = (c[r[i]]||0)+1); return v => c[v] === 1; };
@@ -4324,24 +4636,45 @@ const CHAPTERS = []; GROUPS.forEach(g => g.ch.forEach(c => CHAPTERS.push({id:c[0
    const id = c[0], t = TLD[id] || {}, a = ARTD[id] || {}, ins = (INSD[id]||[]).filter(r => ok(r[0]));
    const R = t.rulers || [], E = t.events || [], W = t.writings || [], M = (a.monuments||[]).filter(m => ok(m[0]));
    const oneNote = uniq(R, 2), oneYear = uniq(R, 0), oneDate = uniq(E, 0);
-   E.forEach(e => { if(oneDate(e[0])) add(id, 'When did this happen: “'+e[1]+'”?', e[0], col(E,0), P.yr, e[1]+' — '+e[0]+'.'); });
+   E.forEach(e => { if(oneDate(e[0])) add(id, 'When did this happen: “'+e[1]+'”?', e[0], col(E,0), P.yr, e[1]+' — '+e[0]+'.', 'Events'); });
    R.forEach(r => {
     const ex = r[1]+' ('+r[0]+')'+(r[2] ? ': '+r[2] : '')+'.';
-    if(r[2] && r[2].length >= 8 && oneNote(r[2])) add(id, 'Who is described here: “'+r[2]+'”?', r[1], col(R,1), P.who, ex);
-    if(ok(r[0]) && oneYear(r[0])) add(id, 'Who belongs to the period '+r[0]+'?', r[1], col(R,1), P.who, ex);
+    if(r[2] && r[2].length >= 8 && oneNote(r[2])) add(id, 'Who is described here: “'+r[2]+'”?', r[1], col(R,1), P.who, ex, 'Rulers');
+    if(ok(r[0]) && oneYear(r[0])) add(id, 'Who belongs to the period '+r[0]+'?', r[1], col(R,1), P.who, ex, 'Rulers');
    });
-   W.forEach(w => { if(ok(w[1]) && w[1] !== w[0]) add(id, 'Who wrote or composed “'+w[0]+'”?', w[1], col(W,1), P.au, w[0]+' — '+w[1]+(w[2] ? ' ('+w[2]+')' : '')+'.'); });
+   W.forEach(w => { if(ok(w[1]) && w[1] !== w[0]) add(id, 'Who wrote or composed “'+w[0]+'”?', w[1], col(W,1), P.au, w[0]+' — '+w[1]+(w[2] ? ' ('+w[2]+')' : '')+'.', 'Literature'); });
    M.forEach(m => {
     const ex = m[0]+', '+m[1]+' — '+m[2]+(m[3] ? '. '+m[3] : '')+'.';
-    add(id, 'Where is the '+m[0]+'?', m[1], col(M,1), P.mp, ex);
-    const mine = col(M,2); add(id, 'Which ruler, dynasty or builder is linked with the '+m[0]+'?', m[2], [], P.mb.filter(v => !mine.includes(v)), ex);
+    add(id, 'Where is the '+m[0]+'?', m[1], col(M,1), P.mp, ex, 'Art & architecture');
+    const mine = col(M,2); add(id, 'Which ruler, dynasty or builder is linked with the '+m[0]+'?', m[2], [], P.mb.filter(v => !mine.includes(v)), ex, 'Art & architecture');
    });
    ins.forEach(r => {
     const ex = r[0]+' ('+r[1]+'; '+r[2]+'): '+r[3]+'.';
-    add(id, 'Where is the '+r[0]+' found?', r[1], col(ins,1), P.ip, ex);
-    add(id, 'What does the '+r[0]+' tell us?', r[3], col(ins,3), P.it, ex);
+    add(id, 'Where is the '+r[0]+' found?', r[1], col(ins,1), P.ip, ex, 'Inscriptions');
+    add(id, 'What does the '+r[0]+' tell us?', r[3], col(ins,3), P.it, ex, 'Inscriptions');
    });
   });
+ });
+ /* Hand-written aspect questions (administration, society & economy, art, culture) */
+ ASPQ.forEach(q => { if(!have.has(q[0]+'|'+q[1])){ have.add(q[0]+'|'+q[1]); BANK.push(q); } });
+ /* Statement questions from the Life and Art notes. Wrong options come from chapters of a different era, so only one option fits. */
+ const ERA = {t1:1, t2:2, t3:3, t4:4};
+ const apEra = {'ap-geo':1,'ap-pre':1,'ap-sata':1,'ap-ikshvaku':1,'ap-postik':1,'ap-chalukya':2,'ap-kakatiya':3,'ap-reddi':3,'ap-vijay':3,'ap-qutb':3};
+ const era = c => c.g.id === 'ap' ? (apEra[c.id] || 4) : (ERA[c.g.id] || 0);
+ const LK = [['social life','Society & economy'],['the economy','Society & economy'],['administration and politics','Administration & politics'],['agriculture','Society & economy'],['trade','Society & economy'],['income and taxes','Society & economy']];
+ const okS = v => v && v.length >= 12 && v.length < 160;
+ const stmt = (id, label, q, ans, pool, asp, key) => {
+  if(!okS(ans) || have.has(id+'|'+q)) return;
+  const w = []; const seen = new Set([ans]);
+  pool.filter(okS).sort((x,y) => hash(key+x) - hash(key+y)).forEach(v => { if(w.length < 3 && !seen.has(v)){ seen.add(v); w.push(v); } });
+  if(w.length === 3){ have.add(id+'|'+q); BANK.push([id, q, [ans].concat(w), label+': '+ans, asp]); }
+ };
+ CHAPTERS.forEach(c => {
+  const e = era(c), others = CHAPTERS.filter(o => o.g.id !== 't5' && era(o) && era(o) !== e);
+  if(c.g.id !== 't5' && e && LIFE[c.id]) LK.forEach((k, i) => stmt(c.id, c.en+' — '+k[0], 'Which statement fits '+k[0]+' in “'+c.en+'”?', LIFE[c.id][i], others.map(o => (LIFE[o.id]||[])[i]), k[1], c.id+i));
+  const ar = ARTD[c.id]; if(!ar) return;
+  const pool = c.g.id === 't5' ? CHAPTERS.filter(o => o.g.id === 't5' && o.id !== c.id) : others;
+  ar.features.slice(0,3).forEach((f, i) => stmt(c.id, c.en+' — art feature', 'Which is a feature of art and architecture in “'+c.en+'”?', f, [].concat(...pool.map(o => (ARTD[o.id]||{features:[]}).features)), 'Art & architecture', c.id+'f'+i));
  });
 })();
 const chPool = id => BANK.map((q,i) => q[0] === id ? i : -1).filter(i => i >= 0);
@@ -4526,7 +4859,7 @@ function quizHTML(z, title){
  let h = '<div class="card"><div class="qhead"><span>'+esc(title)+'</span><span>'+T('Q','ప్ర')+' '+(z.i+1)+' / '+n+' · ✅ '+z.score+'</span></div>';
  if(z.end) h += '<div class="muted" id="clock"></div>';
  h += '<div class="bar"><span style="width:'+(z.i/n*100)+'%"></span></div>';
- h += '<span class="tag">'+esc(chName(q[0]))+'</span><h2 class="q">'+esc(q[1])+'</h2>';
+ h += '<span class="tag">'+esc(chName(q[0]))+'</span>'+(q[4] ? ' <span class="tag asp">'+esc(q[4])+'</span>' : '')+'<h2 class="q">'+esc(q[1])+'</h2>';
  z.order[z.i].forEach(oi => {
   let cls = 'opt';
   if(z.answered !== null){ if(oi === 0) cls += ' right'; else if(oi === z.answered) cls += ' wrong'; }
@@ -4572,9 +4905,11 @@ function todaySession(){
  const wrong = shuffle(pool.filter(i => S.wrong[i]));
  const fresh = shuffle(pool.filter(i => !S.wrong[i] && !right[i]));
  const rev = shuffle(pool.filter(i => !S.wrong[i] && right[i]));
- S.today = Object.assign(makeQuiz(wrong.concat(fresh, rev).slice(0, DAILY)), {date:d, ch});
+ S.today = Object.assign(makeQuiz(mixAspects(wrong.concat(mixAspects(fresh), rev).slice(0, DAILY))), {date:d, ch});
  save(); return S.today;
 }
+/* Spread aspects through the test so each day covers administration, society, art, culture, rulers and events */
+function mixAspects(ids){ const g = {}; ids.forEach(i => { const k = BANK[i][4] || 'General'; (g[k] = g[k] || []).push(i); }); const ks = shuffle(Object.keys(g)), out = []; while(out.length < ids.length) ks.forEach(k => { if(g[k].length) out.push(g[k].shift()); }); return out; }
 function dailyHead(ch){
  const n = chPool(ch).length, m = chMastered(ch), pos = CHAPTERS.findIndex(c => c.id === ch)+1;
  const done = CHAPTERS.filter(c => (S.chdone||{})[c.id]).length;

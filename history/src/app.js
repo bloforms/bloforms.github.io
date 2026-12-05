@@ -127,10 +127,10 @@ const CHAPTERS = []; GROUPS.forEach(g => g.ch.forEach(c => CHAPTERS.push({id:c[0
   add(own); if(out.length < 3) add(wider);
   return out.length === 3 ? out : null;
  }
- function add(ch, q, ans, own, wider, expl){
+ function add(ch, q, ans, own, wider, expl, asp){
   if(!ok(ans) || have.has(ch+'|'+q) || q.toLowerCase().includes(ans.toLowerCase())) return;
   const w = wrongs(ans, own, wider, q); if(!w) return;
-  have.add(ch+'|'+q); BANK.push([ch, q, [ans].concat(w), expl]);
+  have.add(ch+'|'+q); BANK.push([ch, q, [ans].concat(w), expl, asp]);
  }
  const col = (rows, i) => (rows||[]).map(r => r[i]).filter(Boolean);
  const uniq = (rows, i) => { const c = {}; (rows||[]).forEach(r => c[r[i]] = (c[r[i]]||0)+1); return v => c[v] === 1; };
@@ -145,24 +145,45 @@ const CHAPTERS = []; GROUPS.forEach(g => g.ch.forEach(c => CHAPTERS.push({id:c[0
    const id = c[0], t = TLD[id] || {}, a = ARTD[id] || {}, ins = (INSD[id]||[]).filter(r => ok(r[0]));
    const R = t.rulers || [], E = t.events || [], W = t.writings || [], M = (a.monuments||[]).filter(m => ok(m[0]));
    const oneNote = uniq(R, 2), oneYear = uniq(R, 0), oneDate = uniq(E, 0);
-   E.forEach(e => { if(oneDate(e[0])) add(id, 'When did this happen: “'+e[1]+'”?', e[0], col(E,0), P.yr, e[1]+' — '+e[0]+'.'); });
+   E.forEach(e => { if(oneDate(e[0])) add(id, 'When did this happen: “'+e[1]+'”?', e[0], col(E,0), P.yr, e[1]+' — '+e[0]+'.', 'Events'); });
    R.forEach(r => {
     const ex = r[1]+' ('+r[0]+')'+(r[2] ? ': '+r[2] : '')+'.';
-    if(r[2] && r[2].length >= 8 && oneNote(r[2])) add(id, 'Who is described here: “'+r[2]+'”?', r[1], col(R,1), P.who, ex);
-    if(ok(r[0]) && oneYear(r[0])) add(id, 'Who belongs to the period '+r[0]+'?', r[1], col(R,1), P.who, ex);
+    if(r[2] && r[2].length >= 8 && oneNote(r[2])) add(id, 'Who is described here: “'+r[2]+'”?', r[1], col(R,1), P.who, ex, 'Rulers');
+    if(ok(r[0]) && oneYear(r[0])) add(id, 'Who belongs to the period '+r[0]+'?', r[1], col(R,1), P.who, ex, 'Rulers');
    });
-   W.forEach(w => { if(ok(w[1]) && w[1] !== w[0]) add(id, 'Who wrote or composed “'+w[0]+'”?', w[1], col(W,1), P.au, w[0]+' — '+w[1]+(w[2] ? ' ('+w[2]+')' : '')+'.'); });
+   W.forEach(w => { if(ok(w[1]) && w[1] !== w[0]) add(id, 'Who wrote or composed “'+w[0]+'”?', w[1], col(W,1), P.au, w[0]+' — '+w[1]+(w[2] ? ' ('+w[2]+')' : '')+'.', 'Literature'); });
    M.forEach(m => {
     const ex = m[0]+', '+m[1]+' — '+m[2]+(m[3] ? '. '+m[3] : '')+'.';
-    add(id, 'Where is the '+m[0]+'?', m[1], col(M,1), P.mp, ex);
-    const mine = col(M,2); add(id, 'Which ruler, dynasty or builder is linked with the '+m[0]+'?', m[2], [], P.mb.filter(v => !mine.includes(v)), ex);
+    add(id, 'Where is the '+m[0]+'?', m[1], col(M,1), P.mp, ex, 'Art & architecture');
+    const mine = col(M,2); add(id, 'Which ruler, dynasty or builder is linked with the '+m[0]+'?', m[2], [], P.mb.filter(v => !mine.includes(v)), ex, 'Art & architecture');
    });
    ins.forEach(r => {
     const ex = r[0]+' ('+r[1]+'; '+r[2]+'): '+r[3]+'.';
-    add(id, 'Where is the '+r[0]+' found?', r[1], col(ins,1), P.ip, ex);
-    add(id, 'What does the '+r[0]+' tell us?', r[3], col(ins,3), P.it, ex);
+    add(id, 'Where is the '+r[0]+' found?', r[1], col(ins,1), P.ip, ex, 'Inscriptions');
+    add(id, 'What does the '+r[0]+' tell us?', r[3], col(ins,3), P.it, ex, 'Inscriptions');
    });
   });
+ });
+ /* Hand-written aspect questions (administration, society & economy, art, culture) */
+ ASPQ.forEach(q => { if(!have.has(q[0]+'|'+q[1])){ have.add(q[0]+'|'+q[1]); BANK.push(q); } });
+ /* Statement questions from the Life and Art notes. Wrong options come from chapters of a different era, so only one option fits. */
+ const ERA = {t1:1, t2:2, t3:3, t4:4};
+ const apEra = {'ap-geo':1,'ap-pre':1,'ap-sata':1,'ap-ikshvaku':1,'ap-postik':1,'ap-chalukya':2,'ap-kakatiya':3,'ap-reddi':3,'ap-vijay':3,'ap-qutb':3};
+ const era = c => c.g.id === 'ap' ? (apEra[c.id] || 4) : (ERA[c.g.id] || 0);
+ const LK = [['social life','Society & economy'],['the economy','Society & economy'],['administration and politics','Administration & politics'],['agriculture','Society & economy'],['trade','Society & economy'],['income and taxes','Society & economy']];
+ const okS = v => v && v.length >= 12 && v.length < 160;
+ const stmt = (id, label, q, ans, pool, asp, key) => {
+  if(!okS(ans) || have.has(id+'|'+q)) return;
+  const w = []; const seen = new Set([ans]);
+  pool.filter(okS).sort((x,y) => hash(key+x) - hash(key+y)).forEach(v => { if(w.length < 3 && !seen.has(v)){ seen.add(v); w.push(v); } });
+  if(w.length === 3){ have.add(id+'|'+q); BANK.push([id, q, [ans].concat(w), label+': '+ans, asp]); }
+ };
+ CHAPTERS.forEach(c => {
+  const e = era(c), others = CHAPTERS.filter(o => o.g.id !== 't5' && era(o) && era(o) !== e);
+  if(c.g.id !== 't5' && e && LIFE[c.id]) LK.forEach((k, i) => stmt(c.id, c.en+' — '+k[0], 'Which statement fits '+k[0]+' in “'+c.en+'”?', LIFE[c.id][i], others.map(o => (LIFE[o.id]||[])[i]), k[1], c.id+i));
+  const ar = ARTD[c.id]; if(!ar) return;
+  const pool = c.g.id === 't5' ? CHAPTERS.filter(o => o.g.id === 't5' && o.id !== c.id) : others;
+  ar.features.slice(0,3).forEach((f, i) => stmt(c.id, c.en+' — art feature', 'Which is a feature of art and architecture in “'+c.en+'”?', f, [].concat(...pool.map(o => (ARTD[o.id]||{features:[]}).features)), 'Art & architecture', c.id+'f'+i));
  });
 })();
 const chPool = id => BANK.map((q,i) => q[0] === id ? i : -1).filter(i => i >= 0);
@@ -347,7 +368,7 @@ function quizHTML(z, title){
  let h = '<div class="card"><div class="qhead"><span>'+esc(title)+'</span><span>'+T('Q','ప్ర')+' '+(z.i+1)+' / '+n+' · ✅ '+z.score+'</span></div>';
  if(z.end) h += '<div class="muted" id="clock"></div>';
  h += '<div class="bar"><span style="width:'+(z.i/n*100)+'%"></span></div>';
- h += '<span class="tag">'+esc(chName(q[0]))+'</span><h2 class="q">'+esc(q[1])+'</h2>';
+ h += '<span class="tag">'+esc(chName(q[0]))+'</span>'+(q[4] ? ' <span class="tag asp">'+esc(q[4])+'</span>' : '')+'<h2 class="q">'+esc(q[1])+'</h2>';
  z.order[z.i].forEach(oi => {
   let cls = 'opt';
   if(z.answered !== null){ if(oi === 0) cls += ' right'; else if(oi === z.answered) cls += ' wrong'; }
@@ -393,9 +414,11 @@ function todaySession(){
  const wrong = shuffle(pool.filter(i => S.wrong[i]));
  const fresh = shuffle(pool.filter(i => !S.wrong[i] && !right[i]));
  const rev = shuffle(pool.filter(i => !S.wrong[i] && right[i]));
- S.today = Object.assign(makeQuiz(wrong.concat(fresh, rev).slice(0, DAILY)), {date:d, ch});
+ S.today = Object.assign(makeQuiz(mixAspects(wrong.concat(mixAspects(fresh), rev).slice(0, DAILY))), {date:d, ch});
  save(); return S.today;
 }
+/* Spread aspects through the test so each day covers administration, society, art, culture, rulers and events */
+function mixAspects(ids){ const g = {}; ids.forEach(i => { const k = BANK[i][4] || 'General'; (g[k] = g[k] || []).push(i); }); const ks = shuffle(Object.keys(g)), out = []; while(out.length < ids.length) ks.forEach(k => { if(g[k].length) out.push(g[k].shift()); }); return out; }
 function dailyHead(ch){
  const n = chPool(ch).length, m = chMastered(ch), pos = CHAPTERS.findIndex(c => c.id === ch)+1;
  const done = CHAPTERS.filter(c => (S.chdone||{})[c.id]).length;
