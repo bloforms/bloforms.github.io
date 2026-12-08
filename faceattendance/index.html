@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Face Attendance</title>
+<meta name="theme-color" content="#0f5c4d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Attendance">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--g:#0f5c4d;--g2:#14806a;--gl:#e6f4f0;--bg:#f3f5f4;--card:#fff;--tx:#1d2724;--mu:#66736f;--line:#dfe5e3;--red:#c62828;--rl:#fdeaea;--amb:#b26a00;--al:#fff4e0;--blue:#1565c0;--bl:#e8f0fb;--r:14px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+header.top{position:sticky;top:0;z-index:20;background:var(--g);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:10px}
+header.top h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.top .sub{font-size:12px;opacity:.85;font-weight:400}
+.hbtn{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:10px;min-width:38px;height:38px;padding:0 10px;font-size:18px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:14px 14px 90px}
+.card{background:var(--card);border-radius:var(--r);padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.row{display:flex;gap:10px;align-items:center}
+.wrap{flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+.mu{color:var(--mu);font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:12px 16px;background:var(--g);color:#fff;font-weight:600;cursor:pointer;min-height:46px}
+.btn.sec{background:var(--gl);color:var(--g)}
+.btn.red{background:var(--red)}
+.btn.lite{background:#fff;color:var(--tx);border:1px solid var(--line)}
+.btn.sm{padding:7px 11px;min-height:36px;font-size:14px;border-radius:10px}
+.btn.full{width:100%}
+.btn:disabled{opacity:.5}
+.big{display:flex;align-items:center;gap:14px;width:100%;border:0;border-radius:18px;padding:18px;background:linear-gradient(135deg,var(--g),var(--g2));color:#fff;font-size:19px;font-weight:700;cursor:pointer;margin-bottom:12px;text-align:left}
+.big .ic{font-size:34px}
+.big small{display:block;font-size:13px;font-weight:400;opacity:.9}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.tile{background:#fff;border:0;border-radius:var(--r);padding:16px 10px;text-align:center;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.06);font-weight:600}
+.tile .ic{font-size:28px;display:block;margin-bottom:6px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat{background:#fff;border-radius:12px;padding:10px 6px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.stat b{display:block;font-size:22px}
+.stat span{font-size:12px;color:var(--mu)}
+label.f{display:block;margin-bottom:12px}
+label.f>span{display:block;font-size:13px;color:var(--mu);margin-bottom:4px;font-weight:600}
+input.i,select.i,textarea.i{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:#fff;min-height:46px}
+input.i:focus,select.i:focus,textarea.i:focus{outline:2px solid var(--g2);border-color:transparent}
+.pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:700;background:var(--gl);color:var(--g)}
+.pill.red{background:var(--rl);color:var(--red)}
+.pill.amb{background:var(--al);color:var(--amb)}
+.pill.blue{background:var(--bl);color:var(--blue)}
+.pill.grey{background:#eceff1;color:#546e7a}
+.list .it{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.list .it:last-child{border-bottom:0}
+.av{width:46px;height:46px;border-radius:50%;object-fit:cover;background:var(--gl);color:var(--g);display:flex;align-items:center;justify-content:center;font-weight:700;flex:none;font-size:16px}
+.av.lg{width:96px;height:96px;font-size:30px}
+.nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#fff;border-radius:10px;min-width:42px;height:40px;padding:0 10px;font-weight:700;cursor:pointer}
+.chip.on.P{background:#2e7d32;color:#fff;border-color:#2e7d32}
+.chip.on.A{background:var(--red);color:#fff;border-color:var(--red)}
+.chip.on.o{background:var(--blue);color:#fff;border-color:var(--blue)}
+.tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto}
+.tab{border:0;background:#fff;border-radius:10px;padding:10px 14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.tab.on{background:var(--g);color:#fff}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#263238;color:#fff;padding:11px 18px;border-radius:12px;z-index:100;max-width:90vw;display:none;text-align:center}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.modal .box{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.modal{align-items:center}.modal .box{border-radius:18px}}
+.modal h3{margin:0 0 12px}
+.grid-wrap{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:10px;background:#fff}
+table.g{border-collapse:collapse;font-size:12px}
+table.g th,table.g td{border:1px solid var(--line);padding:4px 5px;text-align:center;white-space:nowrap}
+table.g th{background:#eef3f1;position:sticky;top:0;z-index:2}
+table.g td.l,table.g th.l{text-align:left}
+table.g .stick{position:sticky;left:0;background:#fff;z-index:1}
+table.g th.stick{z-index:3;background:#eef3f1}
+table.g td.P{background:#e3f3e5;color:#1b5e20;font-weight:700}
+table.g td.A{background:var(--rl);color:var(--red);font-weight:700}
+table.g td.o{background:var(--bl);color:var(--blue);font-weight:700}
+table.g th.sun{color:var(--red)}
+table.g td.ed{cursor:pointer}
+/* scanner */
+#scan{position:fixed;inset:0;background:#000;z-index:50;display:flex;flex-direction:column}
+#scan .vw{position:relative;flex:1;overflow:hidden}
+#scan video,#scan canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#scan .mir{transform:scaleX(-1)}
+#scan .ring{position:absolute;left:50%;top:44%;width:62vmin;height:78vmin;transform:translate(-50%,-50%);border:4px solid rgba(255,255,255,.55);border-radius:50%;pointer-events:none;transition:border-color .2s}
+#scan .ring.ok{border-color:#4caf50}
+#scan .ring.bad{border-color:#f44336}
+#scan .bar{position:absolute;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;display:flex;gap:8px;align-items:center;background:linear-gradient(rgba(0,0,0,.6),transparent);color:#fff}
+#scan .msg{position:absolute;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));background:rgba(0,0,0,.66);color:#fff;border-radius:16px;padding:14px;text-align:center;font-size:18px;font-weight:700}
+#scan .msg small{display:block;font-size:13px;font-weight:400;opacity:.85;margin-top:3px}
+#scan .hit{position:absolute;left:12px;right:12px;top:calc(70px + env(safe-area-inset-top));background:#fff;border-radius:16px;padding:14px;display:none;align-items:center;gap:12px;box-shadow:0 6px 24px rgba(0,0,0,.3)}
+#scan .hit.show{display:flex;animation:pop .25s}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:8px}
+.dots i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.35)}
+.dots i.on{background:#4caf50}
+.foot{text-align:center;color:var(--mu);font-size:12px;margin-top:22px}
+.empty{text-align:center;color:var(--mu);padding:26px 10px}
+.warn{background:var(--al);color:#6d4300;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.sw{position:relative;width:48px;height:28px;flex:none}
+.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;background:#cfd8dc;border-radius:20px;transition:.2s}
+.sw span:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+span{background:var(--g2)}
+.sw input:checked+span:before{transform:translateX(20px)}
+.setrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.setrow:last-child{border-bottom:0}
+#printArea{display:none}
+@media print{
+  @page{size:A4 landscape;margin:8mm}
+  body{background:#fff}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block!important}
+  #printArea table{border-collapse:collapse;width:100%;font-size:8.5px}
+  #printArea th,#printArea td{border:1px solid #444;padding:2px;text-align:center}
+  #printArea td.l{text-align:left}
+  #printArea h2,#printArea h3{text-align:center;margin:2px 0}
+  #printArea .sig{display:flex;justify-content:space-between;margin-top:40px;font-size:11px;font-weight:700}
+}
+</style>
+</head>
+<body>
+<header class="top" id="hdr" style="display:none">
+  <button class="hbtn" id="backBtn" onclick="history.back()" style="display:none">←</button>
+  <h1 id="hTitle">Face Attendance</h1>
+  <span id="syncPill" class="pill" style="background:rgba(255,255,255,.18);color:#fff"></span>
+  <button class="hbtn" id="refreshBtn" title="Refresh" onclick="refreshData(true)">⟳</button>
+</header>
+<main id="app"></main>
+<div id="toast"></div>
+<div id="printArea"></div>
+
+<script>
+'use strict';
+/* ================= CONFIG ================= */
+const SB_URL='https://rdtnikmsxyejimvudzvc.supabase.co';
+const SB_KEY='sb_publishable_Qy84k0vqQTGupexO6HHlQQ_cDqrgYc0';
+const FACE_CDN='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15';
+const EXCELJS_CDN='https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+const STRICT={strict:0.42,normal:0.48,easy:0.54};
+const MON=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+const DAYS=['SUN','MON','TUE','WED','THU','FRI','SAT'];
+
+/* ================= STATE ================= */
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('Phone storage is full')}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let S=LS.get('fa_state',{token:null,me:null,settings:{},employees:[],today:null,marks:[]});
+let QUEUE=LS.get('fa_queue',[]);
+function save(){LS.set('fa_state',S)}
+function saveQ(){LS.set('fa_queue',QUEUE);updateSync()}
+const isAdmin=()=>S.me&&S.me.role==='admin';
+const todayIST=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(new Date());
+const set=()=>S.settings||{};
+const codes=()=>{const c=(set().codes||['P','A']).filter(x=>x);if(!c.includes('P'))c.unshift('P');if(!c.includes('A'))c.splice(1,0,'A');return c};
+
+/* ================= HELPERS ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function toast(m,ms=2600){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',ms)}
+function fmtDate(d){if(!d)return '';const [y,m,dd]=d.split('-');return `${dd}-${m}-${y}`}
+function fmtTime(iso){if(!iso)return '';return new Date(iso).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true,timeZone:'Asia/Kolkata'})}
+function timeHM(iso){return new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Kolkata'}).format(new Date(iso))}
+function daysIn(y,m){return new Date(Date.UTC(y,m,0)).getUTCDate()}
+function dow(y,m,d){return new Date(Date.UTC(y,m-1,d)).getUTCDay()}
+function pad(n){return String(n).padStart(2,'0')}
+function initials(n){return String(n||'?').trim().split(/\s+/).map(w=>w.replace(/[^A-Za-z]/g,'')[0]||'').join('').slice(-2).toUpperCase()||'?'}
+function avatar(e,cls=''){return e&&e.photo?`<img class="av ${cls}" src="${esc(e.photo)}" alt="">`:`<div class="av ${cls}">${esc(initials(e&&e.name))}</div>`}
+function emp(id){return S.employees.find(e=>e.id===id)}
+function activeEmps(){return S.employees.filter(e=>e.active).sort(bySno)}
+function bySno(a,b){return (a.sno??9999)-(b.sno??9999)||String(a.name).localeCompare(b.name)}
+function statusCls(s){return s==='P'?'P':s==='A'?'A':s?'o':''}
+function loadScript(src){return new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`)&&loadScript.done[src])return res();const s=document.createElement('script');s.src=src;s.onload=()=>{loadScript.done[src]=1;res()};s.onerror=()=>{s.remove();rej(new Error('Could not download. Check internet.'))};document.head.appendChild(s)})}
+loadScript.done={};
+function dist(a,b){let s=0;for(let i=0;i<a.length;i++){const d=a[i]-b[i];s+=d*d}return Math.sqrt(s)}
+const ERR={SESSION_EXPIRED:'Please log in again',ADMIN_ONLY:'Only admin can do this',WRONG_LOGIN:'Wrong mobile number or PIN',TOO_MANY_TRIES:'Too many wrong tries. Wait 15 minutes.',ADMIN_EXISTS:'Admin already set up. Please log in.',BAD_MOBILE:'Enter a 10-digit mobile number',BAD_PIN:'PIN must be 4 to 6 digits',ONLY_TODAY:'Supervisors can mark only today',BAD_CODE:'That status code is not allowed',NAME_REQUIRED:'Name is required',MOBILE_EXISTS:'This mobile number already has a login',CANNOT_DEMOTE_SELF:'You cannot remove your own admin access',CANNOT_DELETE_SELF:'You cannot delete your own login',WRONG_PIN:'Old PIN is wrong',RANGE_TOO_BIG:'Choose a smaller date range'};
+function errMsg(e){const m=String(e&&e.message||e);for(const k in ERR)if(m.includes(k))return ERR[k];if(/Failed to fetch|NetworkError|Load failed/i.test(m))return 'No internet. Try again.';return m}
+
+/* ================= API ================= */
+async function rpc(fn,args={}){
+  const r=await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args)});
+  const t=await r.text();
+  if(!r.ok){let m=t;try{m=JSON.parse(t).message||t}catch(e){}if(String(m).includes('SESSION_EXPIRED')&&fn!=='fa_login'){logoutLocal();}throw new Error(m)}
+  return t?JSON.parse(t):null;
+}
+const api=(fn,args={})=>rpc(fn,Object.assign({p_token:S.token},args));
+
+async function refreshData(showToast){
+  if(!S.token)return;
+  try{
+    await syncQueue();
+    const b=await api('fa_bootstrap');
+    Object.assign(S,{me:b.me,settings:b.settings||{},employees:b.employees||[],today:b.today,marks:b.marks||[]});
+    mergeQueueIntoMarks();save();
+    if(showToast)toast('Updated');
+    if(route.name==='home'||showToast)render();
+  }catch(e){if(showToast)toast(errMsg(e))}
+}
+function mergeQueueIntoMarks(){
+  const t=todayIST();if(S.today!==t){S.today=t;S.marks=S.marks.filter(m=>m.day===t)}
+  for(const q of QUEUE){if(q.day!==S.today)continue;
+    const i=S.marks.findIndex(m=>m.emp===q.emp&&m.day===q.day);
+    if(!q.status){if(i>=0)S.marks.splice(i,1);continue}
+    if(q.method==='face'&&i>=0&&S.marks[i].status==='P')continue;
+    const rec={emp:q.emp,day:q.day,status:q.method==='face'?'P':q.status,at:(i>=0&&S.marks[i].at&&q.status==='P')?S.marks[i].at:q.at,method:q.method,lat:q.lat,lng:q.lng,score:q.score};
+    if(i>=0)S.marks[i]=rec;else S.marks.push(rec);
+  }
+}
+function todayMark(id){return S.marks.find(m=>m.emp===id&&m.day===S.today)}
+
+let syncing=false;
+async function syncQueue(){
+  if(syncing||!QUEUE.length||!S.token)return;
+  syncing=true;updateSync();
+  try{
+    while(QUEUE.length){
+      const batch=QUEUE.slice(0,50);
+      const r=await api('fa_mark',{p_recs:batch});
+      QUEUE.splice(0,batch.length);saveQ();
+      if(r&&r.today===S.today){S.marks=r.marks||[];mergeQueueIntoMarks();save()}
+    }
+  }catch(e){
+    const m=errMsg(e);
+    if(!/internet/i.test(m)&&!/log in/i.test(m)){ // server rejected something: try one by one, drop only the bad ones
+      let bad=0;
+      for(const q of QUEUE.slice()){try{const r=await api('fa_mark',{p_recs:[q]});if(r&&r.today===S.today)S.marks=r.marks||[]}catch(x){const mm=errMsg(x);if(/internet|log in/i.test(mm))break;bad++}QUEUE.splice(QUEUE.indexOf(q),1);saveQ()}
+      mergeQueueIntoMarks();save();
+      if(bad)toast(`${bad} mark(s) were not saved: ${m}`,4500);
+    }
+  }finally{syncing=false;updateSync()}
+}
+function queueMark(rec){
+  QUEUE=QUEUE.filter(q=>!(q.emp===rec.emp&&q.day===rec.day&&!(rec.method==='face'&&q.method==='manual')));
+  QUEUE.push(rec);saveQ();
+  if(rec.day===S.today){mergeQueueIntoMarks();save()}
+  syncQueue();
+}
+function updateSync(){
+  const p=$('#syncPill');if(!p)return;
+  if(!navigator.onLine){p.textContent=QUEUE.length?`Offline · ${QUEUE.length} waiting`:'Offline';return}
+  p.textContent=syncing?'Saving…':QUEUE.length?`${QUEUE.length} waiting`:'Saved ✓';
+}
+addEventListener('online',()=>{updateSync();syncQueue()});
+addEventListener('offline',updateSync);
+setInterval(()=>{if(navigator.onLine)syncQueue()},30000);
+
+/* ================= ROUTER ================= */
+let route={name:'home',p:{}};
+function go(name,p={},replace=false){route={name,p};if(replace)history.replaceState(route,'');else history.pushState(route,'');render()}
+let skipPop=false,capResolve=null;
+addEventListener('popstate',e=>{
+  if(skipPop){skipPop=false;return}
+  if(capState||capResolve){stopCapture();const r=capResolve;capResolve=null;if(r)r(null);return}
+  if(scanState){stopScan(true);if(route.name==='home')render();return}
+  closeModal();
+  const st=e.state;route=(st&&st.name&&st.name!=='scan'&&st.name!=='cap')?st:{name:'home',p:{}};render();
+});
+
+function header(title,back){
+  $('#hdr').style.display='flex';$('#hTitle').innerHTML=title;$('#backBtn').style.display=back?'':'none';updateSync();
+}
+function render(){
+  const app=$('#app');
+  if(!S.token){$('#hdr').style.display='none';return viewLogin(app)}
+  const v={home:viewHome,manual:viewManual,reports:viewReports,employees:viewEmployees,empForm:viewEmpForm,users:viewUsers,settings:viewSettings,help:viewHelp,account:viewAccount}[route.name]||viewHome;
+  if(['employees','empForm','users','settings'].includes(route.name)&&!isAdmin())return viewHome(app);
+  v(app);window.scrollTo(0,0);
+}
+
+/* ================= MODAL ================= */
+function modal(html,onOpen){closeModal();const m=document.createElement('div');m.className='modal';m.id='modal';m.innerHTML=`<div class="box">${html}</div>`;m.addEventListener('click',e=>{if(e.target===m)closeModal()});document.body.appendChild(m);if(onOpen)onOpen(m);return m}
+function closeModal(){const m=$('#modal');if(m)m.remove()}
+function ask(title,text,okText='OK',danger=false){return new Promise(res=>{modal(`<h3>${esc(title)}</h3><p>${esc(text)}</p><div class="row"><button class="btn lite grow" id="mNo">Cancel</button><button class="btn ${danger?'red':''} grow" id="mOk">${esc(okText)}</button></div>`,m=>{m.querySelector('#mNo').onclick=()=>{closeModal();res(false)};m.querySelector('#mOk').onclick=()=>{closeModal();res(true)}})})}
+
+/* ================= LOGIN ================= */
+async function viewLogin(app){
+  app.innerHTML=`<div style="max-width:420px;margin:7vh auto 0">
+   <div style="text-align:center;margin-bottom:18px"><img src="icon-192.png" width="76" height="76" style="border-radius:18px" alt=""><h2 style="margin:10px 0 2px">Face Attendance</h2><div class="mu">Staff attendance with face check</div></div>
+   <div class="card" id="loginCard">
+    <label class="f"><span>Mobile number</span><input class="i" id="lMob" inputmode="numeric" maxlength="10" autocomplete="username" placeholder="10-digit mobile"></label>
+    <label class="f"><span>PIN</span><input class="i" id="lPin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" placeholder="4 to 6 digits"></label>
+    <button class="btn full" id="lGo">Log in</button>
+    <div id="setupBox" style="display:none;margin-top:14px" class="warn">No admin yet. <a href="#" id="setupLink"><b>Set up the admin login</b></a> (first time only).</div>
+   </div>
+   ${installCard()}
+   <div class="foot">Designed by Sivananda Pujari</div></div>`;
+  $('#lGo').onclick=async()=>{
+    const mob=$('#lMob').value.trim(),pin=$('#lPin').value.trim();
+    if(!/^\d{10}$/.test(mob))return toast(ERR.BAD_MOBILE);if(!/^\d{4,6}$/.test(pin))return toast(ERR.BAD_PIN);
+    $('#lGo').disabled=true;$('#lGo').textContent='Please wait…';
+    try{const r=await rpc('fa_login',{p_mobile:mob,p_pin:pin});await afterLogin(r)}catch(e){toast(errMsg(e))}
+    $('#lGo')&&($('#lGo').disabled=false,$('#lGo').textContent='Log in');
+  };
+  $('#lPin').onkeydown=e=>{if(e.key==='Enter')$('#lGo').click()};
+  bindInstall();
+  try{if(await rpc('fa_setup_needed'))$('#setupBox').style.display='block'}catch(e){}
+  const sl=$('#setupLink');if(sl)sl.onclick=e=>{e.preventDefault();setupForm()};
+}
+function setupForm(){
+  $('#loginCard').innerHTML=`<h3 style="margin-top:0">Set up admin</h3><p class="mu">The admin adds employees, takes face photos, gives logins to supervisors and prepares reports.</p>
+   <label class="f"><span>Admin name</span><input class="i" id="sName"></label>
+   <label class="f"><span>Mobile number</span><input class="i" id="sMob" inputmode="numeric" maxlength="10"></label>
+   <label class="f"><span>New PIN (4–6 digits)</span><input class="i" id="sPin" type="password" inputmode="numeric" maxlength="6"></label>
+   <label class="f"><span>Repeat PIN</span><input class="i" id="sPin2" type="password" inputmode="numeric" maxlength="6"></label>
+   <button class="btn full" id="sGo">Create admin</button>`;
+  $('#sGo').onclick=async()=>{
+    const n=$('#sName').value.trim(),m=$('#sMob').value.trim(),p=$('#sPin').value.trim();
+    if(!n)return toast('Enter the admin name');if(!/^\d{10}$/.test(m))return toast(ERR.BAD_MOBILE);if(!/^\d{4,6}$/.test(p))return toast(ERR.BAD_PIN);if(p!==$('#sPin2').value.trim())return toast('PINs do not match');
+    try{const r=await rpc('fa_setup',{p_mobile:m,p_name:n,p_pin:p});await afterLogin(r);toast('Admin created. Next: add employees.')}catch(e){toast(errMsg(e))}
+  };
+}
+async function afterLogin(r){
+  S={token:r.token,me:r.me,settings:{},employees:[],today:todayIST(),marks:[]};save();
+  await refreshData(false);go('home',{},true);
+}
+function logoutLocal(){S={token:null,me:null,settings:{},employees:[],today:null,marks:[]};save();route={name:'home',p:{}};render()}
+async function logout(){
+  if(QUEUE.length&&!(await ask('Unsaved marks',`${QUEUE.length} attendance marks are not saved to the server yet (no internet). If you log out they will be lost.`,'Log out anyway',true)))return;
+  try{await api('fa_logout')}catch(e){}
+  QUEUE=[];saveQ();logoutLocal();
+}
+
+/* ================= INSTALL ================= */
+let deferredPrompt=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;const c=$('#installCard');if(c)c.style.display='block'});
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+function installCard(){if(standalone())return '';return `<div class="card" id="installCard"><div class="row"><div style="font-size:28px">📲</div><div class="grow"><b>Install app</b><div class="mu">Add to your home screen for quick daily use.</div></div><button class="btn sm" id="instBtn">Install</button></div></div>`}
+function bindInstall(){const b=$('#instBtn');if(!b)return;b.onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;const c=$('#installCard');if(c)c.remove()}else{modal(`<h3>Install on your phone</h3><p><b>Android (Chrome):</b> tap the ⋮ menu → <b>Add to Home screen</b> / <b>Install app</b>.</p><p><b>iPhone (Safari):</b> tap the Share button → <b>Add to Home Screen</b>.</p><button class="btn full" onclick="closeModal()">OK</button>`)}}}
+
+/* ================= HOME ================= */
+function viewHome(app){
+  header(`${esc(set().unit||'Face Attendance')}<div class="sub">${fmtDate(S.today||todayIST())} · ${esc(S.me.name)} (${S.me.role==='admin'?'Admin':'Supervisor'})</div>`,false);
+  mergeQueueIntoMarks();
+  const act=activeEmps(),marks=S.marks.filter(m=>m.day===S.today);
+  const p=marks.filter(m=>m.status==='P'&&emp(m.emp)?.active).length,a=marks.filter(m=>m.status==='A'&&emp(m.emp)?.active).length;
+  const other=marks.filter(m=>m.status!=='P'&&m.status!=='A'&&emp(m.emp)?.active).length;
+  const nm=act.length-p-a-other;
+  const noFace=act.filter(e=>!(e.faces&&e.faces.length)).length;
+  app.innerHTML=`
+  ${!act.length?`<div class="warn">${isAdmin()?'Start by adding your employees and taking their face photos.':'The admin has not added employees yet.'}</div>`:''}
+  ${isAdmin()&&act.length&&noFace?`<div class="warn">${noFace} employee(s) have no face photo yet. They can only be marked by hand. <a href="#" onclick="go('employees',{filter:'noface'});return false"><b>Add photos</b></a></div>`:''}
+  <div class="stats" style="margin-bottom:12px">
+   <div class="stat"><b>${act.length}</b><span>Staff</span></div>
+   <div class="stat"><b style="color:#2e7d32">${p}</b><span>Present</span></div>
+   <div class="stat"><b style="color:var(--red)">${a}</b><span>Absent${other?` · ${other} other`:''}</span></div>
+   <div class="stat"><b style="color:var(--amb)">${Math.max(nm,0)}</b><span>Not marked</span></div>
+  </div>
+  <button class="big" onclick="startScan()"><span class="ic">🙂</span><span>Take attendance<small>Face check with the camera</small></span></button>
+  <div class="tiles">
+   <button class="tile" onclick="go('manual')"><span class="ic">✍️</span>Mark by hand</button>
+   <button class="tile" onclick="go('reports',{tab:'daily'})"><span class="ic">📋</span>Today's report</button>
+   <button class="tile" onclick="go('reports',{tab:'month'})"><span class="ic">📅</span>Monthly register</button>
+   <button class="tile" onclick="go('reports',{tab:'person'})"><span class="ic">👤</span>Employee report</button>
+   ${isAdmin()?`
+   <button class="tile" onclick="go('employees')"><span class="ic">👥</span>Employees</button>
+   <button class="tile" onclick="go('users')"><span class="ic">🔑</span>Logins</button>
+   <button class="tile" onclick="go('settings')"><span class="ic">⚙️</span>Settings</button>`:''}
+   <button class="tile" onclick="go('account')"><span class="ic">🙍</span>My account</button>
+   <button class="tile" onclick="go('help')"><span class="ic">❓</span>How to use</button>
+  </div>
+  <div style="margin-top:12px">${installCard()}</div>
+  <div class="foot">Designed by Sivananda Pujari</div>`;
+  bindInstall();
+}
+
+/* ================= FACE ENGINE ================= */
+let faceReady=null;
+function loadFace(){
+  if(faceReady)return faceReady;
+  faceReady=(async()=>{
+    await loadScript(FACE_CDN+'/dist/face-api.js');
+    try{await faceapi.tf.setBackend('webgl')}catch(e){}
+    await faceapi.tf.ready();
+    const M=FACE_CDN+'/model';
+    await Promise.all([faceapi.nets.tinyFaceDetector.loadFromUri(M),faceapi.nets.faceLandmark68Net.loadFromUri(M),faceapi.nets.faceRecognitionNet.loadFromUri(M)]);
+  })();
+  faceReady.catch(()=>{faceReady=null});
+  return faceReady;
+}
+const detOpts=()=>new faceapi.TinyFaceDetectorOptions({inputSize:320,scoreThreshold:0.5});
+let camFacing=LS.get('fa_cam','user');
+async function openCamera(video){
+  const st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:camFacing,width:{ideal:640},height:{ideal:480}}});
+  video.srcObject=st;video.setAttribute('playsinline','');video.muted=true;await video.play();
+  return st;
+}
+function stopStream(st){if(st)st.getTracks().forEach(t=>t.stop())}
+function earOf(p){const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);return (d(p[1],p[5])+d(p[2],p[4]))/(2*d(p[0],p[3]))}
+function liveMetrics(lm){
+  const pts=lm.positions;const le=pts.slice(36,42),re=pts.slice(42,48);
+  const ear=(earOf(le)+earOf(re))/2;
+  const l=pts[36],r=pts[45],n=pts[30];
+  const yaw=(n.x-l.x)/((r.x-l.x)||1);
+  return {ear,yaw};
+}
+function camErr(e){const n=e&&e.name;if(n==='NotAllowedError')return 'Camera permission denied. Allow camera for this site in phone settings.';if(n==='NotFoundError')return 'No camera found on this device.';return errMsg(e)}
+
+/* ================= SCANNER (attendance) ================= */
+let scanState=null;
+async function startScan(){
+  if(!activeEmps().length)return toast('No employees yet');
+  const withFace=activeEmps().filter(e=>e.faces&&e.faces.length);
+  if(!withFace.length)return toast(isAdmin()?'Take face photos in Employees first':'No face photos saved yet. Ask admin.');
+  history.pushState({name:'scan'},'');
+  const div=document.createElement('div');div.id='scan';
+  div.innerHTML=`<div class="vw"><video id="sv" ${camFacing==='user'?'class="mir"':''}></video><div class="ring" id="ring"></div>
+   <div class="bar"><button class="hbtn" onclick="history.back()">✕</button><div class="grow"><b>Take attendance</b><div style="font-size:12px;opacity:.85" id="sCount"></div></div><button class="hbtn" id="flipBtn" title="Switch camera">🔄</button></div>
+   <div class="hit" id="hit"></div>
+   <div class="msg" id="smsg">Starting camera…<small>First time needs internet to download the face engine (about 7 MB)</small></div></div>`;
+  document.body.appendChild(div);
+  scanState={on:true,stream:null,track:null,votes:[],cool:{},pos:null,watch:null};
+  $('#flipBtn').onclick=async()=>{camFacing=camFacing==='user'?'environment':'user';LS.set('fa_cam',camFacing);const v=$('#sv');v.className=camFacing==='user'?'mir':'';if(!scanState)return;stopStream(scanState.stream);try{const st=await openCamera(v);if(scanState)scanState.stream=st;else stopStream(st)}catch(e){setMsg('Camera problem',camErr(e))}};
+  updateScanCount();
+  if(set().location!==false&&navigator.geolocation){
+    try{scanState.watch=navigator.geolocation.watchPosition(p=>{if(scanState)scanState.pos={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy}},()=>{},{enableHighAccuracy:true,maximumAge:30000,timeout:20000})}catch(e){}
+  }
+  try{
+    const v=$('#sv');
+    const [st]=await Promise.all([openCamera(v),loadFace()]);
+    if(!scanState||!scanState.on){stopStream(st);return}
+    scanState.stream=st;scanLoop(v);
+  }catch(e){setMsg('Could not start',camErr(e))}
+}
+function stopScan(keepHistory){
+  if(!scanState)return;scanState.on=false;stopStream(scanState.stream);
+  if(scanState.watch!=null)navigator.geolocation.clearWatch(scanState.watch);
+  scanState=null;const d=$('#scan');if(d)d.remove();
+  if(!keepHistory&&route.name==='home')render();
+}
+function setMsg(t,s=''){const m=$('#smsg');if(m)m.innerHTML=`${esc(t)}${s?`<small>${esc(s)}</small>`:''}`}
+function ring(c){const r=$('#ring');if(r)r.className='ring '+(c||'')}
+function updateScanCount(){const c=$('#sCount');if(!c)return;const act=activeEmps();const p=act.filter(e=>todayMark(e.id)?.status==='P').length;c.textContent=`${p} of ${act.length} present today`}
+function geoCheck(){
+  const g=set().geofence;if(!g||!g.lat||set().location===false)return {ok:true};
+  const pos=scanState&&scanState.pos;if(!pos)return {ok:true,unknown:true};
+  const R=6371000,toR=x=>x*Math.PI/180;const dLa=toR(pos.lat-g.lat),dLo=toR(pos.lng-g.lng);
+  const a=Math.sin(dLa/2)**2+Math.cos(toR(g.lat))*Math.cos(toR(pos.lat))*Math.sin(dLo/2)**2;
+  const d=2*R*Math.asin(Math.sqrt(a));
+  return {ok:d<=(g.radius||200)+Math.min(pos.acc||0,100),d:Math.round(d)};
+}
+function matchFace(desc){
+  let best=null,bd=9,second=9;
+  for(const e of activeEmps()){
+    if(!e.faces||!e.faces.length)continue;
+    let d=9;for(const f of e.faces)d=Math.min(d,dist(desc,f));
+    if(d<bd){second=bd;bd=d;best=e}else if(d<second)second=d;
+  }
+  return {emp:best,d:bd,second};
+}
+async function scanLoop(v){
+  const th=STRICT[set().strict]||STRICT.normal;
+  const needLive=set().liveness!==false;
+  let live={baseEar:0,minEar:9,yMin:9,yMax:-9,frames:0,passed:!needLive,lost:0};
+  const resetLive=()=>{live={baseEar:0,minEar:9,yMin:9,yMax:-9,frames:0,passed:!needLive,lost:0};scanState&&(scanState.votes=[])};
+  setMsg('Look at the camera');
+  while(scanState&&scanState.on){
+    if(scanState.pause){await sleep(150);continue}
+    let r=null;
+    try{
+      r=live.passed?await faceapi.detectSingleFace(v,detOpts()).withFaceLandmarks().withFaceDescriptor()
+                   :await faceapi.detectSingleFace(v,detOpts()).withFaceLandmarks();
+    }catch(e){await sleep(300);continue}
+    if(!scanState||!scanState.on)break;
+    if(!r){live.lost++;if(live.lost>6)resetLive();ring('');setMsg('Look at the camera','Keep your face inside the circle');await sleep(80);continue}
+    live.lost=0;
+    const box=r.detection.box,vw=v.videoWidth||640;
+    if(box.width<vw*0.2){ring('');setMsg('Come closer');resetLive();await sleep(80);continue}
+    if(!live.passed){
+      const {ear,yaw}=liveMetrics(r.landmarks);live.frames++;
+      live.baseEar=Math.max(live.baseEar*0.98,ear);live.minEar=Math.min(live.minEar,ear);
+      live.yMin=Math.min(live.yMin,yaw);live.yMax=Math.max(live.yMax,yaw);
+      const blink=live.baseEar>0.18&&ear<live.baseEar*0.72&&live.frames>2;
+      const turn=live.yMax-live.yMin>0.16;
+      if(blink||turn){live.passed=true;ring('ok');setMsg('Checking…');continue}
+      ring('');setMsg('Blink your eyes','or turn your head slightly left and right');
+      continue;
+    }
+    if(!r.descriptor)continue;
+    const m=matchFace(r.descriptor);
+    if(!m.emp||m.d>th||(m.second-m.d<0.03&&m.second<th+0.06)){
+      scanState.votes=[];ring('bad');setMsg('Face not recognised','Come closer, face the light, or use Mark by hand');await sleep(250);continue;
+    }
+    scanState.votes.push(m.emp.id);if(scanState.votes.length>3)scanState.votes.shift();
+    const n=scanState.votes.filter(x=>x===m.emp.id).length;
+    if(n<2){continue}
+    // confirmed
+    const e=m.emp;scanState.votes=[];
+    if(scanState.cool[e.id]&&Date.now()-scanState.cool[e.id]<6000){await sleep(200);continue}
+    scanState.cool[e.id]=Date.now();
+    const g=geoCheck();
+    if(!g.ok){showHit(e,'bad',`You are ${g.d} m away from the unit. Attendance not marked.`);beep(false);await holdThenNext();resetLive();continue}
+    const ex=todayMark(e.id);
+    if(ex&&ex.status==='P'){showHit(e,'info',`Already marked present at ${fmtTime(ex.at)}`);beep(true);await holdThenNext();resetLive();continue}
+    const pos=scanState.pos;
+    queueMark({emp:e.id,day:todayIST(),status:'P',method:'face',at:new Date().toISOString(),lat:pos?pos.lat:null,lng:pos?pos.lng:null,score:Math.round((1-m.d)*100)/100});
+    showHit(e,'ok',`Present ✓  ${fmtTime(new Date().toISOString())}${g.unknown&&set().geofence?' · location not found':''}`);beep(true);
+    updateScanCount();await holdThenNext();resetLive();
+  }
+}
+async function holdThenNext(){scanState&&(scanState.pause=true);setMsg('Next person please','Step away, then the next person looks at the camera');await sleep(2200);const h=$('#hit');if(h)h.classList.remove('show');ring('');if(scanState)scanState.pause=false}
+function showHit(e,kind,text){
+  const h=$('#hit');if(!h)return;
+  const col=kind==='ok'?'#2e7d32':kind==='bad'?'#c62828':'#1565c0';
+  h.innerHTML=`${avatar(e,'lg')}<div class="grow"><div style="font-size:20px;font-weight:800">${esc(e.name)}</div><div class="mu">${esc(e.designation||'')}${e.emp_id?' · ID '+esc(e.emp_id):''}</div><div style="color:${col};font-weight:800;margin-top:4px">${esc(text)}</div></div>`;
+  h.classList.add('show');ring(kind==='ok'?'ok':kind==='bad'?'bad':'');
+  if(navigator.vibrate)navigator.vibrate(kind==='ok'?120:[80,60,80]);
+}
+let actx=null;
+function beep(ok){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=ok?880:300;g.gain.value=.12;o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+(ok?.15:.35))}catch(e){}}
+
+/* ================= FACE CAPTURE (admin) ================= */
+let capState=null;
+function stopCapture(){if(!capState)return;capState.on=false;stopStream(capState.stream);capState=null;const d=$('#scan');if(d)d.remove()}
+function captureFace(empName){
+  return new Promise(async resolve=>{
+    history.pushState({name:'cap'},'');
+    const div=document.createElement('div');div.id='scan';
+    div.innerHTML=`<div class="vw"><video id="cv" ${camFacing==='user'?'class="mir"':''}></video><div class="ring" id="ring"></div>
+     <div class="bar"><button class="hbtn" id="capX">✕</button><div class="grow"><b>Face photos</b><div style="font-size:12px;opacity:.85">${esc(empName||'')}</div></div><button class="hbtn" id="flipBtn">🔄</button></div>
+     <div class="msg" id="smsg">Starting camera…<small>First time needs internet to download the face engine</small></div></div>`;
+    document.body.appendChild(div);
+    const steps=[['Look straight at the camera',''],['Look straight',''],['Turn your face slightly LEFT',''],['Turn your face slightly RIGHT',''],['Look straight and smile a little','']];
+    capState={on:true,stream:null};
+    capResolve=resolve;
+    const finish=res=>{stopCapture();capResolve=null;if(history.state&&history.state.name==='cap'){skipPop=true;history.back()}resolve(res)};
+    $('#capX').onclick=()=>finish(null);
+    $('#flipBtn').onclick=()=>{camFacing=camFacing==='user'?'environment':'user';LS.set('fa_cam',camFacing);const v=$('#cv');v.className=camFacing==='user'?'mir':'';stopStream(capState.stream);openCamera(v).then(s=>{if(capState)capState.stream=s}).catch(e=>setMsg('Camera problem',camErr(e)))};
+    try{
+      const v=$('#cv');
+      const [st]=await Promise.all([openCamera(v),loadFace()]);
+      if(!capState){stopStream(st);return}
+      capState.stream=st;
+      const descs=[];let photo=null;let i=0;let lastAt=0;
+      while(capState&&capState.on&&i<steps.length){
+        const dots=steps.map((_,k)=>`<i class="${k<i?'on':''}"></i>`).join('');
+        const r=await faceapi.detectSingleFace(v,new faceapi.TinyFaceDetectorOptions({inputSize:416,scoreThreshold:0.5})).withFaceLandmarks().withFaceDescriptor();
+        if(!capState)break;
+        const m=$('#smsg');
+        if(!r){ring('');m.innerHTML=`${esc(steps[i][0])}<small>No face seen</small><div class="dots">${dots}</div>`;await sleep(100);continue}
+        const vw=v.videoWidth||640;
+        if(r.detection.box.width<vw*0.25){ring('');m.innerHTML=`Come closer<small>${esc(steps[i][0])}</small><div class="dots">${dots}</div>`;await sleep(100);continue}
+        if(r.detection.score<0.7){ring('');m.innerHTML=`Need more light<small>${esc(steps[i][0])}</small><div class="dots">${dots}</div>`;await sleep(100);continue}
+        const {yaw}=liveMetrics(r.landmarks);
+        const want=i===2?'side':i===3?'side':'front';
+        const sideOk=Math.abs(yaw-0.5)>0.07,frontOk=Math.abs(yaw-0.5)<0.12;
+        if((want==='front'&&!frontOk)||(want==='side'&&!sideOk)||Date.now()-lastAt<800){ring('');m.innerHTML=`${esc(steps[i][0])}<div class="dots">${dots}</div>`;await sleep(80);continue}
+        descs.push(Array.from(r.descriptor).map(x=>Math.round(x*10000)/10000));lastAt=Date.now();
+        if(!photo)photo=cropFace(v,r.detection.box);
+        i++;ring('ok');if(navigator.vibrate)navigator.vibrate(60);beep(true);
+        m.innerHTML=`Photo ${i} of ${steps.length} taken ✓<div class="dots">${steps.map((_,k)=>`<i class="${k<i?'on':''}"></i>`).join('')}</div>`;
+        await sleep(500);
+      }
+      if(descs.length===steps.length)finish({faces:descs,photo});
+    }catch(e){setMsg('Could not start',camErr(e))}
+  });
+}
+function cropFace(v,box){
+  const c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d');
+  const s=Math.max(box.width,box.height)*1.6,cx=box.x+box.width/2,cy=box.y+box.height/2;
+  x.drawImage(v,cx-s/2,cy-s/2,s,s,0,0,160,160);
+  return c.toDataURL('image/jpeg',0.72);
+}
+async function facesFromFiles(files){
+  await loadFace();
+  const descs=[];let photo=null;
+  for(const f of files){
+    const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(f)});
+    const c=document.createElement('canvas');const sc=Math.min(1,900/Math.max(img.width,img.height));c.width=img.width*sc;c.height=img.height*sc;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    const r=await faceapi.detectSingleFace(c,new faceapi.TinyFaceDetectorOptions({inputSize:512,scoreThreshold:0.4})).withFaceLandmarks().withFaceDescriptor();
+    if(r){descs.push(Array.from(r.descriptor).map(x=>Math.round(x*10000)/10000));if(!photo)photo=cropFace(c,r.detection.box)}
+  }
+  return {faces:descs,photo};
+}
+
+/* ================= MANUAL MARKING ================= */
+async function viewManual(app){
+  header('Mark by hand',true);
+  const today=todayIST();const day=isAdmin()?(route.p.day||today):today;
+  app.innerHTML=`<div class="card"><div class="row wrap"><label class="f grow" style="margin:0"><span>Date</span><input class="i" type="date" id="mDay" value="${day}" max="${today}" ${isAdmin()?'':'disabled'}></label></div>
+   ${isAdmin()?'':'<div class="mu" style="margin-top:6px">Supervisors can mark only today. Admin can correct other days.</div>'}</div>
+   <div class="card"><input class="i" id="mSearch" placeholder="Search name or ID"></div>
+   <div class="card list" id="mList"><div class="empty">Loading…</div></div>
+   <div class="row" style="gap:8px"><button class="btn sec grow" id="allA">Mark all unmarked Absent</button><button class="btn lite grow" id="allP">Mark all unmarked Present</button></div>`;
+  $('#mDay').onchange=e=>{route.p.day=e.target.value;history.replaceState(route,'');viewManual(app)};
+  let recs={};
+  if(day===S.today){mergeQueueIntoMarks();S.marks.forEach(m=>recs[m.emp]=m)}
+  else{try{(await api('fa_range',{p_from:day,p_to:day})).forEach(m=>recs[m.emp]=m);QUEUE.filter(q=>q.day===day).forEach(q=>{if(q.status)recs[q.emp]=q;else delete recs[q.emp]})}catch(e){$('#mList').innerHTML=`<div class="empty">${esc(errMsg(e))}</div>`;return}}
+  const list=S.employees.filter(e=>(e.active||(e.left_date&&e.left_date>day)||recs[e.id])&&(!e.join_date||e.join_date<=day)).sort(bySno);
+  const cs=codes();
+  const draw=()=>{
+    const q=($('#mSearch').value||'').toLowerCase();
+    const rows=list.filter(e=>!q||e.name.toLowerCase().includes(q)||String(e.emp_id||'').includes(q));
+    $('#mList').innerHTML=rows.length?rows.map(e=>{const r=recs[e.id];const st=r&&r.status;
+      return `<div class="it">${avatar(e)}<div class="grow"><div class="nm">${esc(e.sno??'')}. ${esc(e.name)}</div><div class="mu">${esc(e.designation||'')}${r&&r.status==='P'&&r.at?` · ${fmtTime(r.at)}`:''}${r&&r.method==='face'?' · face':''}</div>
+       <div class="chips" style="margin-top:6px">${cs.slice(0,2).map(c=>`<button class="chip ${st===c?'on '+statusCls(c):''}" data-e="${e.id}" data-s="${esc(c)}">${esc(c)}</button>`).join('')}
+       <select class="chip ${st&&st!=='P'&&st!=='A'?'on o':''}" data-e="${e.id}" data-sel="1"><option value="">${st&&st!=='P'&&st!=='A'?esc(st):'More…'}</option>${cs.slice(2).map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')}<option value="__clear">Clear</option></select></div></div></div>`}).join(''):'<div class="empty">No employees</div>';
+  };
+  const setSt=(id,s)=>{
+    const rec={emp:id,day,status:s||'',method:'manual',at:new Date().toISOString(),lat:null,lng:null};
+    if(s)recs[id]=Object.assign({},recs[id],rec,{status:s});else delete recs[id];
+    queueMark(rec);draw();
+  };
+  draw();
+  $('#mSearch').oninput=draw;
+  $('#mList').onclick=e=>{const b=e.target.closest('button[data-e]');if(!b)return;const id=b.dataset.e,s=b.dataset.s;setSt(id,recs[id]&&recs[id].status===s?'':s)};
+  $('#mList').onchange=e=>{const t=e.target;if(!t.dataset.sel)return;const v=t.value;if(!v)return;setSt(t.dataset.e,v==='__clear'?'':v)};
+  const bulk=async s=>{const un=list.filter(e=>!recs[e.id]&&e.active!==false);if(!un.length)return toast('Everyone is already marked');
+    if(!(await ask('Confirm',`Mark ${un.length} unmarked employee(s) as ${s==='A'?'Absent':'Present'} for ${fmtDate(day)}?`,'Yes, mark')))return;
+    un.forEach(e=>{const rec={emp:e.id,day,status:s,method:'manual',at:new Date().toISOString(),lat:null,lng:null};recs[e.id]=rec;QUEUE=QUEUE.filter(q=>!(q.emp===e.id&&q.day===day));QUEUE.push(rec)});
+    saveQ();if(day===S.today){mergeQueueIntoMarks();save()}syncQueue();draw();toast('Done')};
+  $('#allA').onclick=()=>bulk('A');$('#allP').onclick=()=>bulk('P');
+}
+
+/* ================= REPORTS ================= */
+function monthEmps(y,m,recMap){
+  const first=`${y}-${pad(m)}-01`,last=`${y}-${pad(m)}-${pad(daysIn(y,m))}`;
+  return S.employees.filter(e=>(!e.join_date||e.join_date<=last)&&(e.active||(e.left_date&&e.left_date>=first)||(recMap&&recMap[e.id]))).sort((a,b)=>(b.active-a.active)||bySno(a,b));
+}
+async function fetchMonth(y,m){
+  const from=`${y}-${pad(m)}-01`,to=`${y}-${pad(m)}-${pad(daysIn(y,m))}`;
+  const recs=await api('fa_range',{p_from:from,p_to:to});
+  const map={};recs.forEach(r=>{(map[r.emp]=map[r.emp]||{})[+r.day.slice(8)]=r});
+  QUEUE.filter(q=>q.day>=from&&q.day<=to).forEach(q=>{const d=+q.day.slice(8);map[q.emp]=map[q.emp]||{};if(q.status)map[q.emp][d]=Object.assign({},map[q.emp][d],q,{status:q.method==='face'?'P':q.status});else delete map[q.emp][d]});
+  return map;
+}
+function viewReports(app){
+  header('Reports',true);
+  const tab=route.p.tab||'daily';
+  app.innerHTML=`<div class="tabs">${[['daily','Daily'],['month','Monthly register'],['person','Employee']].map(([k,l])=>`<button class="tab ${tab===k?'on':''}" data-t="${k}">${l}</button>`).join('')}</div><div id="rep"></div>`;
+  app.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{route.p.tab=b.dataset.t;history.replaceState(route,'');viewReports(app)});
+  ({daily:repDaily,month:repMonth,person:repPerson})[tab]($('#rep'));
+}
+async function repDaily(el){
+  const today=todayIST();const day=route.p.day||today;
+  el.innerHTML=`<div class="card"><label class="f" style="margin:0"><span>Date</span><input class="i" type="date" id="dDay" value="${day}" max="${today}"></label></div><div id="dOut"><div class="empty">Loading…</div></div>`;
+  $('#dDay').onchange=e=>{route.p.day=e.target.value;history.replaceState(route,'');repDaily(el)};
+  let recs={};
+  try{
+    if(day===S.today){mergeQueueIntoMarks();S.marks.forEach(m=>recs[m.emp]=m)}
+    else{const y=+day.slice(0,4),m=+day.slice(5,7);const mp=await fetchMonth(y,m);for(const id in mp)if(mp[id][+day.slice(8)])recs[id]=mp[id][+day.slice(8)]}
+  }catch(e){$('#dOut').innerHTML=`<div class="empty">${esc(errMsg(e))}</div>`;return}
+  const list=S.employees.filter(e=>(e.active||(e.left_date&&e.left_date>day)||recs[e.id])&&(!e.join_date||e.join_date<=day)).sort(bySno);
+  const late=set().late_after||'';
+  const P=list.filter(e=>recs[e.id]?.status==='P'),A=list.filter(e=>recs[e.id]?.status==='A'),O=list.filter(e=>recs[e.id]&&!['P','A'].includes(recs[e.id].status)),N=list.filter(e=>!recs[e.id]);
+  const isLate=r=>late&&r&&r.status==='P'&&r.at&&timeHM(r.at)>late;
+  const sec=(t,arr,cls)=>arr.length?`<div class="card"><b>${t} (${arr.length})</b><div class="list">${arr.map(e=>{const r=recs[e.id];return `<div class="it">${avatar(e)}<div class="grow"><div class="nm">${esc(e.name)}</div><div class="mu">${esc(e.designation||'')}${e.emp_id?' · ID '+esc(e.emp_id):''}</div></div><div style="text-align:right">${r?`<span class="pill ${cls}">${esc(r.status)}</span>`:''}${r&&r.status==='P'&&r.at?`<div class="mu">${fmtTime(r.at)}${isLate(r)?' <span class="pill amb">Late</span>':''}</div>`:''}${r&&r.method?`<div class="mu">${r.method==='face'?'Face':'By hand'}${r.lat?` · <a href="https://maps.google.com/?q=${r.lat},${r.lng}" target="_blank" rel="noopener">map</a>`:''}</div>`:''}</div></div>`}).join('')}</div></div>`:'';
+  $('#dOut').innerHTML=`<div class="stats" style="margin-bottom:12px"><div class="stat"><b>${list.length}</b><span>Staff</span></div><div class="stat"><b style="color:#2e7d32">${P.length}</b><span>Present</span></div><div class="stat"><b style="color:var(--red)">${A.length}</b><span>Absent</span></div><div class="stat"><b style="color:var(--amb)">${N.length}</b><span>Not marked</span></div></div>
+   <div class="row" style="margin-bottom:12px;gap:8px"><button class="btn grow" id="waBtn">Share on WhatsApp</button><button class="btn lite" id="dPrint">🖨️ Print</button></div>
+   ${sec('Present',P,'')}${sec('Absent',A,'red')}${sec('Other',O,'blue')}${sec('Not marked',N,'grey')}`;
+  const text=()=>{let t=`*${set().agency||'Attendance'}*\nUnit: ${set().unit||''}\nDate: ${fmtDate(day)}\nPresent: ${P.length} / ${list.length}\nAbsent: ${A.length}${O.length?`\nOther: ${O.length}`:''}${N.length?`\nNot marked: ${N.length}`:''}`;
+    if(A.length)t+=`\n\n*Absent:*\n`+A.map((e,i)=>`${i+1}. ${e.name}`).join('\n');
+    if(O.length)t+=`\n\n*Other:*\n`+O.map((e,i)=>`${i+1}. ${e.name} (${recs[e.id].status})`).join('\n');
+    if(N.length)t+=`\n\n*Not marked:*\n`+N.map((e,i)=>`${i+1}. ${e.name}`).join('\n');return t};
+  $('#waBtn').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(text()),'_blank');
+  $('#dPrint').onclick=()=>{
+    $('#printArea').innerHTML=`<h2>${esc(set().agency||'')}</h2><h3>Daily attendance · ${esc(set().unit||'')} · ${fmtDate(day)}</h3><p style="text-align:center">Present ${P.length} / ${list.length} · Absent ${A.length} · Not marked ${N.length}</p>
+    <table><tr><th>S/No</th><th>Name</th><th>Designation</th><th>Emp ID</th><th>Status</th><th>Time</th><th>How</th></tr>${list.map(e=>{const r=recs[e.id];return `<tr><td>${esc(e.sno??'')}</td><td class="l">${esc(e.name)}</td><td class="l">${esc(e.designation||'')}</td><td>${esc(e.emp_id||'')}</td><td>${esc(r?.status||'')}</td><td>${r&&r.status==='P'&&r.at?fmtTime(r.at):''}</td><td>${r?.method==='face'?'Face':r?'Hand':''}</td></tr>`}).join('')}</table>${sigHtml()}`;
+    window.print();
+  };
+}
+function sigHtml(){return `<div class="sig">${(set().signatures||[]).map(s=>`<span>${esc(s)}</span>`).join('')}</div>`}
+async function repMonth(el){
+  const now=todayIST();const ym=route.p.ym||now.slice(0,7);const [y,m]=ym.split('-').map(Number);const N=daysIn(y,m);
+  el.innerHTML=`<div class="card"><div class="row wrap"><label class="f grow" style="margin:0"><span>Month</span><input class="i" type="month" id="mon" value="${ym}" max="${now.slice(0,7)}"></label></div>
+   <div class="row wrap" style="margin-top:10px;gap:8px"><button class="btn grow" id="xl">⬇️ Excel</button><button class="btn lite grow" id="pr">🖨️ Print / PDF</button><button class="btn lite grow" id="blank">Blank form</button></div>
+   ${isAdmin()?'<div class="mu" style="margin-top:8px">Tap any box to change it.</div>':''}</div><div id="mOut"><div class="empty">Loading…</div></div>`;
+  $('#mon').onchange=e=>{if(!e.target.value)return;route.p.ym=e.target.value;history.replaceState(route,'');repMonth(el)};
+  let map;try{map=await fetchMonth(y,m)}catch(e){$('#mOut').innerHTML=`<div class="empty">${esc(errMsg(e))}</div>`;return}
+  const emps=monthEmps(y,m,map);
+  const draw=()=>{
+    const daily=Array(N+1).fill(0);
+    const body=emps.map((e,i)=>{let p=0,a=0;const cells=[];for(let d=1;d<=N;d++){const s=map[e.id]?.[d]?.status||'';if(s==='P'){p++;daily[d]++}if(s==='A')a++;cells.push(`<td class="${statusCls(s)} ${isAdmin()?'ed':''}" data-e="${e.id}" data-d="${d}">${esc(s)}</td>`)}
+      return `<tr><td class="l stick">${i+1}. ${esc(e.name)}${e.active?'':' <span class="pill grey">left</span>'}<div class="mu" style="font-size:11px">${esc(e.designation||'')}${e.emp_id?' · '+esc(e.emp_id):''}</div></td>${cells.join('')}<td>${N}</td><td><b>${p}</b></td><td><b>${a}</b></td></tr>`}).join('');
+    $('#mOut').innerHTML=emps.length?`<div class="grid-wrap"><table class="g"><thead><tr><th class="l stick">Name</th>${Array.from({length:N},(_,k)=>{const w=dow(y,m,k+1);return `<th class="${w===0?'sun':''}">${pad(k+1)}<br>${DAYS[w].slice(0,2)}</th>`}).join('')}<th>Days</th><th>P</th><th>A</th></tr></thead><tbody>${body}
+      <tr><td class="l stick"><b>Present daily</b></td>${Array.from({length:N},(_,k)=>`<td><b>${daily[k+1]}</b></td>`).join('')}<td></td><td><b>${daily.reduce((s,x)=>s+x,0)}</b></td><td></td></tr></tbody></table></div>`:'<div class="empty">No employees for this month</div>';
+  };
+  draw();
+  if(isAdmin())$('#mOut').onclick=e=>{const td=e.target.closest('td.ed');if(!td)return;const id=td.dataset.e,d=+td.dataset.d;const day=`${y}-${pad(m)}-${pad(d)}`;if(day>now)return toast('Future date');
+    const cur=map[id]?.[d]?.status||'';const em=emp(id);
+    modal(`<h3>${esc(em.name)}</h3><p class="mu">${fmtDate(day)} (${DAYS[dow(y,m,d)]})${map[id]?.[d]?.at&&cur==='P'?' · '+fmtTime(map[id][d].at):''}</p><div class="chips">${codes().map(c=>`<button class="chip ${cur===c?'on '+statusCls(c):''}" data-s="${esc(c)}">${esc(c)}</button>`).join('')}<button class="chip" data-s="">Clear</button></div>`,mo=>{
+      mo.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const s=b.dataset.s;const rec={emp:id,day,status:s,method:'manual',at:new Date().toISOString(),lat:null,lng:null};
+        map[id]=map[id]||{};if(s)map[id][d]=rec;else delete map[id][d];queueMark(rec);closeModal();draw()})})};
+  $('#xl').onclick=()=>exportExcel(y,m,emps,map,false).catch(e=>toast(errMsg(e)));
+  $('#blank').onclick=()=>exportExcel(y,m,emps,map,true).catch(e=>toast(errMsg(e)));
+  $('#pr').onclick=()=>printMonth(y,m,emps,map);
+}
+function printMonth(y,m,emps,map){
+  const N=daysIn(y,m);const daily=Array(N+1).fill(0);
+  const rows=emps.map((e,i)=>{let p=0,a=0;const c=[];for(let d=1;d<=N;d++){const s=map[e.id]?.[d]?.status||'';if(s==='P'){p++;daily[d]++}if(s==='A')a++;c.push(`<td>${esc(s)}</td>`)}return `<tr><td>${i+1}</td><td class="l">${esc(e.designation||'')}</td><td class="l">${esc(e.name)}</td><td>${esc(e.emp_id||'')}</td>${c.join('')}<td>${N}</td><td>${p}</td><td>${a}</td></tr>`}).join('');
+  $('#printArea').innerHTML=`<h2>ATTENDANCE SHEET- ${esc(set().agency||'')}</h2><h3>UNIT : ${esc(set().unit||'')} &nbsp; MONTH : ${MON[m-1]}-${y} &nbsp; 01-${pad(m)}-${y} TO ${pad(N)}-${pad(m)}-${y}</h3>
+   <table><tr><th>S/NO</th><th>DESIGNATION</th><th>NAME</th><th>EMP ID</th>${Array.from({length:N},(_,k)=>`<th>${pad(k+1)}<br>${DAYS[dow(y,m,k+1)]}</th>`).join('')}<th>Total Days</th><th>Present</th><th>Absent</th></tr>${rows}
+   <tr><td></td><td colspan="3" class="l"><b>Number present daily</b></td>${Array.from({length:N},(_,k)=>`<td>${daily[k+1]}</td>`).join('')}<td></td><td>${daily.reduce((s,x)=>s+x,0)}</td><td></td></tr></table>${sigHtml()}`;
+  window.print();
+}
+async function repPerson(el){
+  const list=S.employees.slice().sort((a,b)=>(b.active-a.active)||bySno(a,b));
+  const now=todayIST();const ym=route.p.ym||now.slice(0,7);const id=route.p.emp||(list[0]&&list[0].id);
+  el.innerHTML=`<div class="card"><label class="f"><span>Employee</span><select class="i" id="pEmp">${list.map(e=>`<option value="${e.id}" ${e.id===id?'selected':''}>${esc(e.sno??'')}. ${esc(e.name)}${e.active?'':' (left)'}</option>`).join('')}</select></label>
+   <label class="f" style="margin:0"><span>Month</span><input class="i" type="month" id="pMon" value="${ym}" max="${now.slice(0,7)}"></label></div><div id="pOut"></div>`;
+  if(!id){$('#pOut').innerHTML='<div class="empty">No employees</div>';return}
+  $('#pEmp').onchange=e=>{route.p.emp=e.target.value;history.replaceState(route,'');repPerson(el)};
+  $('#pMon').onchange=e=>{if(!e.target.value)return;route.p.ym=e.target.value;history.replaceState(route,'');repPerson(el)};
+  const [y,m]=ym.split('-').map(Number);const N=daysIn(y,m);
+  $('#pOut').innerHTML='<div class="empty">Loading…</div>';
+  let map;try{map=await fetchMonth(y,m)}catch(e){$('#pOut').innerHTML=`<div class="empty">${esc(errMsg(e))}</div>`;return}
+  const r=map[id]||{};const e=emp(id);const cnt={};for(const d in r)cnt[r[d].status]=(cnt[r[d].status]||0)+1;
+  const first=dow(y,m,1);let cells='';for(let k=0;k<first;k++)cells+='<div></div>';
+  for(let d=1;d<=N;d++){const x=r[d];const s=x?.status||'';const bg=s==='P'?'#e3f3e5':s==='A'?'var(--rl)':s?'var(--bl)':'#f5f7f6';const fg=s==='P'?'#1b5e20':s==='A'?'var(--red)':s?'var(--blue)':'var(--mu)';
+    cells+=`<div style="background:${bg};border-radius:8px;padding:5px 2px;text-align:center;min-height:52px"><div style="font-size:11px;color:var(--mu)">${d}</div><div style="font-weight:800;color:${fg}">${esc(s)||'·'}</div><div style="font-size:10px">${x&&s==='P'&&x.at?timeHM(x.at):''}</div></div>`}
+  $('#pOut').innerHTML=`<div class="card"><div class="row">${avatar(e,'lg')}<div class="grow"><div class="nm" style="font-size:18px">${esc(e.name)}</div><div class="mu">${esc(e.designation||'')}${e.emp_id?' · ID '+esc(e.emp_id):''}${e.mobile?' · '+esc(e.mobile):''}</div><div style="margin-top:6px" class="chips">${Object.keys(cnt).sort().map(k=>`<span class="pill ${k==='P'?'':k==='A'?'red':'blue'}">${esc(k)}: ${cnt[k]}</span>`).join('')||'<span class="mu">No marks this month</span>'}</div></div></div></div>
+   <div class="card"><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-size:13px">${DAYS.map(d=>`<div style="text-align:center;font-weight:700;font-size:11px;color:var(--mu)">${d}</div>`).join('')}${cells}</div></div>`;
+}
+
+/* ================= EXCEL ================= */
+async function exportExcel(y,m,emps,map,blank){
+  toast('Preparing Excel…');
+  await loadScript(EXCELJS_CDN);
+  const N=daysIn(y,m),st=set();
+  const wb=new ExcelJS.Workbook();wb.creator='Face Attendance';
+  const ws=wb.addWorksheet(`${MON[m-1].slice(0,3)} ${String(y).slice(2)}`,{pageSetup:{orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:.25,right:.25,top:.4,bottom:.4,header:.2,footer:.2}}});
+  const C0=5,CT=C0+N,CP=CT+1,CA=CT+2;
+  const thin={style:'thin'},B={top:thin,left:thin,bottom:thin,right:thin};
+  const F=(o={})=>Object.assign({name:'Arial',size:9},o);
+  const fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}});
+  ws.getColumn(1).width=5;ws.getColumn(2).width=15;ws.getColumn(3).width=24;ws.getColumn(4).width=8;
+  for(let c=C0;c<=CT-1;c++)ws.getColumn(c).width=4.2;ws.getColumn(CT).width=7;ws.getColumn(CP).width=7.5;ws.getColumn(CA).width=7.5;
+  ws.mergeCells(1,1,1,CA);const t=ws.getCell(1,1);t.value=`ATTENDANCE SHEET- ${st.agency||''}`;t.font=F({size:14,bold:true});t.alignment={horizontal:'center'};t.fill=fill('FFFFFF00');
+  ws.mergeCells(2,1,2,CA);const u=ws.getCell(2,1);u.value=`UNIT : -${st.unit||''}          MONTH :- ${MON[m-1]}-${y}          01-${pad(m)}-${y} TO ${pad(N)}-${pad(m)}-${y}`;u.font=F({size:11,bold:true});u.alignment={horizontal:'center'};
+  ws.getRow(1).height=22;ws.getRow(2).height=18;
+  const h1=3,h2=4;
+  [['S/NO',1],['DESIGNATION',2],['NAME',3],['EMP ID',4]].forEach(([v,c])=>{ws.mergeCells(h1,c,h2,c);const x=ws.getCell(h1,c);x.value=v;});
+  for(let d=1;d<=N;d++){ws.getCell(h1,C0+d-1).value=pad(d);ws.getCell(h2,C0+d-1).value=DAYS[dow(y,m,d)];}
+  ws.mergeCells(h1,CT,h1,CA);ws.getCell(h1,CT).value='SUMMARY';ws.getCell(h2,CT).value='Total Days';ws.getCell(h2,CP).value='Present';ws.getCell(h2,CA).value='Absent';
+  for(const r of [h1,h2])for(let c=1;c<=CA;c++){const x=ws.getCell(r,c);x.font=F({bold:true,color:{argb:(c>=C0&&c<CT&&dow(y,m,c-C0+1)===0)?'FFC00000':'FF000000'}});x.alignment={horizontal:'center',vertical:'middle',wrapText:true,textRotation:(r===h2&&c>=C0&&c<CT)?90:0};x.border=B;x.fill=fill('FFB7E1CD')}
+  ws.getRow(h2).height=34;
+  let r=h2+1;const daily=Array(N+1).fill(0);const byDes={};
+  emps.forEach((e,i)=>{
+    const row=ws.getRow(r);let p=0,a=0;
+    row.getCell(1).value=i+1;row.getCell(2).value=e.designation||'';row.getCell(3).value=e.name;row.getCell(4).value=e.emp_id&&/^\d+$/.test(e.emp_id)?Number(e.emp_id):(e.emp_id||'');
+    for(let d=1;d<=N;d++){const s=blank?'':(map[e.id]?.[d]?.status||'');const x=row.getCell(C0+d-1);x.value=s;if(s==='P'){p++;daily[d]++;x.font=F({color:{argb:'FF1B5E20'},bold:true})}else if(s==='A'){a++;x.font=F({color:{argb:'FFC00000'},bold:true})}}
+    row.getCell(CT).value=N;row.getCell(CP).value=blank?'':p;row.getCell(CA).value=blank?'':a;
+    const k=e.designation||'Other';byDes[k]=byDes[k]||{n:0,p:0};byDes[k].n++;byDes[k].p+=p;
+    for(let c=1;c<=CA;c++){const x=ws.getCell(r,c);x.border=B;if(!x.font||!x.font.bold)x.font=F();x.alignment={horizontal:(c===2||c===3)?'left':'center',vertical:'middle'}}
+    ws.getCell(r,2).fill=fill('FF92D050');ws.getCell(r,3).fill=fill('FFFFC000');
+    row.height=16;r++;
+  });
+  const dr=ws.getRow(r);ws.mergeCells(r,1,r,4);dr.getCell(1).value='Number present Daily';
+  for(let d=1;d<=N;d++)dr.getCell(C0+d-1).value=blank?'':daily[d];
+  dr.getCell(CT).value=N*emps.length;dr.getCell(CP).value=blank?'':daily.reduce((s,x)=>s+x,0);
+  for(let c=1;c<=CA;c++){const x=ws.getCell(r,c);x.border=B;x.font=F({bold:true});x.alignment={horizontal:c===1?'left':'center'}}
+  r+=2;
+  const des=Object.keys(byDes);
+  des.forEach(k=>{ws.mergeCells(r,C0+10,r,CT-1);const x=ws.getCell(r,C0+10);x.value=`Total ${k} working days`;x.font=F({bold:true});x.alignment={horizontal:'right'};const v=ws.getCell(r,CT);v.value=blank?'':byDes[k].p;v.border=B;v.font=F({bold:true});v.alignment={horizontal:'center'};r++});
+  ws.mergeCells(r,C0+10,r,CT-1);ws.getCell(r,C0+10).value='Total working days';ws.getCell(r,C0+10).font=F({bold:true});ws.getCell(r,C0+10).alignment={horizontal:'right'};const tv=ws.getCell(r,CT);tv.value=blank?'':daily.reduce((s,x)=>s+x,0);tv.border=B;tv.font=F({bold:true});tv.alignment={horizontal:'center'};
+  r+=4;
+  const sig=st.signatures||[];const step=Math.max(1,Math.floor(CA/Math.max(sig.length,1)));
+  sig.forEach((s,i)=>{const c=Math.min(1+i*step+(i?2:1),CA);const x=ws.getCell(r,c);x.value=s;x.font=F({bold:true})});
+  // summary sheet
+  const s2=wb.addWorksheet('Summary');
+  s2.getColumn(1).width=7;s2.getColumn(2).width=22;s2.getColumn(3).width=16;s2.getColumn(4).width=16;
+  s2.mergeCells('A1:D1');s2.getCell('A1').value=st.agency||'';s2.getCell('A1').font=F({size:13,bold:true});s2.getCell('A1').alignment={horizontal:'center'};
+  s2.mergeCells('A2:D2');s2.getCell('A2').value=`Summary for the month of ${MON[m-1]}-${y}  ·  Unit: ${st.unit||''}`;s2.getCell('A2').font=F({size:11,bold:true});s2.getCell('A2').alignment={horizontal:'center'};
+  const hdr=['S.No','Rank','No of Persons','No of Duties'];hdr.forEach((h,i)=>{const x=s2.getCell(4,i+1);x.value=h;x.font=F({bold:true});x.border=B;x.fill=fill('FFB7E1CD');x.alignment={horizontal:'center'}});
+  let rr=5,tn=0,tp=0;des.forEach((k,i)=>{const vals=[i+1,k,byDes[k].n,blank?'':byDes[k].p];vals.forEach((v,j)=>{const x=s2.getCell(rr,j+1);x.value=v;x.border=B;x.font=F();x.alignment={horizontal:j===1?'left':'center'}});tn+=byDes[k].n;tp+=byDes[k].p;rr++});
+  ['','Total',tn,blank?'':tp].forEach((v,j)=>{const x=s2.getCell(rr,j+1);x.value=v;x.border=B;x.font=F({bold:true});x.alignment={horizontal:j===1?'left':'center'}});
+  rr+=4;sig.forEach((s,i)=>{const x=s2.getCell(rr+(i>1?3:0),(i%2)*2+1);x.value=s;x.font=F({bold:true})});
+  const buf=await wb.xlsx.writeBuffer();
+  const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`Attendance ${MON[m-1].slice(0,3)}-${y}${blank?' blank':''}.xlsx`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+  toast('Excel downloaded');
+}
+
+/* ================= EMPLOYEES ================= */
+function viewEmployees(app){
+  header('Employees',true);
+  const f=route.p.filter||'active';
+  const all=S.employees.slice().sort(bySno);
+  const counts={active:all.filter(e=>e.active).length,noface:all.filter(e=>e.active&&!(e.faces&&e.faces.length)).length,left:all.filter(e=>!e.active).length};
+  app.innerHTML=`<div class="row" style="gap:8px;margin-bottom:12px"><button class="btn grow" onclick="go('empForm',{})">➕ Add employee</button><button class="btn sec" id="bulkBtn">Add many</button></div>
+   <div class="tabs">${[['active','Working'],['noface','No face photo'],['left','Removed']].map(([k,l])=>`<button class="tab ${f===k?'on':''}" data-f="${k}">${l} (${counts[k]})</button>`).join('')}</div>
+   <div class="card"><input class="i" id="eSearch" placeholder="Search name, ID or mobile"></div>
+   <div class="card list" id="eList"></div>
+   ${f==='active'&&counts.active>1?'<div class="mu" style="text-align:center">Use ▲ ▼ to change the order (S/No) in reports.</div>':''}`;
+  app.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{route.p.filter=b.dataset.f;history.replaceState(route,'');viewEmployees(app)});
+  $('#bulkBtn').onclick=bulkAdd;
+  const draw=()=>{
+    const q=($('#eSearch').value||'').toLowerCase();
+    const rows=all.filter(e=>(f==='active'?e.active:f==='left'?!e.active:e.active&&!(e.faces&&e.faces.length))&&(!q||e.name.toLowerCase().includes(q)||String(e.emp_id||'').includes(q)||String(e.mobile||'').includes(q)));
+    $('#eList').innerHTML=rows.length?rows.map((e,i)=>`<div class="it">${avatar(e)}<div class="grow" data-open="${e.id}" style="cursor:pointer"><div class="nm">${esc(e.sno??'')}. ${esc(e.name)}</div><div class="mu">${esc(e.designation||'')}${e.emp_id?' · ID '+esc(e.emp_id):''}</div>
+      <div style="margin-top:3px">${e.faces&&e.faces.length?`<span class="pill">Face ✓</span>`:`<span class="pill amb">No face</span>`}${e.active?'':` <span class="pill grey">Removed ${fmtDate(e.left_date)}</span>`}</div></div>
+      ${f==='active'&&!q?`<div style="display:flex;flex-direction:column;gap:4px"><button class="chip" data-up="${i}" ${i===0?'disabled':''}>▲</button><button class="chip" data-dn="${i}" ${i===rows.length-1?'disabled':''}>▼</button></div>`:''}</div>`).join(''):'<div class="empty">Nobody here</div>';
+    $('#eList').onclick=async ev=>{
+      const o=ev.target.closest('[data-open]');if(o)return go('empForm',{id:o.dataset.open});
+      const up=ev.target.closest('[data-up]'),dn=ev.target.closest('[data-dn]');if(!up&&!dn)return;
+      const list=all.filter(e=>e.active);const i=+(up?up.dataset.up:dn.dataset.dn),j=up?i-1:i+1;[list[i],list[j]]=[list[j],list[i]];
+      list.forEach((e,k)=>e.sno=k+1);all.sort(bySno);draw();
+      clearTimeout(viewEmployees.t);viewEmployees.t=setTimeout(async()=>{try{await api('fa_reorder',{p_ids:list.map(e=>e.id)});save()}catch(e){toast(errMsg(e))}},900);
+    };
+  };
+  draw();$('#eSearch').oninput=draw;
+}
+function bulkAdd(){
+  const ds=set().designations||[];
+  modal(`<h3>Add many employees</h3><p class="mu">One person per line: <b>Name, Designation, Emp ID</b>. Designation and ID are optional. You can paste from Excel too.</p>
+   <textarea class="i" id="bulkT" rows="9" placeholder="S. BASAVARAJU, S/Supervisor, 357&#10;B LALU SWAMY, Security Guard, 363"></textarea>
+   <label class="f" style="margin-top:10px"><span>Designation when not given</span><select class="i" id="bulkD">${ds.map((d,i)=>`<option ${i===ds.length-1?'selected':''}>${esc(d)}</option>`).join('')}<option value="">(none)</option></select></label>
+   <div class="row"><button class="btn lite grow" onclick="closeModal()">Cancel</button><button class="btn grow" id="bulkGo">Add</button></div>`,mo=>{
+    mo.querySelector('#bulkGo').onclick=async()=>{
+      const lines=mo.querySelector('#bulkT').value.split(/\n/).map(l=>l.trim()).filter(Boolean);if(!lines.length)return toast('Type at least one name');
+      const defD=mo.querySelector('#bulkD').value;const btn=mo.querySelector('#bulkGo');btn.disabled=true;
+      let n=0;try{for(const l of lines){const p=l.split(/\t|,/).map(x=>x.trim());if(!p[0])continue;const e=await api('fa_save_employee',{p:{name:p[0],designation:p[1]||defD,emp_id:p[2]||''}});S.employees.push(e);n++;btn.textContent=`Adding ${n}/${lines.length}…`}}catch(e){toast(errMsg(e))}
+      save();closeModal();toast(`${n} employee(s) added. Now take their face photos.`);render();
+    };
+  });
+}
+function viewEmpForm(app){
+  const id=route.p.id;const e=id?emp(id):null;if(id&&!e)return go('employees',{},true);
+  header(e?'Edit employee':'Add employee',true);
+  const ds=set().designations||[];const draft={faces:e?.faces||[],photo:e?.photo||null,changedFace:false};
+  const desOpts=ds.includes(e?.designation)||!e?.designation?ds:[...ds,e.designation];
+  app.innerHTML=`<div class="card" style="text-align:center"><div id="fPhoto" style="display:flex;justify-content:center"></div><div id="fFaceInfo" class="mu" style="margin:8px 0"></div>
+    <div class="row wrap" style="justify-content:center;gap:8px"><button class="btn" id="capBtn">📷 Take face photos</button><label class="btn lite" style="cursor:pointer">🖼️ From gallery<input type="file" id="galIn" accept="image/*" multiple hidden></label></div>
+    <div id="clearFace" style="margin-top:8px"></div></div>
+   <div class="card">
+    <label class="f"><span>Full name *</span><input class="i" id="fName" value="${esc(e?.name||'')}" style="text-transform:uppercase"></label>
+    <div class="row" style="gap:10px"><label class="f grow"><span>S/No (order)</span><input class="i" id="fSno" inputmode="numeric" value="${esc(e?.sno??'')}" placeholder="auto"></label><label class="f grow"><span>Emp ID</span><input class="i" id="fId" value="${esc(e?.emp_id||'')}"></label></div>
+    <label class="f"><span>Designation</span><select class="i" id="fDes">${desOpts.map(d=>`<option ${d===e?.designation?'selected':''}>${esc(d)}</option>`).join('')}<option value="__new">+ New designation…</option></select></label>
+    <label class="f"><span>Mobile</span><input class="i" id="fMob" inputmode="numeric" maxlength="10" value="${esc(e?.mobile||'')}"></label>
+    <label class="f"><span>Joining date</span><input class="i" type="date" id="fJoin" value="${esc(e?.join_date||'')}"></label>
+    <label class="setrow" style="border:0;padding:4px 0"><div class="grow"><b>Consent taken</b><div class="mu">The employee agreed that their face photo is used for attendance.</div></div><span class="sw"><input type="checkbox" id="fCons" ${e?.consent?'checked':''}><span></span></span></label>
+   </div>
+   <button class="btn full" id="fSave">Save</button>
+   ${e?`<div class="card" style="margin-top:12px"><b>Remove employee</b><div class="mu" style="margin:4px 0 10px">${e.active?'"Remove" hides them from attendance but keeps old records in reports.':'This employee was removed on '+fmtDate(e.left_date)+'.'}</div>
+     <div class="row" style="gap:8px">${e.active?'<button class="btn sec grow" id="fRem">Remove (left job)</button>':'<button class="btn sec grow" id="fRes">Bring back</button>'}<button class="btn red grow" id="fDel">Delete fully</button></div></div>`:''}`;
+  const drawFace=()=>{$('#fPhoto').innerHTML=avatar({name:$('#fName')?.value||e?.name||'',photo:draft.photo},'lg');
+    $('#fFaceInfo').innerHTML=draft.faces.length?`<span class="pill">Face saved ✓ (${draft.faces.length} photos)</span>${draft.changedFace?' <span class="pill amb">not saved yet</span>':''}`:'<span class="pill amb">No face photo yet</span>';
+    $('#clearFace').innerHTML=draft.faces.length?'<a href="#" id="clrF" class="mu">Remove face photos</a>':'';const c=$('#clrF');if(c)c.onclick=ev=>{ev.preventDefault();draft.faces=[];draft.photo=null;draft.changedFace=true;drawFace()}};
+  drawFace();
+  $('#fDes').onchange=ev=>{if(ev.target.value!=='__new')return;const n=prompt('New designation name');if(n&&n.trim()){const o=document.createElement('option');o.textContent=n.trim();o.selected=true;ev.target.insertBefore(o,ev.target.lastElementChild);api('fa_save_settings',{p:{designations:[...ds,n.trim()]}}).then(s=>{S.settings=s;save()}).catch(()=>{})}else ev.target.selectedIndex=0};
+  const needConsent=()=>{if(!$('#fCons').checked){toast('First tick "Consent taken"');$('#fCons').closest('label').scrollIntoView({behavior:'smooth',block:'center'});return true}return false};
+  const dupCheck=res=>{const others=S.employees.filter(x=>x.id!==id&&x.faces&&x.faces.length);let best=null,bd=9;for(const o of others)for(const f of o.faces)for(const d of res.faces){const v=dist(d,f);if(v<bd){bd=v;best=o}}return bd<0.42?best:null};
+  const useRes=async res=>{if(!res||!res.faces.length)return toast('No face found. Try again with good light.');const dup=dupCheck(res);if(dup&&!(await ask('Looks like another employee',`This face looks like ${dup.name}. Save it for ${$('#fName').value||'this employee'} anyway?`,'Yes, save')))return;
+    draft.faces=res.faces;draft.photo=res.photo||draft.photo;draft.changedFace=true;drawFace();toast('Face ready. Tap Save.')};
+  $('#capBtn').onclick=async()=>{if(needConsent())return;const res=await captureFace($('#fName').value);if(res)useRes(res)};
+  $('#galIn').onchange=async ev=>{const fs=[...ev.target.files];ev.target.value='';if(!fs.length||needConsent())return;toast('Reading photos…',6000);try{useRes(await facesFromFiles(fs))}catch(er){toast(errMsg(er))}};
+  $('#fSave').onclick=async()=>{
+    const name=$('#fName').value.trim();if(!name)return toast('Enter the name');
+    const mob=$('#fMob').value.trim();if(mob&&!/^\d{10}$/.test(mob))return toast('Mobile must be 10 digits');
+    const p={id:id||'',name,sno:$('#fSno').value.trim(),emp_id:$('#fId').value.trim(),designation:$('#fDes').value==='__new'?'':$('#fDes').value,mobile:mob,join_date:$('#fJoin').value,consent:$('#fCons').checked};
+    if(draft.changedFace||!id){p.faces=draft.faces;p.photo=draft.photo}
+    if(p.faces&&p.faces.length&&!p.consent)return toast('Tick "Consent taken" to save a face photo');
+    $('#fSave').disabled=true;$('#fSave').textContent='Saving…';
+    try{const r=await api('fa_save_employee',{p});const i=S.employees.findIndex(x=>x.id===r.id);if(i>=0)S.employees[i]=r;else S.employees.push(r);save();toast('Saved');history.back()}
+    catch(er){toast(errMsg(er));$('#fSave').disabled=false;$('#fSave').textContent='Save'}
+  };
+  const act=async(mode,msg,okT,danger)=>{if(!(await ask('Please confirm',msg,okT,danger)))return;try{await api('fa_remove_employee',{p_id:id,p_mode:mode});if(mode==='delete')S.employees=S.employees.filter(x=>x.id!==id);else{const x=emp(id);x.active=mode==='restore';x.left_date=mode==='restore'?null:todayIST()}save();toast('Done');history.back()}catch(er){toast(errMsg(er))}};
+  if(e){const r1=$('#fRem'),r2=$('#fRes');if(r1)r1.onclick=()=>act('inactive',`Remove ${e.name} from today? Old attendance stays in reports.`,'Remove');if(r2)r2.onclick=()=>act('restore',`Bring ${e.name} back to working staff?`,'Bring back');
+    $('#fDel').onclick=()=>act('delete',`Delete ${e.name} fully? ALL their attendance records will also be deleted. This cannot be undone.`,'Delete fully',true)}
+}
+
+/* ================= USERS ================= */
+async function viewUsers(app){
+  header('Logins',true);
+  app.innerHTML=`<button class="btn full" id="uAdd" style="margin-bottom:12px">➕ Add login</button><div class="card list" id="uList"><div class="empty">Loading…</div></div>
+   <div class="mu" style="text-align:center">Supervisor: takes attendance, marks today by hand, sees and downloads reports.<br>Admin: everything, including employees, face photos, logins, settings and correcting old days.</div>`;
+  let users=[];
+  const draw=()=>{$('#uList').innerHTML=users.map(u=>`<div class="it"><div class="av">${esc(initials(u.name))}</div><div class="grow" data-u="${u.id}" style="cursor:pointer"><div class="nm">${esc(u.name)} ${u.id===S.me.id?'<span class="pill blue">You</span>':''}</div><div class="mu">${esc(u.mobile)} · ${u.role==='admin'?'Admin':'Supervisor'} ${u.active?'':'· <b style="color:var(--red)">Blocked</b>'}</div></div><button class="btn sm lite" data-u="${u.id}">Edit</button></div>`).join('')||'<div class="empty">No logins</div>'};
+  const load=async()=>{try{users=await api('fa_list_users');draw()}catch(e){$('#uList').innerHTML=`<div class="empty">${esc(errMsg(e))}</div>`}};
+  const edit=u=>{modal(`<h3>${u?'Edit login':'Add login'}</h3>
+    <label class="f"><span>Name</span><input class="i" id="uN" value="${esc(u?.name||'')}"></label>
+    <label class="f"><span>Mobile number (used to log in)</span><input class="i" id="uM" inputmode="numeric" maxlength="10" value="${esc(u?.mobile||'')}"></label>
+    <label class="f"><span>Role</span><select class="i" id="uR"><option value="supervisor" ${u?.role==='supervisor'?'selected':''}>Supervisor</option><option value="admin" ${u?.role==='admin'?'selected':''}>Admin</option></select></label>
+    <label class="f"><span>${u?'New PIN (leave empty to keep old PIN)':'PIN (4–6 digits)'}</span><input class="i" id="uP" inputmode="numeric" maxlength="6"></label>
+    ${u?`<label class="setrow" style="border:0"><div class="grow"><b>Allowed to log in</b></div><span class="sw"><input type="checkbox" id="uA" ${u.active?'checked':''}><span></span></span></label>`:''}
+    <div class="row"><button class="btn lite grow" onclick="closeModal()">Cancel</button><button class="btn grow" id="uS">Save</button></div>
+    ${u&&u.id!==S.me.id?'<button class="btn red full" style="margin-top:10px" id="uD">Delete login</button>':''}
+    <p class="mu">Tell the person their mobile number and PIN. They can change the PIN in "My account".</p>`,mo=>{
+    mo.querySelector('#uS').onclick=async()=>{const p={id:u?.id||'',name:mo.querySelector('#uN').value.trim(),mobile:mo.querySelector('#uM').value.trim(),role:mo.querySelector('#uR').value,pin:mo.querySelector('#uP').value.trim(),active:u?mo.querySelector('#uA').checked:true};
+      if(!p.name)return toast('Enter the name');try{await api('fa_save_user',{p});closeModal();toast('Saved');load()}catch(e){toast(errMsg(e))}};
+    const d=mo.querySelector('#uD');if(d)d.onclick=async()=>{closeModal();if(!(await ask('Delete login',`Delete login of ${u.name}?`,'Delete',true)))return;try{await api('fa_delete_user',{p_id:u.id});toast('Deleted');load()}catch(e){toast(errMsg(e))}};
+  })};
+  $('#uAdd').onclick=()=>edit(null);
+  $('#uList').onclick=e=>{const b=e.target.closest('[data-u]');if(b)edit(users.find(x=>x.id===b.dataset.u))};
+  load();
+}
+
+/* ================= SETTINGS ================= */
+function viewSettings(app){
+  header('Settings',true);
+  const s=Object.assign({},set());
+  const sig=(s.signatures||[]).concat(['','','','']).slice(0,4);
+  app.innerHTML=`<div class="card"><b>Office details (shown on reports)</b>
+    <label class="f" style="margin-top:10px"><span>Agency / office name</span><input class="i" id="sAg" value="${esc(s.agency||'')}"></label>
+    <label class="f"><span>Unit / place name</span><input class="i" id="sUn" value="${esc(s.unit||'')}"></label>
+    <label class="f"><span>Designations (one per line)</span><textarea class="i" id="sDs" rows="3">${esc((s.designations||[]).join('\n'))}</textarea></label>
+    <label class="f"><span>Status codes (one per line; P = Present and A = Absent are always there)</span><textarea class="i" id="sCd" rows="4">${esc((s.codes||[]).join('\n'))}</textarea></label>
+    <label class="f"><span>Signature names at the bottom of reports (up to 4)</span>${sig.map((x,i)=>`<input class="i" id="sSg${i}" value="${esc(x)}" style="margin-bottom:6px">`).join('')}</label>
+   </div>
+   <div class="card"><b>Face check</b>
+    <label class="f" style="margin-top:10px"><span>How strict should face matching be?</span><select class="i" id="sSt"><option value="strict" ${s.strict==='strict'?'selected':''}>Strict (safest, may need 2 tries)</option><option value="normal" ${!s.strict||s.strict==='normal'?'selected':''}>Normal (recommended)</option><option value="easy" ${s.strict==='easy'?'selected':''}>Easy (faster, less safe)</option></select></label>
+    <label class="setrow"><div class="grow"><b>Blink / head-turn check</b><div class="mu">Stops someone holding up another person's photo.</div></div><span class="sw"><input type="checkbox" id="sLv" ${s.liveness!==false?'checked':''}><span></span></span></label>
+    <label class="f" style="margin-top:10px"><span>Late after (time)</span><input class="i" type="time" id="sLt" value="${esc(s.late_after||'')}"></label>
+   </div>
+   <div class="card"><b>Location</b>
+    <label class="setrow"><div class="grow"><b>Save GPS location with each face mark</b></div><span class="sw"><input type="checkbox" id="sLc" ${s.location!==false?'checked':''}><span></span></span></label>
+    <div class="mu" style="margin:8px 0">Allowed area: ${s.geofence&&s.geofence.lat?`set (${s.geofence.radius||200} m around the unit) · <a target="_blank" rel="noopener" href="https://maps.google.com/?q=${s.geofence.lat},${s.geofence.lng}">see on map</a>`:'not set (attendance allowed anywhere)'}</div>
+    <div class="row wrap" style="gap:8px"><label class="f grow" style="margin:0"><span>Distance allowed (metres)</span><input class="i" id="sRad" inputmode="numeric" value="${esc(s.geofence?.radius||200)}"></label></div>
+    <div class="row" style="gap:8px;margin-top:10px"><button class="btn sec grow" id="sHere">📍 Set unit location here</button>${s.geofence?'<button class="btn lite" id="sNoG">Remove</button>':''}</div>
+   </div>
+   <button class="btn full" id="sSave">Save settings</button>
+   <div class="card" style="margin-top:12px"><b>This phone</b><div class="mu" style="margin:6px 0 10px">Download the face engine now so attendance also works without internet later.</div><button class="btn sec full" id="sPre">⬇️ Get face engine for offline</button></div>`;
+  let geo=s.geofence||null;
+  $('#sHere').onclick=()=>{if(!navigator.geolocation)return toast('No GPS on this device');toast('Finding location…',8000);navigator.geolocation.getCurrentPosition(p=>{geo={lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6),radius:+$('#sRad').value||200};toast(`Location found (±${Math.round(p.coords.accuracy)} m). Tap Save settings.`,4000)},er=>toast('Could not get location: '+er.message),{enableHighAccuracy:true,timeout:20000})};
+  const ng=$('#sNoG');if(ng)ng.onclick=()=>{geo=null;toast('Area removed. Tap Save settings.')};
+  $('#sPre').onclick=async()=>{const b=$('#sPre');b.disabled=true;b.textContent='Downloading…';try{await loadFace();b.textContent='Face engine ready ✓'}catch(e){toast(errMsg(e));b.disabled=false;b.textContent='⬇️ Get face engine for offline'}};
+  $('#sSave').onclick=async()=>{
+    const lines=id=>$(id).value.split('\n').map(x=>x.trim()).filter(Boolean);
+    const cds=[...new Set(['P','A',...lines('#sCd').map(x=>x.toUpperCase())])];
+    if(geo)geo.radius=+$('#sRad').value||200;
+    const p={agency:$('#sAg').value.trim(),unit:$('#sUn').value.trim(),designations:lines('#sDs'),codes:cds,signatures:[0,1,2,3].map(i=>$('#sSg'+i).value.trim()).filter(Boolean),strict:$('#sSt').value,liveness:$('#sLv').checked,late_after:$('#sLt').value,location:$('#sLc').checked,geofence:geo};
+    try{S.settings=await api('fa_save_settings',{p});save();toast('Settings saved');history.back()}catch(e){toast(errMsg(e))}
+  };
+}
+
+/* ================= ACCOUNT & HELP ================= */
+function viewAccount(app){
+  header('My account',true);
+  app.innerHTML=`<div class="card"><div class="row"><div class="av">${esc(initials(S.me.name))}</div><div><div class="nm">${esc(S.me.name)}</div><div class="mu">${esc(S.me.mobile)} · ${S.me.role==='admin'?'Admin':'Supervisor'}</div></div></div></div>
+   <div class="card"><b>Change PIN</b>
+    <label class="f" style="margin-top:10px"><span>Old PIN</span><input class="i" id="aO" type="password" inputmode="numeric" maxlength="6"></label>
+    <label class="f"><span>New PIN</span><input class="i" id="aN" type="password" inputmode="numeric" maxlength="6"></label>
+    <button class="btn full" id="aGo">Change PIN</button></div>
+   <button class="btn red full" id="aOut">Log out</button>
+   <div class="foot">Designed by Sivananda Pujari</div>`;
+  $('#aGo').onclick=async()=>{try{await api('fa_change_pin',{p_old:$('#aO').value.trim(),p_new:$('#aN').value.trim()});toast('PIN changed');$('#aO').value=$('#aN').value=''}catch(e){toast(errMsg(e))}};
+  $('#aOut').onclick=logout;
+}
+function viewHelp(app){
+  header('How to use',true);
+  app.innerHTML=`<div class="card"><h3 style="margin-top:0">Admin – first time</h3><ol>
+   <li><b>Settings:</b> check the agency name, unit name and designations.</li>
+   <li><b>Employees → Add employee</b> (or <b>Add many</b> to paste a list).</li>
+   <li>Open each employee, tick <b>Consent taken</b>, tap <b>Take face photos</b>. Follow the 5 steps (straight, left, right…). Tap <b>Save</b>.</li>
+   <li><b>Logins → Add login</b> for each supervisor (mobile number + PIN).</li>
+   <li>Optional: in Settings, stand at the unit and tap <b>Set unit location here</b> so attendance works only at the unit.</li></ol></div>
+   <div class="card"><h3 style="margin-top:0">Every day</h3><ol>
+   <li>Tap <b>Take attendance</b>. Each person looks at the camera and <b>blinks</b>.</li>
+   <li>Their name and photo appear with <b>Present ✓</b>. Next person steps in.</li>
+   <li>If the face is not recognised (injury, bad light), use <b>Mark by hand</b>.</li>
+   <li>At the end of the shift, open <b>Mark by hand → Mark all unmarked Absent</b>.</li>
+   <li><b>Today's report → Share on WhatsApp</b> sends the summary.</li></ol></div>
+   <div class="card"><h3 style="margin-top:0">Month end</h3><ol>
+   <li><b>Monthly register</b> → choose the month → <b>Excel</b> or <b>Print / PDF</b>.</li>
+   <li>Admin can tap any box in the register to correct it (P, A, W/O, L…).</li>
+   <li><b>Blank form</b> gives an empty sheet with names for manual use.</li></ol></div>
+   <div class="card"><h3 style="margin-top:0">Tips</h3><ul>
+   <li>Good light on the face works best. Avoid strong light behind the person.</li>
+   <li>Works without internet after the first use; marks are saved when internet comes back (top bar shows "waiting").</li>
+   <li>If someone's look changes a lot (beard, glasses), take new face photos.</li>
+   <li>Removed employees stay in old reports; "Delete fully" erases everything.</li></ul></div>`;
+}
+
+/* ================= START ================= */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+history.replaceState(route,'');
+if(S.token){if(S.today!==todayIST()){S.today=todayIST();S.marks=[]}mergeQueueIntoMarks();}
+render();
+if(S.token)refreshData(false);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.token&&!scanState&&!capState){if(S.today!==todayIST())refreshData(false);else syncQueue()}});
+</script>
+</body>
+</html>

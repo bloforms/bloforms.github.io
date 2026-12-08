@@ -92,3 +92,9 @@ Open the app: https://bloforms.github.io/gtlcensus/
 Important places of Guntakal in 29 categories (hospitals, schools, cement & steel, paints, mechanics, petrol bunks, banks, temples, function halls and more) with phone numbers, timings, map, call, WhatsApp and directions. Telugu / English, add your own places, works offline.
 
 Open the app: https://bloforms.github.io/guntakal/
+
+## Face Attendance
+
+Daily staff attendance with a face check (blink to confirm), admin-managed employees and face photos, supervisor logins, offline marking, and monthly register export to Excel / print.
+
+Open the app: https://bloforms.github.io/faceattendance/
