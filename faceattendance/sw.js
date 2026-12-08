@@ -1,4 +1,4 @@
-const CACHE='face-attendance-v2';
+const CACHE='face-attendance-v3';
 const APP=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 const LIBS=['https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js','https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(async c=>{await c.addAll(APP);for(const u of LIBS){await c.add(u).catch(()=>{})}}));self.skipWaiting()});
