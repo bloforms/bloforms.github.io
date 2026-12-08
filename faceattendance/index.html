@@ -203,9 +203,11 @@ function mergeQueueIntoMarks(){
   const t=todayIST();if(S.today!==t){S.today=t;S.marks=S.marks.filter(m=>m.day===t)}
   for(const q of QUEUE){if(q.day!==S.today)continue;
     const i=S.marks.findIndex(m=>m.emp===q.emp&&m.day===q.day);
+    if(q.method==='out'){if(i>=0)S.marks[i].out_at=q.at;else S.marks.push({emp:q.emp,day:q.day,status:'P',at:q.at,method:'face'});continue}
     if(!q.status){if(i>=0)S.marks.splice(i,1);continue}
     if(q.method==='face'&&i>=0&&S.marks[i].status==='P')continue;
-    const rec={emp:q.emp,day:q.day,status:q.method==='face'?'P':q.status,at:(i>=0&&S.marks[i].at&&q.status==='P')?S.marks[i].at:q.at,method:q.method,lat:q.lat,lng:q.lng,score:q.score};
+    const old=i>=0?S.marks[i]:null;const st=q.method==='face'?'P':q.status;
+    const rec={emp:q.emp,day:q.day,status:st,at:(old&&old.at&&st==='P'&&old.status==='P')?old.at:q.at,out_at:st==='P'&&old?old.out_at:null,method:q.method,lat:q.lat,lng:q.lng,score:q.score};
     if(i>=0)S.marks[i]=rec;else S.marks.push(rec);
   }
 }
@@ -233,7 +235,8 @@ async function syncQueue(){
   }finally{syncing=false;updateSync()}
 }
 function queueMark(rec){
-  QUEUE=QUEUE.filter(q=>!(q.emp===rec.emp&&q.day===rec.day&&!(rec.method==='face'&&q.method==='manual')));
+  const isOut=rec.method==='out';
+  QUEUE=QUEUE.filter(q=>!(q.emp===rec.emp&&q.day===rec.day&&((q.method==='out')===isOut)&&!(rec.method==='face'&&q.method==='manual')));
   QUEUE.push(rec);saveQ();
   if(rec.day===S.today){mergeQueueIntoMarks();save()}
   syncQueue();
@@ -400,17 +403,17 @@ function camErr(e){const n=e&&e.name;if(n==='NotAllowedError')return 'Camera per
 
 /* ================= SCANNER (attendance) ================= */
 let scanState=null;
-async function startScan(){
+async function startScan(again){
   if(!activeEmps().length)return toast('No employees yet');
   const withFace=activeEmps().filter(e=>e.faces&&e.faces.length);
   if(!withFace.length)return toast(isAdmin()?'Take face photos in Employees first':'No face photos saved yet. Ask admin.');
-  history.pushState({name:'scan'},'');
-  const div=document.createElement('div');div.id='scan';
+  let div=again&&$('#scan');
+  if(!div){history.pushState({name:'scan'},'');div=document.createElement('div');div.id='scan';document.body.appendChild(div)}
+  div.style.background='#000';
   div.innerHTML=`<div class="vw"><video id="sv" ${camFacing==='user'?'class="mir"':''}></video><div class="ring" id="ring"></div>
    <div class="bar"><button class="hbtn" onclick="history.back()">✕</button><div class="grow"><b>Take attendance</b><div style="font-size:12px;opacity:.85" id="sCount"></div></div><button class="hbtn" id="flipBtn" title="Switch camera">🔄</button></div>
    <div class="hit" id="hit"></div>
    <div class="msg" id="smsg">Starting camera…<small>First time needs internet to download the face engine (about 7 MB)</small></div></div>`;
-  document.body.appendChild(div);
   scanState={on:true,stream:null,track:null,votes:[],cool:{},pos:null,watch:null};
   $('#flipBtn').onclick=async()=>{camFacing=camFacing==='user'?'environment':'user';LS.set('fa_cam',camFacing);const v=$('#sv');v.className=camFacing==='user'?'mir':'';if(!scanState)return;stopStream(scanState.stream);try{const st=await openCamera(v);if(scanState)scanState.stream=st;else stopStream(st)}catch(e){setMsg('Camera problem',camErr(e))}};
   updateScanCount();
@@ -429,6 +432,51 @@ function stopScan(keepHistory){
   if(scanState.watch!=null)navigator.geolocation.clearWatch(scanState.watch);
   scanState=null;const d=$('#scan');if(d)d.remove();
   if(!keepHistory&&route.name==='home')render();
+}
+function showResult(e,kind,title,iso){
+  // stop camera, keep overlay open with a big result screen
+  if(scanState){scanState.on=false;stopStream(scanState.stream);scanState.stream=null;if(scanState.watch!=null){navigator.geolocation.clearWatch(scanState.watch);scanState.watch=null}}
+  const d=$('#scan');if(!d)return;
+  const col=kind==='ok'||kind==='out'?'#2e7d32':kind==='bad'?'#c62828':'#1565c0';
+  const icon=kind==='bad'?'✕':kind==='info'?'i':'✓';
+  const now=new Date();
+  const dateTxt=fmtDate(todayIST());
+  const timeTxt=now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true,timeZone:'Asia/Kolkata'});
+  const mk=todayMark(e.id)||{};
+  const inT=mk.status==='P'&&mk.at?fmtTime(mk.at).toUpperCase():'—';
+  const outT=mk.out_at?fmtTime(mk.out_at).toUpperCase():'';
+  const ph=e.photo?`<img src="${esc(e.photo)}" alt="" style="width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none">`:`<div class="av" style="width:64px;height:64px;border-radius:12px;font-size:22px">${esc(initials(e.name))}</div>`;
+  const O='#ff6d00',NAVY='#0b2d5b';
+  d.style.background='#ece9e9';
+  d.innerHTML=`<div style="flex:1;overflow:auto;color:var(--tx)">
+   <div style="background:linear-gradient(120deg,#0e2550,#1d3f78);color:#fff;padding:calc(16px + env(safe-area-inset-top)) 18px 16px">
+     <div style="font-size:19px;font-weight:600;letter-spacing:.3px">${esc(set().agency||'Face Attendance')}</div>
+     <div style="font-size:14px;opacity:.85">Attendance Mobile Application</div></div>
+   <div style="padding:14px">
+    <div style="background:${NAVY};border-radius:16px;padding:22px 20px;color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.2)">
+      <div style="display:flex;justify-content:center;margin-bottom:18px"><div style="width:92px;height:92px;border-radius:50%;background:${kind==='bad'?'#c62828':kind==='info'?'#1565c0':O};display:flex;align-items:center;justify-content:center;font-size:52px;font-weight:800;animation:pop .3s">${icon}</div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px 12px">
+        <div><div style="opacity:.8;font-size:14px">Date</div><div style="color:${O};font-weight:800;font-size:19px;line-height:1.25">${esc(dateTxt)}<br>${esc(timeTxt)}</div></div>
+        <div><div style="opacity:.8;font-size:14px">Unit Name</div><div style="color:${O};font-weight:800;font-size:19px;line-height:1.25;word-break:break-word">${esc(set().unit||'')}</div></div>
+      </div>
+      <div style="margin-top:16px;background:${col};border-radius:10px;padding:10px 12px;text-align:center;font-weight:800;font-size:17px">${esc(title)}</div>
+    </div>
+    <div style="background:#fff;border-radius:16px;padding:20px;margin-top:14px;box-shadow:0 3px 10px rgba(0,0,0,.08)">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px"><div style="flex:1;min-width:0;font-size:24px;font-weight:800;line-height:1.2;word-break:break-word">${esc(e.name)}</div>${ph}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div><div class="mu" style="font-size:14px">Designation</div><div style="font-weight:800;font-size:17px">${esc(e.designation||'—')}</div></div>
+        <div><div class="mu" style="font-size:14px">Employee ID</div><div style="font-weight:800;font-size:17px">${esc(e.emp_id||'—')}</div></div>
+        <div style="border-left:5px solid #00897b;padding-left:9px;margin-top:8px"><div class="mu" style="font-size:14px">In Time</div><div style="font-weight:800;font-size:21px;color:#5b9a1a">${esc(inT)}</div></div>
+        <div style="border-left:5px solid #8bdc5a;padding-left:9px;margin-top:8px"><div class="mu" style="font-size:14px">Out Time</div><div style="font-weight:800;font-size:21px;color:#5b9a1a">${esc(outT)}</div></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:16px"><button class="btn lite grow" id="rDone" style="min-height:54px">Done</button><button class="btn grow" id="rNext" style="min-height:54px;background:${NAVY}">Next person</button></div>
+    <div class="mu" style="margin-top:10px;text-align:center" id="rCount"></div>
+   </div></div>`;
+  const act=activeEmps();$('#rCount').textContent=`${act.filter(x=>todayMark(x.id)?.status==='P').length} of ${act.length} present today`;
+  $('#rDone').onclick=()=>history.back();
+  $('#rNext').onclick=()=>startScan(true);
+  if(navigator.vibrate)navigator.vibrate(kind==='bad'?[80,60,80]:150);
 }
 function setMsg(t,s=''){const m=$('#smsg');if(m)m.innerHTML=`${esc(t)}${s?`<small>${esc(s)}</small>`:''}`}
 function ring(c){const r=$('#ring');if(r)r.className='ring '+(c||'')}
@@ -491,13 +539,17 @@ async function scanLoop(v){
     if(scanState.cool[e.id]&&Date.now()-scanState.cool[e.id]<6000){await sleep(200);continue}
     scanState.cool[e.id]=Date.now();
     const g=geoCheck();
-    if(!g.ok){showHit(e,'bad',`You are ${g.d} m away from the unit. Attendance not marked.`);beep(false);await holdThenNext();resetLive();continue}
+    if(!g.ok){beep(false);showResult(e,'bad',`Not marked – ${g.d} m away from unit`,null);return}
     const ex=todayMark(e.id);
-    if(ex&&ex.status==='P'){showHit(e,'info',`Already marked present at ${fmtTime(ex.at)}`);beep(true);await holdThenNext();resetLive();continue}
-    const pos=scanState.pos;
-    queueMark({emp:e.id,day:todayIST(),status:'P',method:'face',at:new Date().toISOString(),lat:pos?pos.lat:null,lng:pos?pos.lng:null,score:Math.round((1-m.d)*100)/100});
-    showHit(e,'ok',`Present ✓  ${fmtTime(new Date().toISOString())}${g.unknown&&set().geofence?' · location not found':''}`);beep(true);
-    updateScanCount();await holdThenNext();resetLive();
+    if(ex&&ex.status==='P'&&ex.at){
+      const mins=(Date.now()-new Date(ex.at).getTime())/60000;
+      if(mins>=30){const now=new Date().toISOString();const pos=scanState.pos;
+        queueMark({emp:e.id,day:todayIST(),status:'P',method:'out',at:now,lat:pos?pos.lat:null,lng:pos?pos.lng:null,score:Math.round((1-m.d)*100)/100});
+        beep(true);showResult(e,'out','Out time recorded',now);return}
+      beep(true);showResult(e,'info','Already marked today',null);return}
+    const pos=scanState.pos;const now=new Date().toISOString();
+    queueMark({emp:e.id,day:todayIST(),status:'P',method:'face',at:now,lat:pos?pos.lat:null,lng:pos?pos.lng:null,score:Math.round((1-m.d)*100)/100});
+    beep(true);showResult(e,'ok','Attendance taken successfully',now);return;
   }
 }
 async function holdThenNext(){scanState&&(scanState.pause=true);setMsg('Next person please','Step away, then the next person looks at the camera');await sleep(2200);const h=$('#hit');if(h)h.classList.remove('show');ring('');if(scanState)scanState.pause=false}
@@ -559,7 +611,7 @@ function captureFace(empName){
 }
 function cropFace(v,box){
   const c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d');
-  const s=Math.max(box.width,box.height)*1.6,cx=box.x+box.width/2,cy=box.y+box.height/2;
+  const s=Math.max(box.width,box.height)*1.25,cx=box.x+box.width/2,cy=box.y+box.height/2-box.height*0.05;
   x.drawImage(v,cx-s/2,cy-s/2,s,s,0,0,160,160);
   return c.toDataURL('image/jpeg',0.72);
 }
@@ -623,7 +675,7 @@ async function fetchMonth(y,m){
   const from=`${y}-${pad(m)}-01`,to=`${y}-${pad(m)}-${pad(daysIn(y,m))}`;
   const recs=await api('fa_range',{p_from:from,p_to:to});
   const map={};recs.forEach(r=>{(map[r.emp]=map[r.emp]||{})[+r.day.slice(8)]=r});
-  QUEUE.filter(q=>q.day>=from&&q.day<=to).forEach(q=>{const d=+q.day.slice(8);map[q.emp]=map[q.emp]||{};if(q.status)map[q.emp][d]=Object.assign({},map[q.emp][d],q,{status:q.method==='face'?'P':q.status});else delete map[q.emp][d]});
+  QUEUE.filter(q=>q.day>=from&&q.day<=to).forEach(q=>{const d=+q.day.slice(8);map[q.emp]=map[q.emp]||{};if(q.method==='out'){map[q.emp][d]=Object.assign({status:'P',at:q.at},map[q.emp][d],{out_at:q.at});return}if(q.status)map[q.emp][d]=Object.assign({},map[q.emp][d],q,{status:q.method==='face'?'P':q.status});else delete map[q.emp][d]});
   return map;
 }
 function viewReports(app){
@@ -646,7 +698,7 @@ async function repDaily(el){
   const late=set().late_after||'';
   const P=list.filter(e=>recs[e.id]?.status==='P'),A=list.filter(e=>recs[e.id]?.status==='A'),O=list.filter(e=>recs[e.id]&&!['P','A'].includes(recs[e.id].status)),N=list.filter(e=>!recs[e.id]);
   const isLate=r=>late&&r&&r.status==='P'&&r.at&&timeHM(r.at)>late;
-  const sec=(t,arr,cls)=>arr.length?`<div class="card"><b>${t} (${arr.length})</b><div class="list">${arr.map(e=>{const r=recs[e.id];return `<div class="it">${avatar(e)}<div class="grow"><div class="nm">${esc(e.name)}</div><div class="mu">${esc(e.designation||'')}${e.emp_id?' · ID '+esc(e.emp_id):''}</div></div><div style="text-align:right">${r?`<span class="pill ${cls}">${esc(r.status)}</span>`:''}${r&&r.status==='P'&&r.at?`<div class="mu">${fmtTime(r.at)}${isLate(r)?' <span class="pill amb">Late</span>':''}</div>`:''}${r&&r.method?`<div class="mu">${r.method==='face'?'Face':'By hand'}${r.lat?` · <a href="https://maps.google.com/?q=${r.lat},${r.lng}" target="_blank" rel="noopener">map</a>`:''}</div>`:''}</div></div>`}).join('')}</div></div>`:'';
+  const sec=(t,arr,cls)=>arr.length?`<div class="card"><b>${t} (${arr.length})</b><div class="list">${arr.map(e=>{const r=recs[e.id];return `<div class="it">${avatar(e)}<div class="grow"><div class="nm">${esc(e.name)}</div><div class="mu">${esc(e.designation||'')}${e.emp_id?' · ID '+esc(e.emp_id):''}</div></div><div style="text-align:right">${r?`<span class="pill ${cls}">${esc(r.status)}</span>`:''}${r&&r.status==='P'&&r.at?`<div class="mu">In ${fmtTime(r.at)}${isLate(r)?' <span class="pill amb">Late</span>':''}${r.out_at?`<br>Out ${fmtTime(r.out_at)}`:''}</div>`:''}${r&&r.method?`<div class="mu">${r.method==='face'?'Face':'By hand'}${r.lat?` · <a href="https://maps.google.com/?q=${r.lat},${r.lng}" target="_blank" rel="noopener">map</a>`:''}</div>`:''}</div></div>`}).join('')}</div></div>`:'';
   $('#dOut').innerHTML=`<div class="stats" style="margin-bottom:12px"><div class="stat"><b>${list.length}</b><span>Staff</span></div><div class="stat"><b style="color:#2e7d32">${P.length}</b><span>Present</span></div><div class="stat"><b style="color:var(--red)">${A.length}</b><span>Absent</span></div><div class="stat"><b style="color:var(--amb)">${N.length}</b><span>Not marked</span></div></div>
    <div class="row" style="margin-bottom:12px;gap:8px"><button class="btn grow" id="waBtn">Share on WhatsApp</button><button class="btn lite" id="dPrint">🖨️ Print</button></div>
    ${sec('Present',P,'')}${sec('Absent',A,'red')}${sec('Other',O,'blue')}${sec('Not marked',N,'grey')}`;
@@ -657,7 +709,7 @@ async function repDaily(el){
   $('#waBtn').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(text()),'_blank');
   $('#dPrint').onclick=()=>{
     $('#printArea').innerHTML=`<h2>${esc(set().agency||'')}</h2><h3>Daily attendance · ${esc(set().unit||'')} · ${fmtDate(day)}</h3><p style="text-align:center">Present ${P.length} / ${list.length} · Absent ${A.length} · Not marked ${N.length}</p>
-    <table><tr><th>S/No</th><th>Name</th><th>Designation</th><th>Emp ID</th><th>Status</th><th>Time</th><th>How</th></tr>${list.map(e=>{const r=recs[e.id];return `<tr><td>${esc(e.sno??'')}</td><td class="l">${esc(e.name)}</td><td class="l">${esc(e.designation||'')}</td><td>${esc(e.emp_id||'')}</td><td>${esc(r?.status||'')}</td><td>${r&&r.status==='P'&&r.at?fmtTime(r.at):''}</td><td>${r?.method==='face'?'Face':r?'Hand':''}</td></tr>`}).join('')}</table>${sigHtml()}`;
+    <table><tr><th>S/No</th><th>Name</th><th>Designation</th><th>Emp ID</th><th>Status</th><th>In time</th><th>Out time</th><th>How</th></tr>${list.map(e=>{const r=recs[e.id];return `<tr><td>${esc(e.sno??'')}</td><td class="l">${esc(e.name)}</td><td class="l">${esc(e.designation||'')}</td><td>${esc(e.emp_id||'')}</td><td>${esc(r?.status||'')}</td><td>${r&&r.status==='P'&&r.at?fmtTime(r.at):''}</td><td>${r&&r.out_at?fmtTime(r.out_at):''}</td><td>${r?.method==='face'?'Face':r?'Hand':''}</td></tr>`}).join('')}</table>${sigHtml()}`;
     window.print();
   };
 }
@@ -709,7 +761,7 @@ async function repPerson(el){
   const r=map[id]||{};const e=emp(id);const cnt={};for(const d in r)cnt[r[d].status]=(cnt[r[d].status]||0)+1;
   const first=dow(y,m,1);let cells='';for(let k=0;k<first;k++)cells+='<div></div>';
   for(let d=1;d<=N;d++){const x=r[d];const s=x?.status||'';const bg=s==='P'?'#e3f3e5':s==='A'?'var(--rl)':s?'var(--bl)':'#f5f7f6';const fg=s==='P'?'#1b5e20':s==='A'?'var(--red)':s?'var(--blue)':'var(--mu)';
-    cells+=`<div style="background:${bg};border-radius:8px;padding:5px 2px;text-align:center;min-height:52px"><div style="font-size:11px;color:var(--mu)">${d}</div><div style="font-weight:800;color:${fg}">${esc(s)||'·'}</div><div style="font-size:10px">${x&&s==='P'&&x.at?timeHM(x.at):''}</div></div>`}
+    cells+=`<div style="background:${bg};border-radius:8px;padding:5px 2px;text-align:center;min-height:52px"><div style="font-size:11px;color:var(--mu)">${d}</div><div style="font-weight:800;color:${fg}">${esc(s)||'·'}</div><div style="font-size:10px">${x&&s==='P'&&x.at?timeHM(x.at):''}${x&&x.out_at?'<br>'+timeHM(x.out_at):''}</div></div>`}
   $('#pOut').innerHTML=`<div class="card"><div class="row">${avatar(e,'lg')}<div class="grow"><div class="nm" style="font-size:18px">${esc(e.name)}</div><div class="mu">${esc(e.designation||'')}${e.emp_id?' · ID '+esc(e.emp_id):''}${e.mobile?' · '+esc(e.mobile):''}</div><div style="margin-top:6px" class="chips">${Object.keys(cnt).sort().map(k=>`<span class="pill ${k==='P'?'':k==='A'?'red':'blue'}">${esc(k)}: ${cnt[k]}</span>`).join('')||'<span class="mu">No marks this month</span>'}</div></div></div></div>
    <div class="card"><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-size:13px">${DAYS.map(d=>`<div style="text-align:center;font-weight:700;font-size:11px;color:var(--mu)">${d}</div>`).join('')}${cells}</div></div>`;
 }
@@ -948,7 +1000,8 @@ function viewHelp(app){
    <li>Optional: in Settings, stand at the unit and tap <b>Set unit location here</b> so attendance works only at the unit.</li></ol></div>
    <div class="card"><h3 style="margin-top:0">Every day</h3><ol>
    <li>Tap <b>Take attendance</b>. Each person looks at the camera and <b>blinks</b>.</li>
-   <li>Their name and photo appear with <b>Present ✓</b>. Next person steps in.</li>
+   <li>The camera closes and a big screen shows the name, date, time and <b>Attendance taken successfully</b>. Tap <b>Next person</b>.</li>
+   <li>At the end of the duty, the same person scans again (30 minutes or more after coming) to record the <b>Out time</b>.</li>
    <li>If the face is not recognised (injury, bad light), use <b>Mark by hand</b>.</li>
    <li>At the end of the shift, open <b>Mark by hand → Mark all unmarked Absent</b>.</li>
    <li><b>Today's report → Share on WhatsApp</b> sends the summary.</li></ol></div>
