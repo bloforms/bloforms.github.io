@@ -152,6 +152,10 @@ let QUEUE=LS.get('fa_queue',[]);
 function save(){LS.set('fa_state',S)}
 function saveQ(){LS.set('fa_queue',QUEUE);updateSync()}
 const isAdmin=()=>S.me&&S.me.role==='admin';
+const isGuard=()=>S.me&&S.me.role==='guard';
+const canReports=()=>S.me&&(S.me.role==='admin'||(S.me.role==='supervisor'&&S.me.can_reports));
+const sites=()=>(S.sites||[]).filter(x=>x.active!==false);
+const roleName=r=>r==='admin'?'Admin':r==='guard'?'Security Guard':'Supervisor';
 const todayIST=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(new Date());
 const set=()=>S.settings||{};
 const codes=()=>{const c=(set().codes||['P','A']).filter(x=>x);if(!c.includes('P'))c.unshift('P');if(!c.includes('A'))c.splice(1,0,'A');return c};
@@ -176,7 +180,7 @@ function statusCls(s){return s==='P'?'P':s==='A'?'A':s?'o':''}
 function loadScript(src){return new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`)&&loadScript.done[src])return res();const s=document.createElement('script');s.src=src;s.onload=()=>{loadScript.done[src]=1;res()};s.onerror=()=>{s.remove();rej(new Error('Could not download. Check internet.'))};document.head.appendChild(s)})}
 loadScript.done={};
 function dist(a,b){let s=0;for(let i=0;i<a.length;i++){const d=a[i]-b[i];s+=d*d}return Math.sqrt(s)}
-const ERR={SESSION_EXPIRED:'Please log in again',ADMIN_ONLY:'Only admin can do this',WRONG_LOGIN:'Wrong mobile number or PIN',TOO_MANY_TRIES:'Too many wrong tries. Wait 15 minutes.',ADMIN_EXISTS:'Admin already set up. Please log in.',BAD_MOBILE:'Enter a 10-digit mobile number',BAD_PIN:'PIN must be 4 to 6 digits',ONLY_TODAY:'Supervisors can mark only today',BAD_CODE:'That status code is not allowed',NAME_REQUIRED:'Name is required',MOBILE_EXISTS:'This mobile number already has a login',CANNOT_DEMOTE_SELF:'You cannot remove your own admin access',CANNOT_DELETE_SELF:'You cannot delete your own login',WRONG_PIN:'Old PIN is wrong',RANGE_TOO_BIG:'Choose a smaller date range'};
+const ERR={SESSION_EXPIRED:'Please log in again',ADMIN_ONLY:'Only admin can do this',WRONG_LOGIN:'Wrong mobile number or PIN',TOO_MANY_TRIES:'Too many wrong tries. Wait 15 minutes.',ADMIN_EXISTS:'Admin already set up. Please log in.',BAD_MOBILE:'Enter a 10-digit mobile number',BAD_PIN:'PIN must be 4 to 6 digits',ONLY_TODAY:'Supervisors can mark only today',BAD_CODE:'That status code is not allowed',NAME_REQUIRED:'Name is required',MOBILE_EXISTS:'This mobile number already has a login',CANNOT_DEMOTE_SELF:'You cannot remove your own admin access',CANNOT_DELETE_SELF:'You cannot delete your own login',WRONG_PIN:'Old PIN is wrong',RANGE_TOO_BIG:'Choose a smaller date range',NO_REPORTS:'You can see only today. Ask admin for report access.',GUARD_OWN_ONLY:'You can mark only your own attendance',GUARD_NEEDS_EMP:'Choose the employee for this guard login'};
 function errMsg(e){const m=String(e&&e.message||e);for(const k in ERR)if(m.includes(k))return ERR[k];if(/Failed to fetch|NetworkError|Load failed/i.test(m))return 'No internet. Try again.';return m}
 
 /* ================= API ================= */
@@ -193,7 +197,7 @@ async function refreshData(showToast){
   try{
     await syncQueue();
     const b=await api('fa_bootstrap');
-    Object.assign(S,{me:b.me,settings:b.settings||{},employees:b.employees||[],today:b.today,marks:b.marks||[]});
+    Object.assign(S,{me:b.me,settings:b.settings||{},sites:b.sites||[],employees:b.employees||[],today:b.today,marks:b.marks||[]});
     mergeQueueIntoMarks();save();
     if(showToast)toast('Updated');
     if(route.name==='home'||showToast)render();
@@ -207,7 +211,7 @@ function mergeQueueIntoMarks(){
     if(!q.status){if(i>=0)S.marks.splice(i,1);continue}
     if(q.method==='face'&&i>=0&&S.marks[i].status==='P')continue;
     const old=i>=0?S.marks[i]:null;const st=q.method==='face'?'P':q.status;
-    const rec={emp:q.emp,day:q.day,status:st,at:(old&&old.at&&st==='P'&&old.status==='P')?old.at:q.at,out_at:st==='P'&&old?old.out_at:null,method:q.method,lat:q.lat,lng:q.lng,score:q.score};
+    const rec={emp:q.emp,day:q.day,status:st,at:(old&&old.at&&st==='P'&&old.status==='P')?old.at:q.at,out_at:st==='P'&&old?old.out_at:null,method:q.method,lat:q.lat,lng:q.lng,score:q.score,site_name:q.site_name||(old&&old.site_name)||null};
     if(i>=0)S.marks[i]=rec;else S.marks.push(rec);
   }
 }
@@ -268,8 +272,9 @@ function header(title,back){
 function render(){
   const app=$('#app');
   if(!S.token){$('#hdr').style.display='none';return viewLogin(app)}
-  const v={home:viewHome,manual:viewManual,reports:viewReports,employees:viewEmployees,empForm:viewEmpForm,users:viewUsers,settings:viewSettings,help:viewHelp,account:viewAccount}[route.name]||viewHome;
+  const v={home:viewHome,manual:viewManual,reports:viewReports,employees:viewEmployees,empForm:viewEmpForm,users:viewUsers,settings:viewSettings,help:viewHelp,account:viewAccount,sites:viewSites}[route.name]||viewHome;
   if(['employees','empForm','users','settings'].includes(route.name)&&!isAdmin())return viewHome(app);
+  if(['manual','sites'].includes(route.name)&&isGuard())return viewHome(app);
   v(app);window.scrollTo(0,0);
 }
 
@@ -335,8 +340,9 @@ function bindInstall(){const b=$('#instBtn');if(!b)return;b.onclick=async()=>{if
 
 /* ================= HOME ================= */
 function viewHome(app){
-  header(`${esc(set().unit||'Face Attendance')}<div class="sub">${fmtDate(S.today||todayIST())} · ${esc(S.me.name)} (${S.me.role==='admin'?'Admin':'Supervisor'})</div>`,false);
+  header(`${esc(set().unit||'Face Attendance')}<div class="sub">${fmtDate(S.today||todayIST())} · ${esc(S.me.name)} (${roleName(S.me.role)})</div>`,false);
   mergeQueueIntoMarks();
+  if(isGuard())return viewGuardHome(app);
   const act=activeEmps(),marks=S.marks.filter(m=>m.day===S.today);
   const p=marks.filter(m=>m.status==='P'&&emp(m.emp)?.active).length,a=marks.filter(m=>m.status==='A'&&emp(m.emp)?.active).length;
   const other=marks.filter(m=>m.status!=='P'&&m.status!=='A'&&emp(m.emp)?.active).length;
@@ -355,8 +361,9 @@ function viewHome(app){
   <div class="tiles">
    <button class="tile" onclick="go('manual')"><span class="ic">✍️</span>Mark by hand</button>
    <button class="tile" onclick="go('reports',{tab:'daily'})"><span class="ic">📋</span>Today's report</button>
-   <button class="tile" onclick="go('reports',{tab:'month'})"><span class="ic">📅</span>Monthly register</button>
-   <button class="tile" onclick="go('reports',{tab:'person'})"><span class="ic">👤</span>Employee report</button>
+   ${canReports()?`<button class="tile" onclick="go('reports',{tab:'month'})"><span class="ic">📅</span>Monthly register</button>
+   <button class="tile" onclick="go('reports',{tab:'person'})"><span class="ic">👤</span>Employee report</button>`:''}
+   <button class="tile" onclick="go('sites')"><span class="ic">📍</span>Work stations</button>
    ${isAdmin()?`
    <button class="tile" onclick="go('employees')"><span class="ic">👥</span>Employees</button>
    <button class="tile" onclick="go('users')"><span class="ic">🔑</span>Logins</button>
@@ -367,6 +374,53 @@ function viewHome(app){
   <div style="margin-top:12px">${installCard()}</div>
   <div class="foot">Designed by Sivananda Pujari</div>`;
   bindInstall();
+}
+
+function viewGuardHome(app){
+  const e=S.employees.find(x=>x.id===S.me.emp);
+  const mk=e&&todayMark(e.id);
+  app.innerHTML=`${!e?'<div class="warn">Your login is not linked to an employee. Ask admin.</div>':''}
+  ${e&&!(e.faces&&e.faces.length)?'<div class="warn">Your face photo is not saved yet. Ask admin to take your face photos.</div>':''}
+  ${e?`<div class="card"><div class="row">${avatar(e)}<div class="grow"><div class="nm">${esc(e.name)}</div><div class="mu">${esc(e.designation||'')}${e.emp_id?' · ID '+esc(e.emp_id):''}</div></div></div>
+   <div style="margin-top:12px;padding:12px;border-radius:12px;background:${mk&&mk.status==='P'?'#e8f5e9':mk?'var(--rl)':'var(--al)'};font-weight:700">Today: ${mk?(mk.status==='P'?`Present ✓ at ${fmtTime(mk.at)}${mk.site_name?' · '+esc(mk.site_name):''}`:esc(mk.status)):'Not marked yet'}</div></div>`:''}
+  <button class="big" onclick="startScan()"><span class="ic">🙂</span><span>Take attendance<small>Look at the camera and blink</small></span></button>
+  <div class="tiles">
+   <button class="tile" onclick="go('reports',{tab:'person'})"><span class="ic">📅</span>My attendance</button>
+   <button class="tile" onclick="go('account')"><span class="ic">🙍</span>My account</button>
+  </div>
+  <div style="margin-top:12px">${installCard()}</div>
+  <div class="foot">Designed by Sivananda Pujari</div>`;
+  bindInstall();
+}
+
+/* ================= WORK STATIONS ================= */
+function distM(a,b){const R=6371000,t=x=>x*Math.PI/180;const dLa=t(b.lat-a.lat),dLo=t(b.lng-a.lng);const h=Math.sin(dLa/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function fmtDist(d){return d>=1000?(d/1000).toFixed(1)+' km':Math.round(d)+' m'}
+function getPos(){return new Promise((res,rej)=>{if(!navigator.geolocation)return rej(new Error('No GPS on this phone'));navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy}),er=>rej(new Error(er.code===1?'Location permission denied. Allow location for this site.':'Could not get location. Turn on GPS and try again.')),{enableHighAccuracy:true,timeout:25000,maximumAge:0})})}
+function viewSites(app){
+  header('Work stations',true);
+  app.innerHTML=`<div class="card"><div class="mu">Add each solar work station while standing at that place. Attendance is accepted only inside a work station's area${set().site_lock===false?' (this check is now OFF in Settings)':''}.</div>
+    <button class="btn full" id="stAdd" style="margin-top:10px">📍 Add work station here</button></div>
+    <div class="card list" id="stList"></div>`;
+  let here=null;
+  const draw=()=>{const L=sites();$('#stList').innerHTML=L.length?L.map(x=>`<div class="it"><div class="av">📍</div><div class="grow"><div class="nm">${esc(x.name)}</div><div class="mu">Area ${x.radius} m${here?` · you are ${fmtDist(distM(here,x))} away`:''} · <a target="_blank" rel="noopener" href="https://maps.google.com/?q=${x.lat},${x.lng}">map</a></div></div><button class="btn sm lite" data-s="${x.id}">Edit</button></div>`).join(''):'<div class="empty">No work stations yet</div>'};
+  draw();getPos().then(p=>{here=p;draw()}).catch(()=>{});
+  const form=x=>modal(`<h3>${x?'Edit work station':'New work station'}</h3>
+    <label class="f"><span>Name</span><input class="i" id="sN" value="${esc(x?.name||'')}" placeholder="e.g. Solar Station 1 – Gulyapalem"></label>
+    <label class="f"><span>Area around it (metres)</span><input class="i" id="sR" inputmode="numeric" value="${esc(x?.radius||200)}"></label>
+    ${x?'<label class="setrow" style="border:0"><div class="grow"><b>Move to my current place</b><div class="mu">Tick only if you are standing at this station now.</div></div><span class="sw"><input type="checkbox" id="sMove"><span></span></span></label>':'<p class="mu">Your current GPS location will be saved. Stand at the station before saving.</p>'}
+    <div class="row"><button class="btn lite grow" onclick="closeModal()">Cancel</button><button class="btn grow" id="sOk">Save</button></div>
+    ${x&&isAdmin()?'<button class="btn red full" style="margin-top:10px" id="sDel">Delete work station</button>':''}`,mo=>{
+    mo.querySelector('#sOk').onclick=async()=>{const b=mo.querySelector('#sOk');const name=mo.querySelector('#sN').value.trim();if(!name)return toast('Enter the name');
+      const p={id:x?.id||'',name,radius:+mo.querySelector('#sR').value||200};
+      b.disabled=true;
+      try{if(!x||mo.querySelector('#sMove')?.checked){b.textContent='Finding location…';const pos=await getPos();if(pos.acc>100&&!(await ask('GPS is weak',`Location is accurate only to ${Math.round(pos.acc)} m. Save anyway? (Better: go outside and try again.)`,'Save anyway'))){return}p.lat=+pos.lat.toFixed(6);p.lng=+pos.lng.toFixed(6)}
+        b.textContent='Saving…';const r=await api('fa_save_site',{p});const i=(S.sites||[]).findIndex(y=>y.id===r.id);if(i>=0)S.sites[i]=r;else (S.sites=S.sites||[]).push(r);save();closeModal();toast('Work station saved');draw()}
+      catch(er){toast(errMsg(er));if(mo.isConnected){b.disabled=false;b.textContent='Save'}}};
+    const d=mo.querySelector('#sDel');if(d)d.onclick=async()=>{closeModal();if(!(await ask('Delete',`Delete work station ${x.name}? Old attendance keeps its name.`,'Delete',true)))return;try{await api('fa_delete_site',{p_id:x.id});S.sites=S.sites.filter(y=>y.id!==x.id);save();draw();toast('Deleted')}catch(er){toast(errMsg(er))}};
+  });
+  $('#stAdd').onclick=()=>form(null);
+  $('#stList').onclick=e=>{const b=e.target.closest('[data-s]');if(b)form(sites().find(x=>x.id===b.dataset.s))};
 }
 
 /* ================= FACE ENGINE ================= */
@@ -406,7 +460,7 @@ let scanState=null;
 async function startScan(again){
   if(!activeEmps().length)return toast('No employees yet');
   const withFace=activeEmps().filter(e=>e.faces&&e.faces.length);
-  if(!withFace.length)return toast(isAdmin()?'Take face photos in Employees first':'No face photos saved yet. Ask admin.');
+  if(!withFace.length)return toast(isAdmin()?'Take face photos in Employees first':isGuard()?'Your face photo is not saved yet. Ask admin.':'No face photos saved yet. Ask admin.');
   let div=again&&$('#scan');
   if(!div){history.pushState({name:'scan'},'');div=document.createElement('div');div.id='scan';document.body.appendChild(div)}
   div.style.background='#000';
@@ -417,7 +471,7 @@ async function startScan(again){
   scanState={on:true,stream:null,track:null,votes:[],cool:{},pos:null,watch:null};
   $('#flipBtn').onclick=async()=>{camFacing=camFacing==='user'?'environment':'user';LS.set('fa_cam',camFacing);const v=$('#sv');v.className=camFacing==='user'?'mir':'';if(!scanState)return;stopStream(scanState.stream);try{const st=await openCamera(v);if(scanState)scanState.stream=st;else stopStream(st)}catch(e){setMsg('Camera problem',camErr(e))}};
   updateScanCount();
-  if(set().location!==false&&navigator.geolocation){
+  if(needGPS()&&navigator.geolocation){
     try{scanState.watch=navigator.geolocation.watchPosition(p=>{if(scanState)scanState.pos={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy}},()=>{},{enableHighAccuracy:true,maximumAge:30000,timeout:20000})}catch(e){}
   }
   try{
@@ -433,7 +487,7 @@ function stopScan(keepHistory){
   scanState=null;const d=$('#scan');if(d)d.remove();
   if(!keepHistory&&route.name==='home')render();
 }
-function showResult(e,kind,title,iso){
+function showResult(e,kind,title,iso,siteName){
   // stop camera, keep overlay open with a big result screen
   if(scanState){scanState.on=false;stopStream(scanState.stream);scanState.stream=null;if(scanState.watch!=null){navigator.geolocation.clearWatch(scanState.watch);scanState.watch=null}}
   const d=$('#scan');if(!d)return;
@@ -456,7 +510,7 @@ function showResult(e,kind,title,iso){
       <div style="display:flex;justify-content:center;margin-bottom:18px"><div style="width:92px;height:92px;border-radius:50%;background:${kind==='bad'?'#c62828':kind==='info'?'#1565c0':'#43a047'};border:4px solid rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;font-size:52px;font-weight:800;animation:pop .3s">${icon}</div></div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px 12px">
         <div><div style="opacity:.8;font-size:14px">Date</div><div style="color:${HI};font-weight:800;font-size:19px;line-height:1.25">${esc(dateTxt)}<br>${esc(timeTxt)}</div></div>
-        <div><div style="opacity:.8;font-size:14px">Unit Name</div><div style="color:${HI};font-weight:800;font-size:19px;line-height:1.25;word-break:break-word">${esc(set().unit||'')}</div></div>
+        <div><div style="opacity:.8;font-size:14px">${siteName?'Work Station':'Unit Name'}</div><div style="color:${HI};font-weight:800;font-size:19px;line-height:1.25;word-break:break-word">${esc(siteName||set().unit||'')}</div></div>
       </div>
       <div style="margin-top:16px;background:${kind==='bad'?'#c62828':kind==='info'?'#1565c0':'#e8f5e9'};color:${kind==='bad'||kind==='info'?'#fff':'#1b5e20'};border-radius:10px;padding:10px 12px;text-align:center;font-weight:800;font-size:17px">${esc(title)}</div>
     </div>
@@ -471,21 +525,29 @@ function showResult(e,kind,title,iso){
     <div style="display:flex;gap:10px;margin-top:16px"><button class="btn lite grow" id="rDone" style="min-height:54px">Done</button><button class="btn grow" id="rNext" style="min-height:54px;background:${BTN}">Next person</button></div>
     <div class="mu" style="margin-top:10px;text-align:center" id="rCount"></div>
    </div></div>`;
-  const act=activeEmps();$('#rCount').textContent=`${act.filter(x=>todayMark(x.id)?.status==='P').length} of ${act.length} present today`;
+  const act=activeEmps();$('#rCount').textContent=isGuard()?'':`${act.filter(x=>todayMark(x.id)?.status==='P').length} of ${act.length} present today`;
   $('#rDone').onclick=()=>history.back();
+  if(isGuard())$('#rNext').style.display='none';
   $('#rNext').onclick=()=>startScan(true);
   if(navigator.vibrate)navigator.vibrate(kind==='bad'?[80,60,80]:150);
 }
 function setMsg(t,s=''){const m=$('#smsg');if(m)m.innerHTML=`${esc(t)}${s?`<small>${esc(s)}</small>`:''}`}
 function ring(c){const r=$('#ring');if(r)r.className='ring '+(c||'')}
-function updateScanCount(){const c=$('#sCount');if(!c)return;const act=activeEmps();const p=act.filter(e=>todayMark(e.id)?.status==='P').length;c.textContent=`${p} of ${act.length} present today`}
-function geoCheck(){
-  const g=set().geofence;if(!g||!g.lat||set().location===false)return {ok:true};
-  const pos=scanState&&scanState.pos;if(!pos)return {ok:true,unknown:true};
-  const R=6371000,toR=x=>x*Math.PI/180;const dLa=toR(pos.lat-g.lat),dLo=toR(pos.lng-g.lng);
-  const a=Math.sin(dLa/2)**2+Math.cos(toR(g.lat))*Math.cos(toR(pos.lat))*Math.sin(dLo/2)**2;
-  const d=2*R*Math.asin(Math.sqrt(a));
-  return {ok:d<=(g.radius||200)+Math.min(pos.acc||0,100),d:Math.round(d)};
+function updateScanCount(){const c=$('#sCount');if(!c)return;if(isGuard()){c.textContent=S.me.name;return}const act=activeEmps();const p=act.filter(e=>todayMark(e.id)?.status==='P').length;c.textContent=`${p} of ${act.length} present today`}
+const siteLock=()=>sites().length>0&&set().site_lock!==false;
+const needGPS=()=>siteLock()||set().location!==false;
+async function siteCheck(){
+  const lock=siteLock();
+  if(lock&&scanState&&!scanState.pos){
+    for(let k=0;k<40&&scanState&&!scanState.pos;k++){setMsg('Finding your location…','Turn on Location (GPS) on the phone');await sleep(500)}
+    if(scanState&&!scanState.pos)return {ok:false,msg:'Location not found. Turn on GPS and try again.'};
+  }
+  const pos=scanState&&scanState.pos;if(!pos||!sites().length)return {ok:true,site:null};
+  let best=null,bd=1e12;for(const x of sites()){const d=distM(pos,x);if(d-x.radius<bd){bd=d-x.radius;best={x,d}}}
+  const inside=best&&best.d<=best.x.radius+Math.min(pos.acc||0,100);
+  if(inside)return {ok:true,site:best.x};
+  if(!lock)return {ok:true,site:null};
+  return {ok:false,msg:`Not at a work station. Nearest: ${best.x.name} (${fmtDist(best.d)} away)`};
 }
 function matchFace(desc){
   let best=null,bd=9,second=9;
@@ -527,7 +589,7 @@ async function scanLoop(v){
     if(!r.descriptor)continue;
     const m=matchFace(r.descriptor);
     if(!m.emp||m.d>th||(m.second-m.d<0.03&&m.second<th+0.06)){
-      scanState.votes=[];ring('bad');setMsg('Face not recognised','Come closer, face the light, or use Mark by hand');await sleep(250);continue;
+      scanState.votes=[];ring('bad');setMsg(isGuard()?'Face does not match':'Face not recognised',isGuard()?'Only '+S.me.name+' can mark here. Come closer and face the light.':'Come closer, face the light, or use Mark by hand');await sleep(250);continue;
     }
     scanState.votes.push(m.emp.id);if(scanState.votes.length>3)scanState.votes.shift();
     const n=scanState.votes.filter(x=>x===m.emp.id).length;
@@ -536,13 +598,13 @@ async function scanLoop(v){
     const e=m.emp;scanState.votes=[];
     if(scanState.cool[e.id]&&Date.now()-scanState.cool[e.id]<6000){await sleep(200);continue}
     scanState.cool[e.id]=Date.now();
-    const g=geoCheck();
-    if(!g.ok){beep(false);showResult(e,'bad',`Not marked – ${g.d} m away from unit`,null);return}
     const ex=todayMark(e.id);
-    if(ex&&ex.status==='P'){beep(true);showResult(e,'info','Already marked today',null);return}
+    if(ex&&ex.status==='P'){beep(true);showResult(e,'info','Already marked today',null,ex.site_name);return}
+    const g=await siteCheck();if(!scanState)return;
+    if(!g.ok){beep(false);showResult(e,'bad',g.msg,null);return}
     const pos=scanState.pos;const now=new Date().toISOString();
-    queueMark({emp:e.id,day:todayIST(),status:'P',method:'face',at:now,lat:pos?pos.lat:null,lng:pos?pos.lng:null,score:Math.round((1-m.d)*100)/100});
-    beep(true);showResult(e,'ok','Attendance taken successfully',now);return;
+    queueMark({emp:e.id,day:todayIST(),status:'P',method:'face',at:now,lat:pos?pos.lat:null,lng:pos?pos.lng:null,score:Math.round((1-m.d)*100)/100,site_id:g.site?g.site.id:null,site_name:g.site?g.site.name:null});
+    beep(true);showResult(e,'ok','Attendance taken successfully',now,g.site&&g.site.name);return;
   }
 }
 async function holdThenNext(){scanState&&(scanState.pause=true);setMsg('Next person please','Step away, then the next person looks at the camera');await sleep(2200);const h=$('#hit');if(h)h.classList.remove('show');ring('');if(scanState)scanState.pause=false}
@@ -673,25 +735,31 @@ async function fetchMonth(y,m){
 }
 function viewReports(app){
   header('Reports',true);
-  const tab=route.p.tab||'daily';
-  app.innerHTML=`<div class="tabs">${[['daily','Daily'],['month','Monthly register'],['person','Employee']].map(([k,l])=>`<button class="tab ${tab===k?'on':''}" data-t="${k}">${l}</button>`).join('')}</div><div id="rep"></div>`;
+  const allowed=isGuard()?['person']:canReports()?['daily','month','person']:['daily'];
+  let tab=route.p.tab||allowed[0];if(!allowed.includes(tab))tab=allowed[0];
+  if(isGuard())header('My attendance',true);
+  app.innerHTML=`<div class="tabs" ${allowed.length<2?'style="display:none"':''}>${[['daily','Daily'],['month','Monthly register'],['person','Employee']].filter(([k])=>allowed.includes(k)).map(([k,l])=>`<button class="tab ${tab===k?'on':''}" data-t="${k}">${l}</button>`).join('')}</div><div id="rep"></div>`;
   app.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{route.p.tab=b.dataset.t;history.replaceState(route,'');viewReports(app)});
   ({daily:repDaily,month:repMonth,person:repPerson})[tab]($('#rep'));
 }
 async function repDaily(el){
   const today=todayIST();const day=route.p.day||today;
-  el.innerHTML=`<div class="card"><label class="f" style="margin:0"><span>Date</span><input class="i" type="date" id="dDay" value="${day}" max="${today}"></label></div><div id="dOut"><div class="empty">Loading…</div></div>`;
+  const st=route.p.site||'';
+  el.innerHTML=`<div class="card"><label class="f" style="margin:0"><span>Date</span><input class="i" type="date" id="dDay" value="${day}" max="${today}" ${canReports()?'':'disabled'}></label>
+   ${sites().length?`<label class="f" style="margin:10px 0 0"><span>Work station</span><select class="i" id="dSite"><option value="">All work stations</option>${sites().map(x=>`<option value="${x.id}" ${st===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`:''}</div><div id="dOut"><div class="empty">Loading…</div></div>`;
+  const ds=$('#dSite');if(ds)ds.onchange=e=>{route.p.site=e.target.value;history.replaceState(route,'');repDaily(el)};
   $('#dDay').onchange=e=>{route.p.day=e.target.value;history.replaceState(route,'');repDaily(el)};
   let recs={};
   try{
     if(day===S.today){mergeQueueIntoMarks();S.marks.forEach(m=>recs[m.emp]=m)}
     else{const y=+day.slice(0,4),m=+day.slice(5,7);const mp=await fetchMonth(y,m);for(const id in mp)if(mp[id][+day.slice(8)])recs[id]=mp[id][+day.slice(8)]}
   }catch(e){$('#dOut').innerHTML=`<div class="empty">${esc(errMsg(e))}</div>`;return}
-  const list=S.employees.filter(e=>(e.active||(e.left_date&&e.left_date>day)||recs[e.id])&&(!e.join_date||e.join_date<=day)).sort(bySno);
+  let list=S.employees.filter(e=>(e.active||(e.left_date&&e.left_date>day)||recs[e.id])&&(!e.join_date||e.join_date<=day)).sort(bySno);
+  if(st){const sn=(sites().find(x=>x.id===st)||{}).name;list=list.filter(e=>recs[e.id]&&(recs[e.id].site_id===st||(sn&&recs[e.id].site_name===sn)))}
   const late=set().late_after||'';
   const P=list.filter(e=>recs[e.id]?.status==='P'),A=list.filter(e=>recs[e.id]?.status==='A'),O=list.filter(e=>recs[e.id]&&!['P','A'].includes(recs[e.id].status)),N=list.filter(e=>!recs[e.id]);
   const isLate=r=>late&&r&&r.status==='P'&&r.at&&timeHM(r.at)>late;
-  const sec=(t,arr,cls)=>arr.length?`<div class="card"><b>${t} (${arr.length})</b><div class="list">${arr.map(e=>{const r=recs[e.id];return `<div class="it">${avatar(e)}<div class="grow"><div class="nm">${esc(e.name)}</div><div class="mu">${esc(e.designation||'')}${e.emp_id?' · ID '+esc(e.emp_id):''}</div></div><div style="text-align:right">${r?`<span class="pill ${cls}">${esc(r.status)}</span>`:''}${r&&r.status==='P'&&r.at?`<div class="mu">${fmtTime(r.at)}${isLate(r)?' <span class="pill amb">Late</span>':''}</div>`:''}${r&&r.method?`<div class="mu">${r.method==='face'?'Face':'By hand'}${r.lat?` · <a href="https://maps.google.com/?q=${r.lat},${r.lng}" target="_blank" rel="noopener">map</a>`:''}</div>`:''}</div></div>`}).join('')}</div></div>`:'';
+  const sec=(t,arr,cls)=>arr.length?`<div class="card"><b>${t} (${arr.length})</b><div class="list">${arr.map(e=>{const r=recs[e.id];return `<div class="it">${avatar(e)}<div class="grow"><div class="nm">${esc(e.name)}</div><div class="mu">${esc(e.designation||'')}${e.emp_id?' · ID '+esc(e.emp_id):''}</div></div><div style="text-align:right">${r?`<span class="pill ${cls}">${esc(r.status)}</span>`:''}${r&&r.status==='P'&&r.at?`<div class="mu">${fmtTime(r.at)}${isLate(r)?' <span class="pill amb">Late</span>':''}</div>`:''}${r&&r.site_name?`<div class="mu">📍 ${esc(r.site_name)}</div>`:''}${r&&r.method?`<div class="mu">${r.method==='face'?'Face':'By hand'}${r.lat?` · <a href="https://maps.google.com/?q=${r.lat},${r.lng}" target="_blank" rel="noopener">map</a>`:''}</div>`:''}</div></div>`}).join('')}</div></div>`:'';
   $('#dOut').innerHTML=`<div class="stats" style="margin-bottom:12px"><div class="stat"><b>${list.length}</b><span>Staff</span></div><div class="stat"><b style="color:#2e7d32">${P.length}</b><span>Present</span></div><div class="stat"><b style="color:var(--red)">${A.length}</b><span>Absent</span></div><div class="stat"><b style="color:var(--amb)">${N.length}</b><span>Not marked</span></div></div>
    <div class="row" style="margin-bottom:12px;gap:8px"><button class="btn grow" id="waBtn">Share on WhatsApp</button><button class="btn lite" id="dPrint">🖨️ Print</button></div>
    ${sec('Present',P,'')}${sec('Absent',A,'red')}${sec('Other',O,'blue')}${sec('Not marked',N,'grey')}`;
@@ -702,7 +770,7 @@ async function repDaily(el){
   $('#waBtn').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(text()),'_blank');
   $('#dPrint').onclick=()=>{
     $('#printArea').innerHTML=`<h2>${esc(set().agency||'')}</h2><h3>Daily attendance · ${esc(set().unit||'')} · ${fmtDate(day)}</h3><p style="text-align:center">Present ${P.length} / ${list.length} · Absent ${A.length} · Not marked ${N.length}</p>
-    <table><tr><th>S/No</th><th>Name</th><th>Designation</th><th>Emp ID</th><th>Status</th><th>Time</th><th>How</th></tr>${list.map(e=>{const r=recs[e.id];return `<tr><td>${esc(e.sno??'')}</td><td class="l">${esc(e.name)}</td><td class="l">${esc(e.designation||'')}</td><td>${esc(e.emp_id||'')}</td><td>${esc(r?.status||'')}</td><td>${r&&r.status==='P'&&r.at?fmtTime(r.at):''}</td><td>${r?.method==='face'?'Face':r?'Hand':''}</td></tr>`}).join('')}</table>${sigHtml()}`;
+    <table><tr><th>S/No</th><th>Name</th><th>Designation</th><th>Emp ID</th><th>Status</th><th>Time</th><th>Work station</th><th>How</th></tr>${list.map(e=>{const r=recs[e.id];return `<tr><td>${esc(e.sno??'')}</td><td class="l">${esc(e.name)}</td><td class="l">${esc(e.designation||'')}</td><td>${esc(e.emp_id||'')}</td><td>${esc(r?.status||'')}</td><td>${r&&r.status==='P'&&r.at?fmtTime(r.at):''}</td><td>${esc(r?.site_name||'')}</td><td>${r?.method==='face'?'Face':r?'Hand':''}</td></tr>`}).join('')}</table>${sigHtml()}`;
     window.print();
   };
 }
@@ -743,7 +811,7 @@ function printMonth(y,m,emps,map){
 async function repPerson(el){
   const list=S.employees.slice().sort((a,b)=>(b.active-a.active)||bySno(a,b));
   const now=todayIST();const ym=route.p.ym||now.slice(0,7);const id=route.p.emp||(list[0]&&list[0].id);
-  el.innerHTML=`<div class="card"><label class="f"><span>Employee</span><select class="i" id="pEmp">${list.map(e=>`<option value="${e.id}" ${e.id===id?'selected':''}>${esc(e.sno??'')}. ${esc(e.name)}${e.active?'':' (left)'}</option>`).join('')}</select></label>
+  el.innerHTML=`<div class="card"><label class="f" ${isGuard()?'style="display:none"':''}><span>Employee</span><select class="i" id="pEmp">${list.map(e=>`<option value="${e.id}" ${e.id===id?'selected':''}>${esc(e.sno??'')}. ${esc(e.name)}${e.active?'':' (left)'}</option>`).join('')}</select></label>
    <label class="f" style="margin:0"><span>Month</span><input class="i" type="month" id="pMon" value="${ym}" max="${now.slice(0,7)}"></label></div><div id="pOut"></div>`;
   if(!id){$('#pOut').innerHTML='<div class="empty">No employees</div>';return}
   $('#pEmp').onchange=e=>{route.p.emp=e.target.value;history.replaceState(route,'');repPerson(el)};
@@ -910,20 +978,26 @@ function viewEmpForm(app){
 async function viewUsers(app){
   header('Logins',true);
   app.innerHTML=`<button class="btn full" id="uAdd" style="margin-bottom:12px">➕ Add login</button><div class="card list" id="uList"><div class="empty">Loading…</div></div>
-   <div class="mu" style="text-align:center">Supervisor: takes attendance, marks today by hand, sees and downloads reports.<br>Admin: everything, including employees, face photos, logins, settings and correcting old days.</div>`;
+   <div class="card mu"><b>Security Guard:</b> takes only his own attendance on his phone and sees only his own report.<br><b>Supervisor:</b> takes attendance for everyone, marks today by hand, adds work stations, sees today's report. Switch on <b>Can see all reports</b> for selected supervisors.<br><b>Admin:</b> everything, including employees, face photos, logins, settings and correcting old days.</div>`;
   let users=[];
-  const draw=()=>{$('#uList').innerHTML=users.map(u=>`<div class="it"><div class="av">${esc(initials(u.name))}</div><div class="grow" data-u="${u.id}" style="cursor:pointer"><div class="nm">${esc(u.name)} ${u.id===S.me.id?'<span class="pill blue">You</span>':''}</div><div class="mu">${esc(u.mobile)} · ${u.role==='admin'?'Admin':'Supervisor'} ${u.active?'':'· <b style="color:var(--red)">Blocked</b>'}</div></div><button class="btn sm lite" data-u="${u.id}">Edit</button></div>`).join('')||'<div class="empty">No logins</div>'};
+  const draw=()=>{$('#uList').innerHTML=users.map(u=>`<div class="it"><div class="av">${esc(initials(u.name))}</div><div class="grow" data-u="${u.id}" style="cursor:pointer"><div class="nm">${esc(u.name)} ${u.id===S.me.id?'<span class="pill blue">You</span>':''}</div><div class="mu">${esc(u.mobile)} · ${roleName(u.role)}${u.role==='supervisor'?(u.can_reports?' · all reports':' · today only'):''}${u.role==='guard'&&emp(u.emp)?' · '+esc(emp(u.emp).name):''} ${u.active?'':'· <b style="color:var(--red)">Blocked</b>'}</div></div><button class="btn sm lite" data-u="${u.id}">Edit</button></div>`).join('')||'<div class="empty">No logins</div>'};
   const load=async()=>{try{users=await api('fa_list_users');draw()}catch(e){$('#uList').innerHTML=`<div class="empty">${esc(errMsg(e))}</div>`}};
   const edit=u=>{modal(`<h3>${u?'Edit login':'Add login'}</h3>
     <label class="f"><span>Name</span><input class="i" id="uN" value="${esc(u?.name||'')}"></label>
     <label class="f"><span>Mobile number (used to log in)</span><input class="i" id="uM" inputmode="numeric" maxlength="10" value="${esc(u?.mobile||'')}"></label>
-    <label class="f"><span>Role</span><select class="i" id="uR"><option value="supervisor" ${u?.role==='supervisor'?'selected':''}>Supervisor</option><option value="admin" ${u?.role==='admin'?'selected':''}>Admin</option></select></label>
+    <label class="f"><span>Role</span><select class="i" id="uR"><option value="guard" ${u?.role==='guard'?'selected':''}>Security Guard (own attendance + own report)</option><option value="supervisor" ${!u||u.role==='supervisor'?'selected':''}>Supervisor</option><option value="admin" ${u?.role==='admin'?'selected':''}>Admin</option></select></label>
+    <label class="f" id="uEw"><span>Which employee is this guard?</span><select class="i" id="uE"><option value="">— choose —</option>${activeEmps().map(e=>`<option value="${e.id}" ${u?.emp===e.id?'selected':''}>${esc(e.sno??'')}. ${esc(e.name)}${e.faces&&e.faces.length?'':' (no face photo)'}</option>`).join('')}</select></label>
+    <label class="setrow" id="uCw" style="border:0"><div class="grow"><b>Can see all reports</b><div class="mu">Monthly register, employee report, Excel and past days.</div></div><span class="sw"><input type="checkbox" id="uC" ${u?.can_reports&&u.role!=='admin'?'checked':''}><span></span></span></label>
     <label class="f"><span>${u?'New PIN (leave empty to keep old PIN)':'PIN (4–6 digits)'}</span><input class="i" id="uP" inputmode="numeric" maxlength="6"></label>
     ${u?`<label class="setrow" style="border:0"><div class="grow"><b>Allowed to log in</b></div><span class="sw"><input type="checkbox" id="uA" ${u.active?'checked':''}><span></span></span></label>`:''}
     <div class="row"><button class="btn lite grow" onclick="closeModal()">Cancel</button><button class="btn grow" id="uS">Save</button></div>
     ${u&&u.id!==S.me.id?'<button class="btn red full" style="margin-top:10px" id="uD">Delete login</button>':''}
     <p class="mu">Tell the person their mobile number and PIN. They can change the PIN in "My account".</p>`,mo=>{
-    mo.querySelector('#uS').onclick=async()=>{const p={id:u?.id||'',name:mo.querySelector('#uN').value.trim(),mobile:mo.querySelector('#uM').value.trim(),role:mo.querySelector('#uR').value,pin:mo.querySelector('#uP').value.trim(),active:u?mo.querySelector('#uA').checked:true};
+    const rs=mo.querySelector('#uR'),ew=mo.querySelector('#uEw'),cw=mo.querySelector('#uCw');
+    const sync=()=>{ew.style.display=rs.value==='guard'?'':'none';cw.style.display=rs.value==='supervisor'?'':'none'};rs.onchange=sync;sync();
+    mo.querySelector('#uE').onchange=ev=>{const e=emp(ev.target.value);if(!e)return;if(!mo.querySelector('#uN').value.trim())mo.querySelector('#uN').value=e.name;if(!mo.querySelector('#uM').value.trim()&&e.mobile)mo.querySelector('#uM').value=e.mobile};
+    mo.querySelector('#uS').onclick=async()=>{const p={id:u?.id||'',name:mo.querySelector('#uN').value.trim(),mobile:mo.querySelector('#uM').value.trim(),role:rs.value,pin:mo.querySelector('#uP').value.trim(),active:u?mo.querySelector('#uA').checked:true,emp:rs.value==='guard'?mo.querySelector('#uE').value:'',can_reports:rs.value==='supervisor'&&mo.querySelector('#uC').checked};
+      if(p.role==='guard'&&!p.emp)return toast(ERR.GUARD_NEEDS_EMP);
       if(!p.name)return toast('Enter the name');try{await api('fa_save_user',{p});closeModal();toast('Saved');load()}catch(e){toast(errMsg(e))}};
     const d=mo.querySelector('#uD');if(d)d.onclick=async()=>{closeModal();if(!(await ask('Delete login',`Delete login of ${u.name}?`,'Delete',true)))return;try{await api('fa_delete_user',{p_id:u.id});toast('Deleted');load()}catch(e){toast(errMsg(e))}};
   })};
@@ -951,21 +1025,16 @@ function viewSettings(app){
    </div>
    <div class="card"><b>Location</b>
     <label class="setrow"><div class="grow"><b>Save GPS location with each face mark</b></div><span class="sw"><input type="checkbox" id="sLc" ${s.location!==false?'checked':''}><span></span></span></label>
-    <div class="mu" style="margin:8px 0">Allowed area: ${s.geofence&&s.geofence.lat?`set (${s.geofence.radius||200} m around the unit) · <a target="_blank" rel="noopener" href="https://maps.google.com/?q=${s.geofence.lat},${s.geofence.lng}">see on map</a>`:'not set (attendance allowed anywhere)'}</div>
-    <div class="row wrap" style="gap:8px"><label class="f grow" style="margin:0"><span>Distance allowed (metres)</span><input class="i" id="sRad" inputmode="numeric" value="${esc(s.geofence?.radius||200)}"></label></div>
-    <div class="row" style="gap:8px;margin-top:10px"><button class="btn sec grow" id="sHere">📍 Set unit location here</button>${s.geofence?'<button class="btn lite" id="sNoG">Remove</button>':''}</div>
+    <label class="setrow"><div class="grow"><b>Allow attendance only at work stations</b><div class="mu">${sites().length} work station(s) added. Supervisors can add more on site.</div></div><span class="sw"><input type="checkbox" id="sSl" ${s.site_lock!==false?'checked':''}><span></span></span></label>
+    <button class="btn sec full" style="margin-top:8px" onclick="go('sites')">📍 Manage work stations</button>
    </div>
    <button class="btn full" id="sSave">Save settings</button>
    <div class="card" style="margin-top:12px"><b>This phone</b><div class="mu" style="margin:6px 0 10px">Download the face engine now so attendance also works without internet later.</div><button class="btn sec full" id="sPre">⬇️ Get face engine for offline</button></div>`;
-  let geo=s.geofence||null;
-  $('#sHere').onclick=()=>{if(!navigator.geolocation)return toast('No GPS on this device');toast('Finding location…',8000);navigator.geolocation.getCurrentPosition(p=>{geo={lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6),radius:+$('#sRad').value||200};toast(`Location found (±${Math.round(p.coords.accuracy)} m). Tap Save settings.`,4000)},er=>toast('Could not get location: '+er.message),{enableHighAccuracy:true,timeout:20000})};
-  const ng=$('#sNoG');if(ng)ng.onclick=()=>{geo=null;toast('Area removed. Tap Save settings.')};
   $('#sPre').onclick=async()=>{const b=$('#sPre');b.disabled=true;b.textContent='Downloading…';try{await loadFace();b.textContent='Face engine ready ✓'}catch(e){toast(errMsg(e));b.disabled=false;b.textContent='⬇️ Get face engine for offline'}};
   $('#sSave').onclick=async()=>{
     const lines=id=>$(id).value.split('\n').map(x=>x.trim()).filter(Boolean);
     const cds=[...new Set(['P','A',...lines('#sCd').map(x=>x.toUpperCase())])];
-    if(geo)geo.radius=+$('#sRad').value||200;
-    const p={agency:$('#sAg').value.trim(),unit:$('#sUn').value.trim(),designations:lines('#sDs'),codes:cds,signatures:[0,1,2,3].map(i=>$('#sSg'+i).value.trim()).filter(Boolean),strict:$('#sSt').value,liveness:$('#sLv').checked,late_after:$('#sLt').value,location:$('#sLc').checked,geofence:geo};
+    const p={agency:$('#sAg').value.trim(),unit:$('#sUn').value.trim(),designations:lines('#sDs'),codes:cds,signatures:[0,1,2,3].map(i=>$('#sSg'+i).value.trim()).filter(Boolean),strict:$('#sSt').value,liveness:$('#sLv').checked,late_after:$('#sLt').value,location:$('#sLc').checked,site_lock:$('#sSl').checked,geofence:null};
     try{S.settings=await api('fa_save_settings',{p});save();toast('Settings saved');history.back()}catch(e){toast(errMsg(e))}
   };
 }
@@ -973,7 +1042,7 @@ function viewSettings(app){
 /* ================= ACCOUNT & HELP ================= */
 function viewAccount(app){
   header('My account',true);
-  app.innerHTML=`<div class="card"><div class="row"><div class="av">${esc(initials(S.me.name))}</div><div><div class="nm">${esc(S.me.name)}</div><div class="mu">${esc(S.me.mobile)} · ${S.me.role==='admin'?'Admin':'Supervisor'}</div></div></div></div>
+  app.innerHTML=`<div class="card"><div class="row"><div class="av">${esc(initials(S.me.name))}</div><div><div class="nm">${esc(S.me.name)}</div><div class="mu">${esc(S.me.mobile)} · ${roleName(S.me.role)}</div></div></div></div>
    <div class="card"><b>Change PIN</b>
     <label class="f" style="margin-top:10px"><span>Old PIN</span><input class="i" id="aO" type="password" inputmode="numeric" maxlength="6"></label>
     <label class="f"><span>New PIN</span><input class="i" id="aN" type="password" inputmode="numeric" maxlength="6"></label>
@@ -990,7 +1059,8 @@ function viewHelp(app){
    <li><b>Employees → Add employee</b> (or <b>Add many</b> to paste a list).</li>
    <li>Open each employee, tick <b>Consent taken</b>, tap <b>Take face photos</b>. Follow the 5 steps (straight, left, right…). Tap <b>Save</b>.</li>
    <li><b>Logins → Add login</b> for each supervisor (mobile number + PIN).</li>
-   <li>Optional: in Settings, stand at the unit and tap <b>Set unit location here</b> so attendance works only at the unit.</li></ol></div>
+   <li><b>Work stations:</b> stand at each solar station and tap <b>Add work station here</b>. Supervisors can also add stations. Attendance is then accepted only at a station.</li>
+   <li>For a guard who marks on his own phone: <b>Logins → Add login → Security Guard</b> and choose his name.</li></ol></div>
    <div class="card"><h3 style="margin-top:0">Every day</h3><ol>
    <li>Tap <b>Take attendance</b>. Each person looks at the camera and <b>blinks</b>.</li>
    <li>The camera closes and a big screen shows the name, date, time and <b>Attendance taken successfully</b>. Tap <b>Next person</b>.</li>
