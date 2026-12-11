@@ -104,6 +104,7 @@ const SECTIONS=[
  {id:'ap',name:'Andhra Pradesh',ic:'🏛️'},
  {id:'economy',name:'Economy & Reports',ic:'📈'},
  {id:'polity',name:'Schemes & Polity',ic:'⚖️'},
+ {id:'scitech',name:'Science, Env & Defence',ic:'🔬'},
  {id:'national',name:'National',ic:'🇮🇳'},
  {id:'international',name:'International',ic:'🌍'},
  {id:'sports',name:'Sports',ic:'🏅'},
@@ -357,6 +358,82 @@ const DATA=[
   ['Solicitor General','Tushar Mehta','Reappointed 2026'],
   ['ISRO Chairman','V. Narayanan','–'],
   ['Chief Economic Adviser','V. Anantha Nageswaran','–']])
+]}
+,
+/* =================== SCIENCE, ENVIRONMENT & DEFENCE =================== */
+{s:'scitech',id:'sci-space',title:'Space – ISRO in 2026',date:'2026',sub:'Gaganyaan delayed · PSLV-C62 failure',b:[
+ H('Basics'),L(['ISRO founded <b>1969</b> (Vikram Sarabhai); Department of Space 1972. Spaceport: Satish Dhawan Space Centre, <b>Sriharikota</b> (AP).','Chairman: <b>V. Narayanan</b>.']),
+ T(['Date','Mission','Result / note'],[
+  ['12 Jan 2026','<b>PSLV-C62 / EOS-N1</b> – 105th launch from Sriharikota','Not successful'],
+  ['2026 (planned)','<b>Gaganyaan G1</b> – first uncrewed flight with robot <b>Vyommitra</b>','Delayed: not before <b>Feb 2027</b>; crewed flight later'],
+  ['2026 (planned)','<b>NVS-03</b> navigation satellite (NavIC) on GSLV','Delayed'],
+  ['Jul 2026','LVM3-M5 upper stage re-entered atmosphere (30 Jul)','Space-debris tracking']]),
+ H('Recent milestones to remember (2025)'),
+ L(['<b>100th launch</b> from Sriharikota – GSLV-F15/NVS-02 (Jan 2025).','<b>NISAR</b> (30 Jul 2025, GSLV-F16) – first joint ISRO–NASA mission; first dual-frequency (L- and S-band) radar satellite.','<b>CMS-03</b> (LVM3-M5) – heaviest satellite to GTO from India; <b>BlueBird Block-2</b> (LVM3-M6, 24 Dec 2025) – heaviest satellite ever launched from India.','Shubhanshu Shukla flew to the ISS on Axiom-4 (2025).']),
+ IMP('Gaganyaan will make India the 4th country to send humans to space on its own (after Russia, USA, China).')
+]},
+{s:'scitech',id:'sci-missile',title:'Missile tests (DRDO)',date:'2026',sub:'Advanced Agni MIRV · Pralay',b:[
+ T(['Date','Missile','Key facts'],[
+  ['8 May 2026','<b>Advanced Agni with MIRV</b>','Tested from Dr APJ Abdul Kalam Island, Odisha; multiple warheads hitting different targets; 2nd MIRV test after <b>Mission Divyastra</b> (Agni-5, Mar 2024)'],
+  ['May 2026','Scramjet combustor test','Key technology for future hypersonic missiles'],
+  ['31 Dec 2025','<b>Pralay</b> salvo launch','Two missiles from the same launcher in quick succession'],
+  ['5 Nov 2026','<b>Pralay</b> user evaluation trial','Quasi-ballistic, surface-to-surface; developed by <b>RCI Hyderabad</b>, built by BDL; induction "imminent"']]),
+ L(['Agni-5 first tested 19 Apr 2012 – range over 5,000 km.','Test ranges: Integrated Test Range (ITR) Chandipur and Abdul Kalam Island (Wheeler Island), Odisha.','DRDO chairman from Dec 2026: Dr Jagannath Nayak.'])
+]},
+{s:'scitech',id:'sci-navy',title:'Navy – new warships 2026',date:'Jun – Oct 2026',sub:'Target: 19 warships in 2026',b:[
+ T(['Date','Ship','Type / builder','Place'],[
+  ['Feb 2026','INS Anjadip','Anti-submarine shallow water craft (ASW-SWC)','Chennai'],
+  ['21 Jun 2026','<b>INS Dunagiri</b>','Project 17A (Nilgiri-class) stealth frigate – GRSE','Kolkata (by PM Modi)'],
+  ['21 Jun 2026','<b>INS Sanshodhak</b>','Survey Vessel (Large) – last of 4, GRSE','Kolkata'],
+  ['21 Jun 2026','<b>INS Agray</b>','ASW-SWC – GRSE','Kolkata'],
+  ['11 Jul 2026','<b>INS Mahendragiri</b>','6th Project 17A frigate – Mazagon Dock; Eastern Fleet','Visakhapatnam'],
+  ['22 Jul 2026','INS Malvan','2nd Mahe-class ASW-SWC – Cochin Shipyard','Karwar'],
+  ['12 Oct 2026','INS Mangrol','3rd ASW-SWC by Cochin Shipyard','Mumbai']],[1,4]),
+ L(['Navy commissioned 14 vessels in 2025; target 19 in 2026 – biggest yearly addition.','GRSE has delivered 118 warships (80 for the Navy) – highest by any Indian shipyard.','Navy Chief: <b>Admiral Krishna Swaminathan</b>.'])
+]},
+{s:'scitech',id:'sci-ex',title:'Military exercises (Jun – Dec 2026)',date:'Table',sub:'Name – country – place',b:[
+ T(['Exercise','With','Edition / dates','Place'],[
+  ['Maitree','Thailand (Army)','15th; 18–31 Aug','Surat Thani, Thailand'],
+  ['Yudh Abhyas','USA (Army)','22nd; from 15 Sep','Auli (Uttarakhand) & Mahajan range (Rajasthan)'],
+  ['Varuna','France (Navy)','22–28 Sep; INS Trishul','Mediterranean / Toulon'],
+  ['IN–RoKN bilateral','South Korea (Navy)','26–29 Oct','Busan'],
+  ['Garuda Shakti','Indonesia (Special Forces)','11th; 27 Oct – 6 Nov','Banyuwangi, Indonesia'],
+  ['Malabar','USA, Japan, Australia (Navy)','5–12 Nov; INS Sahyadri','Off Japan (Yokosuka)'],
+  ['Rahat Mitra','Myanmar (tri-service HADR)','1st; 5–6 Nov','Chennai'],
+  ['Mitra Shakti','Sri Lanka (Army)','12th; 13–26 Nov','Maduru Oya, Sri Lanka'],
+  ['Harimau Shakti','Malaysia (Army)','6th; 19–30 Nov','Ipoh, Malaysia'],
+  ['Suryakiran','Nepal (Army)','20th; Nov','–'],
+  ['AIME-2026','ASEAN navies','2nd ASEAN–India Maritime Exercise','–']]),
+ IMP('Malabar began in 1992 as India–US; Japan joined permanently 2015, Australia 2020. Garuda = India–France air exercise (don\'t confuse with Garuda Shakti).')
+]},
+{s:'scitech',id:'env-ramsar',title:'Ramsar sites – India reaches 103',date:'As of Oct 2026',sub:'100th site in June 2026',b:[
+ H('Basics'),L(['<b>Ramsar Convention</b> on wetlands signed <b>1971 at Ramsar, Iran</b>; India joined <b>1982</b>. First Indian sites: Chilika (Odisha) and Keoladeo (Rajasthan), 1981.','World Wetlands Day: <b>2 February</b>.']),
+ T(['When','Site added','State / UT','Total'],[
+  ['Feb 2026','Patna Bird Sanctuary (Etah); Chhari-Dhand (Kutch)','UP; Gujarat','98'],
+  ['2026','Shekha Jheel Bird Sanctuary (Aligarh)','UP','99'],
+  ['Jun 2026','<b>Surha Tal</b> (Jai Prakash Narayan Bird Sanctuary)','UP','<b>100th</b>'],
+  ['Aug 2026','Glaw Lake','Arunachal Pradesh','101'],
+  ['15 Oct 2026','<b>Sukhna Wetland</b>; <b>Sauj Jheel</b>','Chandigarh; UP','<b>103</b>']],[2,4]),
+ L(['India: 26 sites in 2014 → 103 in 2026, covering about 13.87 lakh hectares in 28 States/UTs.','Most sites: <b>Tamil Nadu (20)</b>, then Uttar Pradesh (14).','India is 1st in Asia and 3rd in the world (after UK and Mexico).','Andhra Pradesh\'s Ramsar site: <b>Kolleru Lake</b>.'])
+]},
+{s:'scitech',id:'env-tiger',title:'Tiger reserves & wildlife',date:'2026',sub:'58 tiger reserves',b:[
+ L(['<b>Project Tiger</b> started 1973; first reserve <b>Jim Corbett</b> (Uttarakhand). Reserves notified by states under Section 38V of Wildlife (Protection) Act, 1972, on NTCA advice.','Total: <b>58</b> tiger reserves (no new one notified in 2026 up to Dec).','Latest: 56th Guru Ghasidas–Tamor Pingla (Chhattisgarh, 2024), 57th Ratapani (MP, Dec 2024), <b>58th Madhav</b> (MP, Mar 2025).','Largest: <b>Nagarjunsagar–Srisailam</b> (Andhra Pradesh).','Tiger population (2022 estimate): about 3,682 – nearly 75% of world\'s wild tigers.']),
+ H('New species in news (2026)'),
+ T(['Species','Type','Where'],[
+  ['Gegeneophis valmiki','Blind caecilian (limbless amphibian)','Northern Western Ghats, Maharashtra (Jan)'],
+  ['Nyctibatrachus kali – "Kali night frog"','Frog','Western Ghats, Karnataka (May)'],
+  ['New sand boa','Snake','2026 (Jun)'],
+  ['New deep-sea shark','Shark','India\'s south-west coast (Aug)'],
+  ['New toad species','Toad','North-east mountain tops (Sep)']]),
+ P('In 2025 India added a record <b>709 new animal species</b> (Kerala highest – 98); total recorded fauna 1,05,953 (ZSI).')
+]},
+{s:'scitech',id:'env-climate',title:'Climate reports 2026',date:'2026',sub:'1.5°C overshoot now "inevitable"',b:[
+ T(['Report','By','Key finding'],[
+  ['<b>Emissions Gap Report 2026</b> ("The Point of Return", 21 Oct)','UNEP (17th edition)','Breaching 1.5°C is now unavoidable; current pledges lead to about <b>2.6°C</b> warming by 2100; a "lowest possible overshoot" path still needs cuts of 18% by 2030 and 45% by 2035 (vs 2025)'],
+  ['<b>State of the Global Climate 2025</b> (23 Mar 2026)','WMO','2015–2025 are the 11 hottest years on record; 2025 was ~1.43°C above pre-industrial; Earth\'s energy imbalance included for the first time'],
+  ['COP31 outcome','UNFCCC','"Antalya Pact" not adopted (see Summits)'],
+  ['Global indices','Yale EPI / CCPI','India 176th in EPI; 23rd in CCPI (see Economy & Reports)']]),
+ IMP('A "super" El Niño in 2026 contributed to weak monsoon and high food prices in India.')
 ]}
 ,
 /* =================== SPORTS =================== */
@@ -787,6 +864,16 @@ const DATA=[
 
 /* ---------- Quiz ---------- */
 const QUIZ=[
+ ['India\'s 100th Ramsar site (June 2026) is…',['Sukhna Lake','Surha Tal','Glaw Lake','Shekha Jheel'],1,'Jai Prakash Narayan Bird Sanctuary, Ballia (UP).'],
+ ['How many Ramsar sites did India have in Oct 2026?',['98','100','103','96'],2,'Sukhna (Chandigarh) and Sauj Jheel (UP) added on 15 Oct.'],
+ ['Which state has the most Ramsar sites?',['Uttar Pradesh','Tamil Nadu','Odisha','Kerala'],1,'Tamil Nadu – 20.'],
+ ['India\'s largest tiger reserve is in…',['Madhya Pradesh','Andhra Pradesh','Assam','Karnataka'],1,'Nagarjunsagar–Srisailam.'],
+ ['The advanced Agni with MIRV was tested on…',['8 May 2026','11 Mar 2024','5 Nov 2026','19 Apr 2012'],0,'Second MIRV test after Mission Divyastra.'],
+ ['Pralay missile was developed by DRDO\'s…',['DRDL Hyderabad','RCI Hyderabad','ARDE Pune','DLRL Hyderabad'],1,'Quasi-ballistic; tested 5 Nov 2026.'],
+ ['INS Mahendragiri belongs to which project?',['Project 15B','Project 17A','Project 75','Project 28'],1,'6th Nilgiri-class frigate; commissioned at Visakhapatnam.'],
+ ['Exercise Mitra Shakti is held with…',['Maldives','Sri Lanka','Nepal','Bangladesh'],1,'12th edition, Maduru Oya, Nov 2026.'],
+ ['Gaganyaan G1 will carry which humanoid robot?',['Vyommitra','Pushpak','Robonaut','Antariksh'],0,'Launch delayed to Feb 2027 or later.'],
+ ['UNEP Emissions Gap Report 2026 says current pledges lead to about…',['1.5°C','2.0°C','2.6°C','3.5°C'],2,'Breaching 1.5°C is now unavoidable.'],
  ['Disability threshold for pension under revised NSAP (Oct 2026)?',['80%','60%','40%','50%'],2,'Outlay ₹53,428 crore for 2026-31.'],
  ['PM Surya Sarovar Yojana is related to…',['Rooftop solar','Floating solar','Solar pumps','Solar parks'],1,'Target 5,000 MW floating solar; ₹5,070 crore.'],
  ['GOBARdhan (2026) is a national scheme for…',['Organic farming','Compressed biogas / circular bioenergy','Cattle insurance','Fodder banks'],1,'₹23,731 crore, 2026-27 to 2035-36.'],
