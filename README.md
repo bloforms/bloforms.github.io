@@ -101,6 +101,6 @@ Open the app: https://bloforms.github.io/faceattendance/
 
 # Current Affairs Notes 2026
 
-Current affairs from June to December 2026 for APPSC Group 1 and Group 2: national, international, sports, awards, summits and PM visits, each with history, tables, medals and winners, India angle and exam points, plus a practice quiz.
+Current affairs from June to December 2026 for APPSC Group 1 and Group 2: Andhra Pradesh, national, international, sports, awards, summits and PM visits, each with history, tables, medals and winners, India angle and exam points, plus a practice quiz.
 
 Open the app: https://bloforms.github.io/currentaffairs/
