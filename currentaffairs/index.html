@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f3a5f">
+<title>Current Affairs Notes 2026</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="CA Notes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#f4f6f9;--panel:#fff;--ink:#22262d;--muted:#646b78;--accent:#1f5fa8;--accent2:#d99a1e;--line:#dde3ec;--side:#1f3a5f;--sideText:#e6edf7;--ok:#2f7d4a;--bad:#a33b3b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Segoe UI","Noto Sans Telugu",sans-serif;background:var(--bg);color:var(--ink);font-size:16.5px;line-height:1.6}
+.app{display:flex;min-height:100vh}
+aside{width:270px;background:var(--side);color:var(--sideText);position:sticky;top:0;height:100vh;overflow-y:auto;padding:16px 12px 30px;flex-shrink:0}
+aside .brand{font-size:1.2rem;font-weight:700;padding:4px 10px 2px;color:#fff}
+aside .brand small{display:block;font-size:.75rem;font-weight:400;opacity:.75}
+.search{width:100%;margin:12px 0 8px;padding:9px 12px;border-radius:10px;border:0;font:inherit;font-size:.92rem;background:rgba(255,255,255,.13);color:#fff}
+.search::placeholder{color:rgba(255,255,255,.6)}
+aside button.nav{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;color:inherit;padding:9px 12px;border-radius:9px;font:inherit;font-size:.97rem;cursor:pointer}
+aside button.nav:hover{background:rgba(255,255,255,.08)}
+aside button.nav.on{background:var(--accent);color:#fff}
+aside button.nav .n{margin-left:auto;font-size:.75rem;opacity:.65}
+aside .credit{font-size:.75rem;opacity:.65;padding:22px 12px 0}
+main{flex:1;min-width:0;padding:14px clamp(12px,4vw,40px) 60px;max-width:980px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:10px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:5}
+.burger{display:none;background:var(--accent);color:#fff;border:0;border-radius:8px;font-size:20px;padding:4px 12px;cursor:pointer}
+.crumb{color:var(--muted);font-size:.9rem;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:14px}
+.hero{background:linear-gradient(135deg,#1f5fa8,#1f3a5f);color:#fff;border:0}
+.hero .muted{color:#d6e2f3}
+h1{font-size:1.4rem;margin:.1rem 0 .3rem;line-height:1.3}
+h2{font-size:1.08rem;margin:.9rem 0 .4rem;color:var(--accent)}
+h2:first-child{margin-top:.2rem}
+.muted{color:var(--muted)}
+.tag{display:inline-block;font-size:.74rem;padding:2px 10px;border-radius:999px;background:#e6edf7;color:var(--accent);margin:0 6px 6px 0;font-weight:600}
+.tag.d{background:#f6ecd6;color:#8a5d00}
+.list .item{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:10px;cursor:pointer;font:inherit;color:inherit}
+.list .item:hover{border-color:var(--accent)}
+.list .item b{display:block;font-size:1.02rem}
+.list .item span{color:var(--muted);font-size:.88rem}
+.imp{background:#fff6df;border-left:4px solid var(--accent2);padding:10px 14px;border-radius:8px;margin:8px 0}
+.india{background:#e9f4ee;border-left:4px solid var(--ok);padding:10px 14px;border-radius:8px;margin:8px 0}
+.tw{overflow-x:auto;margin:6px 0 10px}
+table{border-collapse:collapse;width:100%;font-size:.92rem;background:#fff}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:#eef3fa;color:#1f3a5f;font-weight:700}
+tr.hl td{background:#fff9e8;font-weight:600}
+ul{padding-left:1.25rem;margin:.3rem 0}
+li{margin-bottom:4px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.btn{background:var(--accent);color:#fff;border:0;padding:9px 16px;border-radius:10px;cursor:pointer;font:inherit}
+.btn.alt{background:#e6edf7;color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.tile b{display:block;font-size:1rem}
+.tile span{font-size:.8rem;color:var(--muted)}
+.tile .ic{font-size:1.5rem}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;font:inherit;cursor:pointer;color:inherit}
+.opt.ok{background:#e3f3e8;border-color:var(--ok)}
+.opt.bad{background:#f8e3e3;border-color:var(--bad)}
+.exp{margin-top:6px;font-size:.92rem;color:var(--muted)}
+mark{background:#ffe58a}
+.install{display:none}
+.foot{margin-top:24px;font-size:.8rem;color:var(--muted);text-align:center}
+.shade{display:none}
+@media(max-width:820px){
+ aside{position:fixed;left:0;top:0;z-index:30;transform:translateX(-100%);transition:transform .2s;box-shadow:4px 0 20px rgba(0,0,0,.25)}
+ aside.open{transform:none}
+ .burger{display:block}
+ .shade.on{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20}
+}
+@media print{aside,.top,.btns{display:none}main{max-width:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside id="side">
+ <div class="brand">📰 Current Affairs Notes<small>Jun – Dec 2026 · Group 1 &amp; 2</small></div>
+ <input class="search" id="q" placeholder="Search (e.g. BRICS, Nobel)…" autocomplete="off">
+ <div id="nav"></div>
+ <div class="credit">Updated: 11 Dec 2026<br>Designed by Sivananda Pujari</div>
+</aside>
+<div class="shade" id="shade"></div>
+<main>
+ <div class="top"><button class="burger" id="burger" aria-label="Menu">☰</button><div class="crumb" id="crumb"></div></div>
+ <div id="view"></div>
+ <div class="foot">Current Affairs Notes · Designed by Sivananda Pujari</div>
+</main>
+</div>
+<script>
+/* ---------- helpers to write content ---------- */
+const T=(head,rows,hl)=>({t:'table',head,rows,hl:hl||[]});   // hl = row indexes to highlight
+const P=(s)=>({t:'p',s});
+const L=(arr)=>({t:'ul',arr});
+const H=(s)=>({t:'h',s});
+const IMP=(s)=>({t:'imp',s});
+const IND=(s)=>({t:'india',s});
+
+const SECTIONS=[
+ {id:'national',name:'National',ic:'🇮🇳'},
+ {id:'international',name:'International',ic:'🌍'},
+ {id:'sports',name:'Sports',ic:'🏅'},
+ {id:'awards',name:'Awards',ic:'🏆'},
+ {id:'summits',name:'Summits',ic:'🤝'},
+ {id:'visits',name:'Visits',ic:'✈️'}
+];
+
+const DATA=[
+/* =================== SPORTS =================== */
+{s:'sports',id:'fifa',title:'FIFA World Cup 2026',date:'11 Jun – 19 Jul 2026',sub:'Spain champions · first 48-team World Cup',b:[
+ H('Basics – how it started'),
+ L(['Organised by <b>FIFA</b> (founded 1904, Paris; HQ Zurich, Switzerland).','First World Cup: <b>1930, Uruguay</b> – Uruguay were host and first champions.','Held every 4 years (not held in 1942 and 1946 due to World War II).','Most titles: <b>Brazil – 5</b>.']),
+ H('2026 edition at a glance'),
+ T(['Item','Details'],[
+  ['Edition','23rd FIFA World Cup'],
+  ['Hosts','USA, Canada, Mexico – first World Cup with three host countries'],
+  ['Format','First 48-team, 104-match World Cup (earlier 32 teams, 64 matches)'],
+  ['Final','19 Jul 2026, New York New Jersey (MetLife) Stadium, East Rutherford'],
+  ['Result','<b>Spain 1 – 0 Argentina</b> (after extra time) – Ferran Torres, 106th minute'],
+  ['Spain\'s road','R16: Portugal 1-0 · QF: Belgium 2-1 · SF: France 2-0'],
+  ['Record','Total attendance 6,810,966 – highest ever'],
+  ['Champion\'s count','Spain\'s 2nd title (first was 2010)']]),
+ H('Recent World Cup winners'),
+ T(['Year','Host','Winner','Runner-up'],[
+  ['2010','South Africa','Spain','Netherlands'],
+  ['2014','Brazil','Germany','Argentina'],
+  ['2018','Russia','France','Croatia'],
+  ['2022','Qatar','Argentina','France'],
+  ['2026','USA · Canada · Mexico','Spain','Argentina']],[4]),
+ H('Next editions'),
+ L(['<b>2030</b> – Spain, Portugal, Morocco (centenary; opening matches also in Uruguay, Argentina, Paraguay).','<b>2034</b> – Saudi Arabia.']),
+ IND('India has never played in a World Cup finals (qualified in 1950 but withdrew).'),
+ IMP('Exam points: first 3-nation host · first 48 teams · Spain 2nd title · Argentina were defending champions · Messi\'s last World Cup final.')
+]},
+{s:'sports',id:'cwg',title:'Commonwealth Games 2026 – Glasgow',date:'23 Jul – 2 Aug 2026',sub:'India 4th with 39 medals',b:[
+ H('Basics – how it started'),
+ L(['First held in <b>1930 at Hamilton, Canada</b> as the <i>British Empire Games</i>.','Held every 4 years for Commonwealth nations; run by <b>Commonwealth Sport</b> (formerly Commonwealth Games Federation).','India first took part in 1934 (London).']),
+ H('2026 edition at a glance'),
+ T(['Item','Details'],[
+  ['Edition','23rd Commonwealth Games'],
+  ['Host','Glasgow, Scotland – 2nd time (earlier 2014)'],
+  ['Size','10 sports, 74 Commonwealth Games Associations (a cost-cut, smaller Games)'],
+  ['Dropped sports','Wrestling and shooting were not in the programme (big medal sports for India)'],
+  ['Top of table','1. Australia · 2. England · 3. Canada · 4. India']]),
+ H('India\'s medal tally'),
+ T(['Gold','Silver','Bronze','Total','Rank'],[['13','17','9','39','4th']],[0]),
+ L(['<b>Jaismine Lamboria</b> – boxing gold; India\'s flag-bearer at the closing ceremony.','<b>Tejaswin Shankar</b> – first Indian ever to win a CWG decathlon medal (bronze).','<b>Gulveer Singh</b> – India\'s only multiple medallist (silver 10,000 m, bronze 5,000 m).','<b>Neeraj Chopra</b> – silver in javelin.','Para-athletes had their best-ever Games.','India\'s all-time CWG tally rose to <b>564 medals (203 gold)</b> – 4th best nation in CWG history.']),
+ H('India – last five Games'),
+ T(['Year','Host','Total','Rank'],[
+  ['2010','New Delhi','101 (best ever)','2nd'],
+  ['2014','Glasgow','64','5th'],
+  ['2018','Gold Coast','66','3rd'],
+  ['2022','Birmingham','61','4th'],
+  ['2026','Glasgow','39 (lowest since 1998)','4th']],[4]),
+ H('Next edition'),
+ L(['<b>2030 – Ahmedabad, India</b> (centenary Games; India hosts for the 2nd time after Delhi 2010).']),
+ IMP('Exam points: 39 medals (13-17-9) · 4th place · no wrestling & shooting · Ahmedabad 2030 handover at Glasgow closing.')
+]},
+{s:'sports',id:'asiad',title:'Asian Games 2026 – Aichi-Nagoya',date:'19 Sep – 4 Oct 2026',sub:'India 4th with 85 medals (21 gold)',b:[
+ H('Basics – how it started'),
+ L(['First Asian Games: <b>1951, New Delhi</b> (idea of G.D. Sondhi, India).','Organised by the <b>Olympic Council of Asia (OCA)</b>, HQ Kuwait City. Motto: <i>"Ever Onward"</i>.','Held every 4 years.']),
+ H('2026 edition at a glance'),
+ T(['Item','Details'],[
+  ['Edition','20th Asian Games'],
+  ['Host','Aichi Prefecture & Nagoya, Japan (Japan\'s 3rd time: Tokyo 1958, Hiroshima 1994)'],
+  ['Events','469 events in 43 sports/disciplines'],
+  ['India contingent','503 athletes in 36 disciplines']]),
+ H('Medal table – top 10'),
+ T(['Rank','Country','Gold','Silver','Bronze','Total'],[
+  ['1','China','169','89','83','341'],
+  ['2','Japan','–','–','–','–'],
+  ['3','South Korea','–','–','–','–'],
+  ['4','India','21','27','37','85'],
+  ['5','Uzbekistan','21','–','–','–'],
+  ['8','Kazakhstan','12','24','48','84'],
+  ['9','Hong Kong, China','11','19','24','54'],
+  ['10','Bahrain','11','5','6','22']],[3]),
+ P('<span class="muted">India and Uzbekistan both won 21 gold; India placed higher on silver count.</span>'),
+ H('India – medals by sport (main)'),
+ T(['Sport','Gold','Silver','Bronze','Total'],[
+  ['Athletics','1','9','14','24'],['Shooting','3','8','4','15'],['Archery','5','2','2','9'],['Boxing','3','0','3','6'],['Wrestling','2','2','2','6'],['All sports','21','27','37','85']],[5]),
+ L(['Gold in <b>men\'s cricket</b> and <b>men\'s hockey</b> on the last day – hockey became the 3rd Indian team sport with a double gold, after kabaddi and cricket.','<b>Compound women\'s team archery gold</b>: Jyothi Surekha Vennam, Chikitha Taniparthi, Prithika Pradeep.','Wrestling golds: <b>Aman Sehrawat</b> (57 kg), <b>Sujeet Kalkal</b> (65 kg) – best wrestling show since 1962.','<b>Lovlina Borgohain</b> – boxing gold (75 kg). <b>Neeru Dhanda</b> – shooting gold.','Both <b>kabaddi</b> golds; historic silver in men\'s marathon.']),
+ H('India – recent Asian Games'),
+ T(['Year','Host','Gold','Total','Rank'],[['2018','Jakarta-Palembang','16','70','8th'],['2022','Hangzhou (held 2023)','28','107 (record)','4th'],['2026','Aichi-Nagoya','21','85','4th']],[2]),
+ H('Next editions'),L(['<b>2030 – Doha, Qatar</b> · <b>2034 – Riyadh, Saudi Arabia</b>.']),
+ IMP('Exam points: 20th Games · 85 medals (21-27-37) · China 341 medals · cricket + hockey gold · first Asian Games held in New Delhi 1951.')
+]},
+{s:'sports',id:'hockeywc',title:'FIH Hockey World Cup 2026',date:'Aug 2026',sub:'Germany (men) & Argentina (women) · India women best since 1974',b:[
+ H('Basics – how it started'),
+ L(['Run by <b>FIH</b> (International Hockey Federation, founded 1924, HQ Lausanne).','Men\'s World Cup started <b>1971, Barcelona</b> (Pakistan won). Women\'s started <b>1974</b> (Netherlands won; India 4th).','India men won the World Cup <b>once – 1975, Kuala Lumpur</b>.']),
+ H('2026 edition'),
+ T(['Item','Details'],[
+  ['Hosts','Belgium (Wavre) & Netherlands (Amstelveen) – men\'s and women\'s together'],
+  ['Men\'s champion','<b>Germany</b> (retained title, beat Spain in final)'],
+  ['Women\'s champion','<b>Argentina</b> – beat Netherlands 3-1 in shootout after 1-1 (3rd title)'],
+  ['India men','8th – lost 7th/8th match to Belgium 3-4 in shootout (3-3 in play); Harmanpreet Singh 8 goals'],
+  ['India women','<b>5th</b> – beat Germany 3-1 (Navneet Kaur 2 goals); best finish since 4th in 1974']]),
+ IND('India women rose to 8th in FIH world rankings after the event. Coach: Sjoerd Marijne.'),
+ IMP('Exam points: co-hosts Belgium–Netherlands · Germany men · Argentina women · India women 5th (best in 52 years).')
+]},
+{s:'sports',id:'wt20',title:'ICC Women\'s T20 World Cup 2026',date:'Final: 5 Jul 2026, Lord\'s',sub:'Australia – 7th title',b:[
+ H('Basics'),L(['Started <b>2009 in England</b> (England won the first title).','Run by the <b>ICC</b> (International Cricket Council, est. 1909, HQ Dubai).']),
+ H('2026 edition'),
+ T(['Item','Details'],[
+  ['Edition','10th Women\'s T20 World Cup'],['Host','England'],
+  ['Final','Australia beat England by 7 wickets at Lord\'s (England 150/4; Australia 153/3 in 17.1 overs)'],
+  ['Records','Highest successful chase in a Women\'s T20 WC final; record final crowd ~28,000'],
+  ['Player of final & tournament','Beth Mooney (Australia)'],['Captain','Sophie Molineux (Australia)']]),
+ T(['Team','Women\'s T20 WC titles'],[['Australia','7 (most)'],['England','1 (2009)'],['West Indies','1 (2016)'],['New Zealand','1 (2024)']]),
+ IMP('Australia now has 14 women\'s World Cup titles across ODI and T20.')
+]},
+{s:'sports',id:'tennis',title:'Tennis Grand Slams (Jun – Sep 2026)',date:'French Open · Wimbledon · US Open',sub:'Sinner, Zverev, Noskova, Rybakina',b:[
+ H('Basics'),
+ T(['Slam','Started','Surface','Place'],[['Australian Open','1905','Hard','Melbourne'],['French Open (Roland Garros)','1891','Clay','Paris'],['Wimbledon','1877 (oldest)','Grass','London'],['US Open','1881','Hard','New York']]),
+ H('2026 singles champions'),
+ T(['Slam','Men','Women'],[
+  ['French Open (June)','Alexander Zverev (Germany) – 1st Slam','Mirra Andreeva (Russia) – 1st Slam'],
+  ['Wimbledon (29 Jun–12 Jul)','Jannik Sinner (Italy) bt Zverev 6-7, 7-6, 6-3, 6-4 – 2nd straight Wimbledon, 5th Slam','Linda Nosková (Czechia, 21) bt Karolína Muchová 6-2, 5-7, 6-3 – 1st Slam'],
+  ['US Open (Sep)','Alexander Zverev bt Ben Shelton (USA) 6-3, 7-6, 5-7, 6-2 – 2nd Slam; first German men\'s US Open winner since 1989','Elena Rybakina (Kazakhstan) bt Aryna Sabalenka 6-4, 5-7, 6-2 – stopped Sabalenka\'s 3-peat; became world No. 1']]),
+ H('Doubles winners'),
+ T(['Event','Wimbledon 2026','US Open 2026'],[
+  ['Men\'s doubles','Harri Heliövaara / Henry Patten','–'],
+  ['Women\'s doubles','Guo Hanyu / Kristina Mladenovic','Taylor Townsend / Kateřina Siniaková (career Slam)'],
+  ['Mixed doubles','Marcelo Arévalo / Jeļena Ostapenko','Karolína Muchová / Jakub Menšík']]),
+ IMP('US Open 2026 prize purse: US$108 million (first event above $100 m); each singles champion got $5.5 million.')
+]},
+{s:'sports',id:'f1',title:'Formula 1 – 2026 Season',date:'Title sealed 1 Nov 2026',sub:'Kimi Antonelli – youngest-ever champion',b:[
+ H('Basics'),L(['F1 World Championship started in <b>1950</b>; first champion Giuseppe Farina (Italy).','Governed by <b>FIA</b> (Paris).']),
+ H('2026 season'),
+ T(['Item','Details'],[
+  ['Drivers\' champion','<b>Andrea Kimi Antonelli</b> (Italy, Mercedes) – clinched at Mexico City GP, 1 Nov 2026'],
+  ['Record','Youngest ever champion at 20 years 68 days (beat Sebastian Vettel\'s 2010 record)'],
+  ['Italy','First Italian champion since Alberto Ascari (1953)'],
+  ['Constructors','Mercedes'],
+  ['Final points','Antonelli 442 points, 10 wins'],
+  ['Last race','Abu Dhabi GP – won by Max Verstappen'],
+  ['2025 champion','Lando Norris (McLaren)']]),
+ IMP('2026 was the first year of new F1 car and engine rules.')
+]},
+{s:'sports',id:'chess',title:'Chess – Olympiad 2026 & India\'s 100th GM',date:'Sep – Nov 2026',sub:'India: Open silver, Women bronze',b:[
+ H('Basics'),L(['Chess Olympiad: team event of <b>FIDE</b> (founded 1924, Paris); first official Olympiad <b>1927, London</b>.','India won <b>both golds</b> (Open & Women) at Budapest 2024.']),
+ H('46th Chess Olympiad – Samarkand, Uzbekistan (Sep 2026)'),
+ T(['Section','Gold','Silver','Bronze'],[['Open','Uzbekistan (2nd title; also 2022)','India (on tiebreak)','Germany'],['Women','China (7th title)','Kazakhstan','India']],[]),
+ L(['India finished on 18 match points; last-round 2-2 with Hungary ended the title defence.','India kept the <b>Nona Gaprindashvili Trophy</b> (best combined nation) for the 3rd edition in a row.','Gukesh (world champion) played; Frederik Svane (Germany) won individual gold again.']),
+ H('India\'s Grandmasters'),
+ T(['Milestone','Name','Year'],[['1st GM','Viswanathan Anand','1988'],['99th GM','V.S. Rathnavel','Jul 2026'],['100th GM','Anuj Shrivatri','Nov 2026']],[2]),
+ IMP('Exam points: Samarkand · Uzbekistan & China gold · India silver + bronze · 100th GM 2026.')
+]},
+{s:'sports',id:'otherSports',title:'Other sports one-liners',date:'Jun – Dec 2026',sub:'SAFF, awards, events',b:[
+ T(['Event','Result / Fact'],[
+  ['SAFF Championship 2026 (football), Dhaka','India beat Pakistan 2-1 in final – India\'s <b>10th</b> SAFF title (started 1993)'],
+  ['Ballon d\'Or 2026','Harry Kane & Alexia Putellas (see Awards)'],
+  ['Youth Olympics swimming','Dhinidhi Desinghu won bronze'],
+  ['Next big events','2028 Olympics – Los Angeles · 2030 CWG – Ahmedabad · 2030 Asian Games – Doha · 2030 FIFA WC – Spain/Portugal/Morocco']])
+]},
+
+/* =================== AWARDS =================== */
+{s:'awards',id:'nobel',title:'Nobel Prizes 2026',date:'Announced 5–12 Oct · Given 10 Dec 2026',sub:'All six categories with history',b:[
+ H('Basics – how it started'),
+ L(['Set up by the will of <b>Alfred Nobel</b> (Swedish inventor of dynamite, died 10 Dec 1896).','First prizes given in <b>1901</b>. Economics prize added in 1968 by Sweden\'s central bank (Sveriges Riksbank), first given 1969.','Ceremony every <b>10 December</b> – Stockholm (Sweden); Peace Prize in Oslo (Norway).']),
+ H('Prize money'),
+ T(['Year','Amount per category'],[['2025','11 million Swedish kronor'],['2026','<b>12 million Swedish kronor</b> (about US$1.2 million)'],['2027','Announced each year; next prizes in Oct 2027']],[1]),
+ H('Category, start year and first winner'),
+ T(['Category','First given','First winner'],[
+  ['Physics','1901','Wilhelm Röntgen (X-rays)'],['Chemistry','1901','Jacobus van \'t Hoff'],['Physiology or Medicine','1901','Emil von Behring'],['Literature','1901','Sully Prudhomme'],['Peace','1901','Henry Dunant & Frédéric Passy'],['Economic Sciences','1969','Ragnar Frisch & Jan Tinbergen']]),
+ H('Last year (2025) and this year (2026)'),
+ T(['Category','2025 winners','2026 winners (work)'],[
+  ['Physics','John Clarke, Michel Devoret, John Martinis (quantum tunnelling in circuits)','<b>Francis Halzen</b> (Belgian-American) – IceCube neutrino observatory at the South Pole; "elusive particles from space"'],
+  ['Chemistry','S. Kitagawa, R. Robson, O. Yaghi (metal-organic frameworks)','<b>Henri B. Kagan & Kenso Soai</b> – non-linear effects and autocatalysis in asymmetric ("mirror-image") organic synthesis'],
+  ['Medicine','M. Brunkow, F. Ramsdell, S. Sakaguchi (immune tolerance)','<b>Karl Deisseroth, Peter Hegemann, Georg Nagel</b> – light-gated ion channels and optogenetics (brain research)'],
+  ['Literature','László Krasznahorkai (Hungary)','<b>Anne Carson</b> (Canada) – poet; works like "Autobiography of Red", "Nox"'],
+  ['Peace','María Corina Machado (Venezuela)','<b>Navi (Navanethem) Pillay</b> (South Africa) – jurist, former ICTR judge & UN human rights chief; peace and international law'],
+  ['Economics','Joel Mokyr, Philippe Aghion, Peter Howitt (innovation-driven growth)','<b>Robert E. Hall & Michael Woodford</b> – microeconomic foundations of macroeconomic stabilisation']],[]),
+ IMP('Exam points: Navi Pillay is of Indian (Tamil) origin – strong exam link · Halzen sole physics winner · prize 12 million SEK.')
+]},
+{s:'awards',id:'booker',title:'Booker Prize 2026',date:'Winner announced 9 Nov 2026',sub:'M. John Harrison – "The End of Everything"',b:[
+ H('Basics'),L(['Started <b>1969</b> (UK). First winner: P.H. Newby – <i>Something to Answer For</i>.','For the best novel in English published in the UK/Ireland.','Prize: <b>£50,000</b> + trophy; each shortlisted author gets £2,500.']),
+ T(['Year','Winner','Book'],[['2024','Samantha Harvey','Orbital'],['2025','David Szalay','Flesh'],['2026','<b>M. John Harrison</b> (UK)','<b>The End of Everything</b>']],[2]),
+ L(['Harrison, aged 81, is the <b>oldest Booker winner</b> and the <b>first science-fiction writer</b> to win.','Chair of judges: Mary Beard. Longlist 28 Jul, shortlist 22 Sep, ceremony at Old Billingsgate, London.']),
+ H('International Booker Prize 2026 (May)'),
+ L(['<b>Taiwan Travelogue</b> by Yáng Shuāng-zǐ, translated by Lin King – first winner translated from Mandarin; £50,000 shared by author & translator.','2025 International Booker: <b>Banu Mushtaq</b> – "Heart Lamp" (Kannada), translated by Deepa Bhasthi (India).']),
+ H('Next'),L(['Booker 2027 longlist in July, winner in November 2027.'])
+]},
+{s:'awards',id:'magsaysay',title:'Ramon Magsaysay Award 2026',date:'Announced 31 Aug · Presented 15 Nov 2026',sub:'"Asia\'s Nobel Prize"',b:[
+ H('Basics'),L(['Set up in <b>1957</b>, first given <b>1958</b>; named after Ramon Magsaysay, 7th President of the Philippines.','Winners announced every <b>31 August</b> (his birthday); awards given in Manila.','Prize: medallion, certificate and cash prize. 2026 = 68th edition.']),
+ T(['Year','Winners'],[
+  ['2025','Educate Girls (India – first Indian organisation), Shaahina Ali (Maldives), Fr. Flaviano Villanueva (Philippines)'],
+  ['2026','<b>Tommy Koh</b> (Singapore – diplomat, law of the sea), <b>Runa Khan</b> (Bangladesh – social development, aid to the poorest), <b>Bo Kyi</b> (Myanmar – human rights, political prisoners)']],[1]),
+ IND('No Indian winner in 2026. Famous Indian winners: Vinoba Bhave (first Indian, 1958), Mother Teresa, Kiran Bedi, Arvind Kejriwal, Ravish Kumar.')
+]},
+{s:'awards',id:'phalke',title:'Dadasaheb Phalke Award',date:'Announced 16 Sep 2026',sub:'Anant Nag – award for 2024',b:[
+ H('Basics'),L(['India\'s highest film honour, started <b>1969</b>; first winner <b>Devika Rani</b>.','Named after Dadasaheb Phalke, "father of Indian cinema" – made <i>Raja Harishchandra</i> (1913).','Prize: Swarna Kamal (golden lotus) medallion, shawl and <b>₹10 lakh</b>; given with the National Film Awards.']),
+ T(['Award year','Winner','Industry'],[['2022','Mithun Chakraborty','Hindi/Bengali'],['2023','Mohanlal (given at 71st National Film Awards, 2025)','Malayalam'],['2024','<b>Anant Nag</b> – announced 16 Sep 2026, presented 22 Sep 2026 at Kevadia, Gujarat','Kannada']],[2]),
+ P('<span class="muted">Note: the "Dadasaheb Phalke International Film Festival Awards" (Taylor Swift etc., Nov 2026) are a private event – not the Government award.</span>')
+]},
+{s:'awards',id:'sportsawards',title:'National Sports Awards 2025',date:'Announced 18 Aug · Given 13 Nov 2026',sub:'No Khel Ratna this time',b:[
+ H('Basics'),
+ T(['Award','Started','For','Cash'],[
+  ['Major Dhyan Chand Khel Ratna','1991-92 (first: Viswanathan Anand); renamed 2021','Highest sports honour','₹25 lakh'],
+  ['Arjuna Award','1961','Outstanding performance','₹15 lakh'],
+  ['Dronacharya Award','1985','Coaches','–'],
+  ['Rashtriya Khel Protsahan Puraskar','2009','Organisations','–']]),
+ H('2025 awards (given in 2026)'),
+ L(['<b>No Khel Ratna</b> – first year without one since 2014 (hockey\'s Hardik Singh was recommended but not picked).','<b>17 Arjuna Awards</b> (cut from 24 recommended) – incl. decathlete <b>Tejaswin Shankar</b>, chess players <b>Divya Deshmukh</b> & <b>Vidit Gujrathi</b>, badminton pair <b>Gayatri Gopichand & Treesa Jolly</b>.','Arjuna (Lifetime): <b>I. Arumainayagam</b> (football).','5 Dronacharya Awards; Dronacharya (Lifetime): Virender Kumar (wrestling).','Rashtriya Khel Protsahan Puraskar: <b>Army Paralympic Node, Pune</b>.','Presented by President Droupadi Murmu at Rashtrapati Bhavan.']),
+ T(['Year','Khel Ratna winners'],[['2024','D. Gukesh, Harmanpreet Singh, Praveen Kumar, Manu Bhaker'],['2025','None']],[1])
+]},
+{s:'awards',id:'jnanpith',title:'Jnanpith Award',date:'60th award conferred Jul 2026',sub:'R. Vairamuthu (Tamil)',b:[
+ H('Basics'),L(['India\'s highest literary award, by <b>Bharatiya Jnanpith</b>; set up <b>1961</b>, first given <b>1965</b> to <b>G. Sankara Kurup</b> (Malayalam).','Prize: <b>₹11 lakh</b>, bronze Vagdevi (Saraswati) statue and citation.','A language that wins is not considered for the next two years.']),
+ T(['Edition (year)','Winner','Language'],[['58th (2023)','Gulzar & Jagadguru Rambhadracharya','Urdu / Sanskrit'],['59th (2024)','Vinod Kumar Shukla','Hindi'],['60th (2025)','<b>R. Vairamuthu</b> – announced 14 Mar 2026, conferred Jul 2026','Tamil'],['61st (2026)','Nominations closed 30 Sep 2026 – to be announced','–']],[2]),
+ L(['Vairamuthu is only the <b>3rd Tamil</b> winner (after Akilan 1975 and Jayakanthan 2002) and the <b>first for Tamil poetry</b>.'])
+]},
+{s:'awards',id:'ballon',title:'Ballon d\'Or 2026',date:'26 Oct 2026, London',sub:'Harry Kane & Alexia Putellas',b:[
+ H('Basics'),L(['Started <b>1956</b> by <i>France Football</i> magazine; first winner Stanley Matthews (England). Women\'s award since 2018.']),
+ T(['Category','2025','2026'],[
+  ['Men\'s Ballon d\'Or','Ousmane Dembélé','<b>Harry Kane</b> (England, Bayern Munich) – first Englishman since Michael Owen (2001)'],
+  ['Women\'s Ballon d\'Or','Aitana Bonmatí','<b>Alexia Putellas</b> (Spain) – her 3rd'],
+  ['Men\'s club','PSG','PSG'],['Women\'s club','–','Barcelona'],
+  ['Sócrates Award','–','Bukayo Saka'],['Women\'s top scorer','–','Charlyn Corral (Mexico) – first Mexican winner at the ceremony']],[]),
+ P('Kane also won the Gerd Müller Trophy (top scorer). The 70th ceremony was held at the London Palladium.')
+]},
+
+/* =================== SUMMITS =================== */
+{s:'summits',id:'brics',title:'18th BRICS Summit – New Delhi',date:'12–13 Sep 2026',sub:'India\'s 4th chairship · New Delhi Declaration',b:[
+ H('Basics – how it started'),
+ L(['Term "BRIC" coined in 2001 (Jim O\'Neill, Goldman Sachs). First BRIC summit: <b>2009, Yekaterinburg (Russia)</b>.','South Africa joined in 2010 → BRICS. Expansion 2024: Egypt, Ethiopia, Iran, UAE; Indonesia joined 2025.','New Development Bank (NDB): set up 2014 (Fortaleza), HQ Shanghai.']),
+ T(['Member countries (11)'],[['Brazil, Russia, India, China, South Africa, Egypt, Ethiopia, Iran, UAE, Indonesia, Saudi Arabia (listed by India\'s chairship)']]),
+ H('2026 summit'),
+ T(['Item','Details'],[
+  ['Venue','Bharat Mandapam, New Delhi'],
+  ['Theme','<b>"Building for Resilience, Innovation, Cooperation and Sustainability"</b>'],
+  ['Chair','India – 4th time (2012, 2016, 2021, 2026)'],
+  ['Leaders','Xi Jinping, Vladimir Putin, Masoud Pezeshkian (Iran) among others'],
+  ['Document','<b>New Delhi Declaration</b> – 140 points, adopted unanimously'],
+  ['Weight','~49.5% of world population, 40% of GDP, 26% of trade']]),
+ H('Outcomes'),
+ L(['Backed bigger roles for <b>India and Brazil</b> in a reformed UN (Security Council reform).','Called for "maximum restraint" in the Middle East but did not name or condemn the US-Israel strikes on Iran; opposed forced displacement of Palestinians.','Pushed back against carbon border taxes (like EU CBAM); more <b>local-currency trade</b>; <b>BRICS Payment Task Force</b>.','BRICS-NDB Knowledge Portal; BRICS Startup Innovation Fund proposed; BRICS BioDesign Centre; Mission for Healthy Lifestyle 2026-29.','Over 400 BRICS meetings held in 30 Indian cities during the year.','Modi–Xi bilateral meeting on the sidelines.']),
+ IND('India used the chair to focus on the Global South, digital public infrastructure, supply chains, food security and counter-terrorism.'),
+ H('Next'),L(['<b>19th summit – 2027, China</b> (China takes the chair).']),
+ IMP('Exam points: 18th summit · theme R-I-C-S ("Building for Resilience…") · New Delhi Declaration (140 points) · India\'s 4th chairship · next China.')
+]},
+{s:'summits',id:'sco',title:'26th SCO Summit – Bishkek',date:'31 Aug – 1 Sep 2026',sub:'25th anniversary · Bishkek Declaration',b:[
+ H('Basics'),
+ L(['Grew from the <b>"Shanghai Five" (1996)</b>; SCO founded <b>15 June 2001, Shanghai</b>.','HQ: Beijing. Regional Anti-Terrorist Structure (RATS): Tashkent.','India & Pakistan joined 2017; Iran 2023; Belarus 2024 → <b>10 members</b>.']),
+ T(['Members (10)'],[['China, Russia, Kazakhstan, Kyrgyzstan, Tajikistan, Uzbekistan, India, Pakistan, Iran, Belarus']]),
+ H('2026 summit'),
+ T(['Item','Details'],[['Host','Bishkek, Kyrgyzstan – chaired by President Sadyr Japarov'],['Occasion','SCO 25th anniversary'],['Main document','Bishkek Declaration on the 25th Anniversary + 27 other documents (28 in all), incl. amendments to the 2002 SCO Charter'],['For India','13 key outcomes; PM Modi attended (also saw opening of 6th World Nomad Games)']]),
+ H('Outcomes'),
+ L(['<b>English made an official language</b> in the SCO Charter (India-led; earlier only Russian & Chinese).','India-backed: <b>Civilization Dialogue Forum</b>, Young Scientist Forum, Young Authors\' Conclave.','"Double standards" in fighting terrorism called unacceptable; joint language on <b>narco-terrorism</b> and organised crime.','Condemned the US-Israel war on Iran and unilateral sanctions; backed national-currency settlements.','Statement on assistance to countries hit by emergencies (disaster management).']),
+ IND('Modi\'s theme for SCO: <b>S-C-O = Security, Connectivity, Opportunity</b>. India opposes CPEC (passes through PoK). No Modi–Xi bilateral at Bishkek. India hosted the <b>1st SCO Civilisational Dialogue Forum</b> at Purana Qila, New Delhi, 20–22 Nov 2026.'),
+ H('Next'),L(['Chair passes to <b>Pakistan</b> – next summit 2027.'])
+]},
+{s:'summits',id:'g7',title:'G7 Summit – Évian, France',date:'15–17 Jun 2026',sub:'52nd summit · India invited',b:[
+ H('Basics'),L(['Started <b>1975, Rambouillet (France)</b> as G6; Canada joined 1976 → G7. Russia was in (G8) 1997–2014.','Members: USA, UK, France, Germany, Italy, Japan, Canada + EU.']),
+ T(['Item','Details'],[['Host','President Emmanuel Macron, Évian-les-Bains (also hosted G8 in 2003)'],['Outreach','India, Egypt, Kenya and others; Ukraine and Gulf states invited'],['Output','9 documents, 182 commitments'],['New leader','Japan PM Sanae Takaichi\'s first G7']]),
+ H('Outcomes'),
+ L(['Declaration on securing <b>critical minerals</b> supply chains.','Declarations on migrant smuggling and drug trafficking; call for a safer digital space for minors.','G7 call on the fight against cancer; over <b>US$1 billion</b> for the Bundibugyo <b>Ebola</b> outbreak response.','Statements on balanced, resilient growth and geopolitical issues (support for Ukraine).']),
+ IND('PM Modi addressed outreach sessions on India\'s growth story – his 7th straight G7 outreach invitation. France visit also launched the India-France Year of Innovation 2026 logo and an India-France AI declaration.'),
+ H('Next'),L(['<b>2027 – USA</b> holds the G7 presidency.'])
+]},
+{s:'summits',id:'nato',title:'NATO Summit – Ankara, Türkiye',date:'7–8 Jul 2026',sub:'"NATO delivers" · Ankara Declaration',b:[
+ H('Basics'),L(['Founded <b>4 April 1949</b> (Washington Treaty); HQ Brussels. <b>Article 5</b> = attack on one is attack on all.','32 members (Finland 2023, Sweden 2024). Secretary General: <b>Mark Rutte</b>.']),
+ H('Outcomes'),
+ L(['Ankara Summit Declaration – Article 5 called "ironclad".','Allies pledged <b>€70 billion</b> military aid for Ukraine for 2026, and at least the same in 2027.','Defence Industry Forum – about US$50 billion in new deals; Deep Precision Strike Capability initiative.','Progress towards the 2025 Hague target of <b>5% of GDP</b> (3.5% core defence + 1.5% related); only 5 of 32 expected to reach 3.5% core in 2026.','No timeline for Ukraine\'s membership.','US announced lifting of CAATSA sanctions on Türkiye.']),
+ IMP('India is not a NATO member; important for Prelims as "organisation – HQ – members – summit venue".')
+]},
+{s:'summits',id:'asean',title:'23rd ASEAN-India Summit & 21st East Asia Summit',date:'17 Nov 2026, Manila',sub:'2026 – ASEAN-India Year of Maritime Cooperation',b:[
+ H('Basics'),
+ L(['ASEAN founded <b>8 Aug 1967</b> (Bangkok Declaration) by 5 countries; HQ Jakarta. <b>Timor-Leste</b> became the 11th member (2025).','East Asia Summit (EAS) started 2005 (Kuala Lumpur); 18 members incl. India.']),
+ H('India–ASEAN relations timeline'),
+ T(['Year','Step'],[['1991','Look East Policy'],['1992','Sectoral partner'],['1996','Dialogue partner'],['2002','Summit-level partner'],['2012','Strategic Partnership'],['2014','Act East Policy'],['2022','Comprehensive Strategic Partnership'],['2026','ASEAN-India Year of Maritime Cooperation']],[7]),
+ H('Outcomes (Manila)'),
+ L(['ASEAN-India Joint Statement on <b>Disaster Preparedness and Management 2026</b>.','India proposed <b>free e-tourist visas</b> for citizens of all 11 ASEAN states.','EAS Manila Declaration – ASEAN centrality, multilateralism, international law.','Modi: world needs "peace, stability and predictability"; Indo-Pacific vision.','Philippines was ASEAN chair 2026 (49th ASEAN Summit). ASEAN turns 60 in 2027.'])
+]},
+{s:'summits',id:'quad',title:'7th Quad Leaders\' Summit – Manila',date:'17 Nov 2026',sub:'First Quad summit in over two years',b:[
+ H('Basics'),L(['Began as the "Tsunami Core Group" (2004); first Quad dialogue 2007; revived 2017.','First leaders\' meeting: virtual, March 2021. Members: <b>India, USA, Japan, Australia</b>.']),
+ T(['Leader','Country'],[['Narendra Modi','India'],['Donald Trump (his first Quad leaders\' summit)','USA'],['Anthony Albanese','Australia'],['Sanae Takaichi','Japan']]),
+ H('Outcomes'),
+ L(['India-proposed <b>Quad Business Leaders\' Forum</b> – first edition in <b>Mumbai, early 2027</b>.','New initiatives on <b>AI</b> and <b>maritime security</b>; counter-terrorism; disaster response.','Reaffirmed Free and Open Indo-Pacific and ASEAN centrality.']),
+ IND('India was due to host since 2024–25 but could not (scheduling and trade frictions with the US); summit held on the sidelines of ASEAN meetings in Manila. Quad foreign ministers met in New Delhi in May 2026.')
+]},
+{s:'summits',id:'cop31',title:'COP31 – Antalya, Türkiye',date:'9–22 Nov 2026',sub:'Antalya Pact not adopted',b:[
+ H('Basics'),L(['UNFCCC adopted at the 1992 Rio Earth Summit; COPs every year since 1995 (Berlin).','Paris Agreement – COP21 (2015): keep warming well below 2°C, aim 1.5°C.']),
+ T(['Item','Details'],[['COP President','Murat Kurum (Türkiye); Australia\'s Chris Bowen was "President of negotiations"'],['Pre-COP','Fiji, October 2026'],['Attendance','Record ~92,000 people'],['Result','Cover decision "<b>Antalya Pact</b>" rejected by EU and others after 2-day overtime']]),
+ H('Outcomes'),
+ L(['<b>Second Global Stocktake (GST2)</b> launched – to end at COP33 in Nov 2028.','Progress on just transition, adaptation, climate finance, electrification and the Belém technology programme.','No decision on Mitigation Work Programme, response measures or GEF guidance.','Science warning: the world is now set to overshoot 1.5°C.']),
+ T(['COP','Year','Venue'],[['COP28','2023','Dubai, UAE'],['COP29','2024','Baku, Azerbaijan'],['COP30','2025','Belém, Brazil'],['COP31','2026','Antalya, Türkiye'],['COP32','2027','Ethiopia']],[3]),
+ IND('India has offered to host COP33 in 2028.')
+]},
+{s:'summits',id:'g20',title:'G20 under the US – Miami Summit',date:'14–15 Dec 2026 (upcoming)',sub:'21st G20 Leaders\' Summit',b:[
+ H('Basics'),L(['G20 formed <b>1999</b> (finance ministers, after the Asian financial crisis); leaders\' summits since <b>2008 (Washington)</b>.','19 countries + EU + <b>African Union</b> (AU joined in 2023 under India\'s presidency).']),
+ T(['Year','Host','Note'],[['2023','New Delhi, India','New Delhi Declaration; AU made member'],['2024','Rio de Janeiro, Brazil','–'],['2025','Johannesburg, South Africa','First G20 in Africa; US boycotted'],['2026','<b>Miami, USA</b> (Trump National Doral)','US 250th anniversary year; narrow "growth" agenda'],['2027','United Kingdom','–']],[3]),
+ L(['US left <b>South Africa out</b> of 2026 meetings; Poland invited; 16 guest countries.','G20 foreign ministers met in Atlanta (30–31 Oct) without consensus.','PM Modi to attend and address three sessions, including energy security.']),
+ P('<span class="muted">Update the outcomes after 15 Dec 2026.</span>')
+]},
+{s:'summits',id:'chogm',title:'CHOGM 2026 & other meetings',date:'Nov 2026',sub:'Commonwealth, SCO forum, India-Japan',b:[
+ T(['Meeting','Where / When','Note'],[
+  ['28th CHOGM (Commonwealth Heads of Govt.)','St. John\'s, Antigua & Barbuda, 1–4 Nov 2026','Host PM Gaston Browne; EAM S. Jaishankar represented India. Commonwealth: 56 members, set up 1949'],
+  ['16th India-Japan Annual Summit','New Delhi, 1–3 Jul 2026','PM Sanae Takaichi\'s first visit to India'],
+  ['1st SCO Civilisational Dialogue Forum','Purana Qila, New Delhi, 20–22 Nov 2026','India\'s initiative from SCO Bishkek'],
+  ['International Solar Alliance Assembly','Nov 2026','India re-elected ISA President for 3rd straight term'],
+  ['G7 Development Ministers','Bangkok, Oct 2026','–']])
+]},
+
+/* =================== VISITS =================== */
+{s:'visits',id:'v-overview',title:'PM Modi\'s foreign visits – Jun to Dec 2026',date:'Quick table',sub:'All trips in one place',b:[
+ T(['Dates','Countries','Purpose / big outcome'],[
+  ['13–18 Jun','France, Slovakia','G7 Évian outreach; India-France Year of Innovation 2026'],
+  ['27–29 Jun','Seychelles','State visit; 50 years of ties; UPI, patrol vessel'],
+  ['6–11 Jul','Indonesia, Australia, New Zealand','NZ – Strategic Partnership; first PM visit to NZ in 40 years'],
+  ['29–30 Aug','Uzbekistan','Comprehensive Strategic Partnership; uranium deal'],
+  ['31 Aug–1 Sep','Kyrgyzstan','26th SCO Summit, Bishkek'],
+  ['16–17 Nov','Philippines','ASEAN-India, East Asia & Quad summits'],
+  ['10–17 Dec','Czechia, Canada, USA, Belgium','First Indian PM visit to Czechia; G20 Miami; India-EU meeting']]),
+ H('Leaders who came to India'),
+ T(['When','Leader','Note'],[['1–3 Jul','Japan PM Sanae Takaichi','16th Annual Summit'],['12–13 Sep','BRICS leaders (Xi, Putin, etc.)','18th BRICS Summit'],['Nov','Nepal PM Balendra Shah','Talks in New Delhi (joint press statement 23 Nov)']])
+]},
+{s:'visits',id:'v-france',title:'France & Slovakia',date:'13–18 Jun 2026',sub:'G7 Évian + bilateral',b:[
+ H('Relations background'),L(['India–France: first <b>Strategic Partnership</b> of India (1998); "Horizon 2047" roadmap; Rafale jets, Scorpène submarines, International Solar Alliance (co-founded 2015).','President Macron visited India in Feb 2026.']),
+ H('Outcomes'),L(['India-France Declaration on <b>Artificial Intelligence</b>.','Logo launched for the <b>India-France Year of Innovation 2026</b>.','PM addressed G7 outreach at Évian (second leg in France).','Slovakia leg – Central Europe outreach.'])
+]},
+{s:'visits',id:'v-seychelles',title:'Seychelles – State Visit',date:'27–29 Jun 2026',sub:'President Patrick Herminie',b:[
+ H('Relations'),L(['Diplomatic ties since <b>1976</b> – 2026 is the <b>50th year</b>.','Key partner under India\'s <b>MAHASAGAR</b> (earlier SAGAR) vision for the Indian Ocean.']),
+ H('Outcomes'),
+ T(['Type','What'],[
+  ['Gifts / help','1 Fast Patrol Vessel; 10 utility vehicles & 5 boats to Seychelles Defence Force; 6 ambulances; 500 t rice; 8,500 t cement'],
+  ['Announcements','50-years logo; Professional & Technical Education Centre; Dornier upgrade; Seychelles joins <b>CDRI</b>'],
+  ['MoUs','<b>UPI</b> in Seychelles (NPCI International); <b>Jan Aushadhi</b> generic medicines; ICAR agriculture work plan 2026-31; SSIFS diplomat training; <b>Extradition Treaty</b>']])
+]},
+{s:'visits',id:'v-pacific',title:'Indonesia, Australia & New Zealand',date:'6–11 Jul 2026',sub:'Act East + Indo-Pacific tour',b:[
+ H('Indonesia (6–8 Jul)'),L(['President Prabowo Subianto (chief guest at India\'s Republic Day 2025).','Decision to speed up cooperation on <b>Sabang port</b> (near Great Nicobar) – maritime logistics and security.']),
+ H('Australia'),L(['Comprehensive Strategic Partnership (2020); trade deal ECTA (2022); Quad partners.']),
+ H('New Zealand (10–11 Jul, Auckland)'),
+ L(['<b>First Indian PM visit to NZ in 40 years</b> (Rajiv Gandhi, 1986). PM Christopher Luxon.','Ties raised to <b>Strategic Partnership</b>; 18 outcomes incl. 10 agreements (defence, maritime security).','Target: <b>double bilateral trade by 2030</b>. The India–NZ FTA has been signed; ratification pending.']),
+ IMP('The tour linked Act East Policy, MAHASAGAR vision and a free and open Indo-Pacific.')
+]},
+{s:'visits',id:'v-uzbek',title:'Uzbekistan & Kyrgyzstan',date:'29 Aug – 1 Sep 2026',sub:'Central Asia + SCO',b:[
+ H('Uzbekistan – State Visit (29–30 Aug, Tashkent)'),
+ L(['PM\'s <b>4th visit</b>; President Shavkat Mirziyoyev.','Ties elevated to <b>Comprehensive Strategic Partnership</b>; <b>US$5 billion</b> trade target.','16 outcomes, 11 agreements: long-term <b>uranium supply</b>, geology & minerals, Ayurveda/traditional medicine, archives, finance dialogue, cultural exchange 2026-30, Gujarat–Samarkand partnership.','Restoration of ancient Buddhist sites <b>Fayaz Tepa and Kara Tepa</b> (Termez); ICCR Sanskrit Chair; 100 Hindi scholarships.','Modi received Uzbekistan\'s highest honour – <b>"Oliy Darajali Do\'stlik" Order</b>.']),
+ H('Kyrgyzstan (31 Aug–1 Sep, Bishkek)'),L(['26th SCO Summit – see Summits → SCO.','Attended opening of the 6th World Nomad Games.'])
+]},
+{s:'visits',id:'v-phil',title:'Philippines',date:'16–17 Nov 2026',sub:'ASEAN-India, EAS & Quad in Manila',b:[
+ L(['Invited by President Ferdinand Marcos Jr. (Philippines – ASEAN chair 2026 and India\'s country coordinator in ASEAN).','Attended 23rd ASEAN-India Summit, 21st East Asia Summit and 7th Quad Leaders\' Summit.','Laid foundation for revamp of the 125-year-old <b>Khalsa Diwan Gurudwara</b>; met Indian community.','Background: India–Philippines BrahMos missile deal (2022); support for rule of law in South China Sea.'])
+]},
+{s:'visits',id:'v-dec',title:'Czechia, Canada, USA & Belgium',date:'10–17 Dec 2026 (ongoing)',sub:'4-nation tour',b:[
+ T(['Leg','Dates','Key points'],[
+  ['Czech Republic (Prague)','10–11 Dec','<b>First-ever visit by an Indian PM</b> (Czechia formed 1993); PM Andrej Babiš, President Petr Pavel; trade, defence, research'],
+  ['Canada (Toronto, Ottawa)','11–12 Dec','First bilateral visit since 2015; PM Mark Carney; ties reset; trade, energy, critical minerals; diaspora event'],
+  ['USA (Miami)','13–15 Dec','21st G20 Leaders\' Summit; 3 sessions incl. energy security'],
+  ['Belgium (Brussels)','16–17 Dec','Meeting with EU leaders António Costa & Ursula von der Leyen – India-EU FTA (concluded 27 Jan 2026) and partnership']]),
+ P('<span class="muted">Outcomes to be added after the tour ends (17 Dec).</span>')
+]},
+{s:'visits',id:'v-japan',title:'Japan PM Takaichi in India',date:'1–3 Jul 2026',sub:'16th India-Japan Annual Summit',b:[
+ L(['First official visit of PM Sanae Takaichi; came with CEOs and industry leaders.','Relationship: <b>Special Strategic and Global Partnership</b> (2014); Joint Vision for the Next Decade (2025).','Japan took part in the International Fleet Review 2026 at Visakhapatnam.','Focus: defence, economy, technology, energy resilience, MAHASAGAR, Quad cooperation.'])
+]},
+
+/* =================== NATIONAL =================== */
+{s:'national',id:'census',title:'Census 2027 – Phase I (Houselisting)',date:'1 Apr – 30 Sep 2026',sub:'First digital census',b:[
+ H('Basics'),L(['First (non-synchronous) census 1872 – Lord Mayo; first synchronous census <b>1881</b> – Lord Ripon.','Last census 2011 (15th). Census 2027 is the <b>16th</b> (8th after Independence).']),
+ T(['Phase','Period','What'],[['Phase I – Houselisting & Housing (HLO)','Apr – Sep 2026 (state-wise 30-day windows)','House details; 15-day self-enumeration before field work'],['Phase II – Population Enumeration','Feb 2027 (snow-bound areas Sep 2026)','Person details incl. <b>caste</b>']]),
+ L(['<b>First digital census</b> – mobile app data capture.','<b>First self-enumeration</b> portal (se.census.gov.in); PM and Vice-President C.P. Radhakrishnan self-enumerated on 1 Apr.','<b>Caste enumeration</b> for the first time since 1931.','Registrar General & Census Commissioner: Mrityunjay Kumar Narayan.']),
+ IMP('Basis for future delimitation and women\'s reservation; Andhra Pradesh field work began 2 May 2026.')
+]},
+{s:'national',id:'rbi',title:'RBI Monetary Policy – rates go up',date:'Oct & Dec 2026',sub:'Repo rate now 6.00%',b:[
+ H('Basics'),L(['Monetary Policy Committee (MPC) set up 2016 – 6 members, chaired by RBI Governor.','Inflation target: <b>4% ± 2%</b> (CPI).']),
+ T(['Meeting','Decision','Repo rate'],[['Dec 2025','Cut 25 bps','5.25%'],['Oct 2026','Hike 25 bps','5.50%'],['2–4 Dec 2026 (64th MPC)','<b>Hike 50 bps</b> – first 50 bps hike since Sep 2022','<b>6.00%</b>']],[2]),
+ L(['Stance: "calibrated tightening". Governor: <b>Sanjay Malhotra</b>.','FY 2026-27 GDP forecast raised to <b>7.5%</b> (from 7.1%); CPI inflation forecast <b>5.3%</b>.','NRIs/OCIs allowed to invest in all corporate debt securities without limits.'])
+]},
+{s:'national',id:'schemes',title:'Schemes & laws in news',date:'Jun – Dec 2026',sub:'VB-G RAM G, PM-KISAN, Khelo India',b:[
+ T(['Scheme / Law','Key facts'],[
+  ['Viksit Bharat – G RAM G (rural jobs law)','Replaces MGNREGA (2005); <b>125 days</b> of guaranteed wage work instead of 100; implemented from <b>1 Jul 2026</b>'],
+  ['PM-KISAN (started Feb 2019)','₹6,000 a year in 3 instalments; continued for 2026-27 to 2030-31 with outlay ₹3.15 lakh crore'],
+  ['Revamped Khelo India','Cabinet approved revised scheme and more help to National Sports Federations (Aug 2026)'],
+  ['NCS ONE Portal','National Career Service Open Network for Employment – launched 22 Nov 2026 with e-Shram livelihood module'],
+  ['PM SVANidhi Samman Awards 2026','Given 20 Nov 2026 to street-vendor scheme performers'],
+  ['National Gopal Ratna Award 2026','Dairy & livestock award – winners announced Nov 2026'],
+  ['RTI Act','Completed 21 years on 12 Oct 2026']])
+]},
+{s:'national',id:'space',title:'Space & Science',date:'2026',sub:'Gaganyaan G1 delayed',b:[
+ L(['<b>Gaganyaan</b> – India\'s first human spaceflight programme (approved 2019). First uncrewed flight <b>G1</b> (with humanoid robot <b>Vyommitra</b>) was planned for Dec 2026; now expected <b>not before Feb 2027</b>. Crewed flight planned 2027.','ISRO Chairman: <b>V. Narayanan</b>. About 8,000 tests done; mission ~80% complete.','PSLV-C62/EOS-N1 failed in Jan 2026.'])
+]},
+{s:'national',id:'nat-misc',title:'National one-liners',date:'Jun – Dec 2026',sub:'Quick revision',b:[
+ T(['Fact','Detail'],[
+  ['India\'s 100th Grandmaster','Anuj Shrivatri (Nov 2026)'],
+  ['International Solar Alliance','India re-elected President – 3rd straight term (3 Nov 2026)'],
+  ['SCO Civilisational Dialogue Forum','First edition, Purana Qila, New Delhi, 20–22 Nov 2026'],
+  ['Commonwealth Games 2030','Ahmedabad – handover at Glasgow closing (Aug 2026)'],
+  ['Jnanpith','R. Vairamuthu (Tamil) got 60th award – Jul 2026'],
+  ['Dadasaheb Phalke (2024)','Anant Nag – 22 Sep 2026, Kevadia'],
+  ['Joint military exercises','Mitra Shakti (India–Sri Lanka, 12th edition, Nov 2026); Harimau Shakti (India–Malaysia, Ipoh, Nov 2026)'],
+  ['Quad Business Leaders\' Forum','Mumbai, early 2027 (India proposal)'],
+  ['India–EU FTA','Concluded 27 Jan 2026 ("mother of all deals"); signing/ratification under way']])
+]},
+
+/* =================== INTERNATIONAL =================== */
+{s:'international',id:'iran',title:'US–Israel war on Iran & Strait of Hormuz',date:'From 28 Feb 2026',sub:'Biggest world story of 2026',b:[
+ T(['Date (2026)','Event'],[
+  ['28 Feb','US ("Operation Epic Fury") and Israel ("Operation Roaring Lion") strike Iran; Supreme Leader Ali Khamenei killed. Iran hits Israel and Gulf; declares Strait of Hormuz closed'],
+  ['7–8 Apr','Two-week ceasefire brokered with Pakistan\'s help; Hormuz to reopen'],
+  ['13 Apr','US naval blockade of Iranian ports begins'],
+  ['Mid-Jun','Preliminary US-Iran agreement/MoU to end the war and reopen Hormuz (after ~108 days)'],
+  ['8 Jul','Trump says ceasefire "over" at NATO summit; US strikes resume after attacks on ships in Hormuz'],
+  ['Aug onward','Ship attacks in Hormuz continue; energy prices high']]),
+ H('Why it matters for India'),
+ L(['Strait of Hormuz carries a large share of India\'s oil & LNG imports – prices and inflation (see RBI rate hikes).','Millions of Indians live and work in the Gulf; shipping and trade routes (Red Sea, Bab-el-Mandeb) affected.','Chabahar port and INSTC plans affected.','BRICS and SCO were divided – SCO condemned the war; BRICS only urged restraint.'])
+]},
+{s:'international',id:'ebola',title:'Ebola (Bundibugyo) outbreak',date:'2026',sub:'Global health',b:[
+ L(['Outbreak of the Bundibugyo strain of Ebola in Africa in 2026.','G7 Évian called for a coordinated response and committed over <b>US$1 billion</b>.','Ebola vaccine trial began in the Democratic Republic of the Congo (Oct 2026).'])
+]},
+{s:'international',id:'chairs',title:'Who chairs what – 2026 & next',date:'Table',sub:'Very useful for Prelims',b:[
+ T(['Group','2026 chair / host','Next'],[
+  ['BRICS','India (18th summit, New Delhi)','China 2027'],
+  ['SCO','Kyrgyzstan (Bishkek)','Pakistan 2027'],
+  ['G20','USA (Miami)','UK 2027'],
+  ['G7','France (Évian)','USA 2027'],
+  ['ASEAN','Philippines','–'],
+  ['COP','COP31 – Türkiye (Antalya)','COP32 – Ethiopia 2027'],
+  ['NATO summit','Türkiye (Ankara)','–'],
+  ['CHOGM','Antigua & Barbuda','–'],
+  ['Quad','Summit held in Manila','Business Forum – Mumbai 2027']]),
+ H('Organisations – HQ'),
+ T(['Organisation','HQ','Founded'],[['UN','New York','1945'],['NATO','Brussels','1949'],['ASEAN','Jakarta','1967'],['SCO','Beijing','2001'],['NDB (BRICS bank)','Shanghai','2014'],['FIFA','Zurich','1904'],['ICC (cricket)','Dubai','1909'],['OCA','Kuwait City','1982'],['FIH','Lausanne','1924']])
+]},
+{s:'international',id:'intl-misc',title:'International one-liners',date:'Jun – Dec 2026',sub:'Quick revision',b:[
+ T(['Fact','Detail'],[
+  ['G20 2026','US left out South Africa; Poland invited; summit at Trump National Doral, Miami'],
+  ['COP31','"Antalya Pact" rejected; GST2 launched'],
+  ['NATO','€70 bn Ukraine pledge for 2026'],
+  ['Nobel Peace 2026','Navi Pillay (South Africa)'],
+  ['ASEAN','Timor-Leste is the 11th member'],
+  ['Nepal','PM Balendra Shah visited India (Nov 2026)'],
+  ['Japan','Sanae Takaichi is Prime Minister']])
+]}
+];
+
+/* ---------- Quiz ---------- */
+const QUIZ=[
+ ['Who won the FIFA World Cup 2026?',['Argentina','France','Spain','Brazil'],2,'Spain beat Argentina 1-0 (aet) on 19 Jul 2026 – their 2nd title.'],
+ ['FIFA World Cup 2026 was the first with how many teams?',['32','40','48','64'],2,'48 teams, 104 matches; hosts USA, Canada, Mexico.'],
+ ['India\'s medal tally at Glasgow CWG 2026?',['61','39','85','66'],1,'13 gold, 17 silver, 9 bronze – 4th place.'],
+ ['Where will the 2030 Commonwealth Games be held?',['Doha','Ahmedabad','Glasgow','Victoria'],1,'Ahmedabad – centenary Games.'],
+ ['India\'s total medals at the Asian Games 2026 (Aichi-Nagoya)?',['107','85','70','101'],1,'21 gold, 27 silver, 37 bronze – 4th.'],
+ ['The first Asian Games were held in…',['Tokyo 1958','New Delhi 1951','Manila 1954','Bangkok 1966'],1,'New Delhi, 1951.'],
+ ['Theme of the 18th BRICS Summit (New Delhi 2026)?',['Inclusive Growth','Building for Resilience, Innovation, Cooperation and Sustainability','BRICS for Global South','One Earth, One Family'],1,'Adopted New Delhi Declaration (140 points).'],
+ ['Which country will chair BRICS in 2027?',['Brazil','Russia','China','South Africa'],2,'19th BRICS summit – China.'],
+ ['The 26th SCO Summit (2026) was held in…',['Astana','Tashkent','Bishkek','Dushanbe'],2,'Bishkek, Kyrgyzstan – SCO\'s 25th anniversary.'],
+ ['Which language was added as an official SCO language at Bishkek (India-led)?',['Hindi','English','Persian','Urdu'],1,'English joined Russian and Chinese.'],
+ ['The 2026 G7 summit venue was…',['Kananaskis','Évian-les-Bains','Hiroshima','Apulia'],1,'Évian, France, 15–17 Jun 2026.'],
+ ['NATO 2026 summit was hosted by…',['The Hague','Ankara','Vilnius','Washington'],1,'Ankara, Türkiye, 7–8 Jul 2026.'],
+ ['COP31 was held at…',['Belém','Antalya','Baku','Addis Ababa'],1,'Antalya, Türkiye; COP32 – Ethiopia.'],
+ ['Nobel Peace Prize 2026 went to…',['María Corina Machado','Navi Pillay','Tommy Koh','Malala Yousafzai'],1,'South African jurist Navi Pillay.'],
+ ['Nobel Prize in Literature 2026?',['Han Kang','Anne Carson','László Krasznahorkai','Margaret Atwood'],1,'Canadian poet Anne Carson.'],
+ ['Nobel prize money in 2026 per category?',['10 million SEK','11 million SEK','12 million SEK','15 million SEK'],2,'12 million Swedish kronor.'],
+ ['Booker Prize 2026 winning book?',['Flesh','Orbital','The End of Everything','Taiwan Travelogue'],2,'By M. John Harrison, oldest winner at 81.'],
+ ['Dadasaheb Phalke Award for 2024 was given to…',['Mohanlal','Mithun Chakraborty','Anant Nag','Rajinikanth'],2,'Kannada actor Anant Nag, presented 22 Sep 2026.'],
+ ['First recipient of the Dadasaheb Phalke Award (1969)?',['Prithviraj Kapoor','Devika Rani','Satyajit Ray','Raj Kapoor'],1,'Devika Rani.'],
+ ['Who received the 60th Jnanpith Award?',['Vinod Kumar Shukla','R. Vairamuthu','Gulzar','Damodar Mauzo'],1,'Tamil poet-lyricist R. Vairamuthu.'],
+ ['National Sports Awards 2025 – Khel Ratna was given to…',['Hardik Singh','Neeraj Chopra','No one','D. Gukesh'],2,'No Khel Ratna – first time since 2014.'],
+ ['Youngest-ever Formula 1 champion (2026)?',['Lando Norris','Kimi Antonelli','Oscar Piastri','Max Verstappen'],1,'20 years 68 days, Mercedes.'],
+ ['Who won the Open section of the Chess Olympiad 2026?',['India','Uzbekistan','China','USA'],1,'India won silver; women – China gold, India bronze.'],
+ ['India\'s 100th chess Grandmaster (2026)?',['V.S. Rathnavel','Anuj Shrivatri','Pranav V','Aditya Mittal'],1,'Nov 2026.'],
+ ['Which country did an Indian PM visit for the first time ever in Dec 2026?',['Canada','Czech Republic','Belgium','Poland'],1,'Prague, 10–11 Dec 2026.'],
+ ['India–Uzbekistan ties were raised in Aug 2026 to…',['Strategic Partnership','Comprehensive Strategic Partnership','Special Privileged Partnership','Global Strategic Partnership'],1,'With US$5 bn trade target and uranium deal.'],
+ ['First Indian PM visit to New Zealand in 40 years happened in…',['Jun 2026','Jul 2026','Nov 2026','Mar 2025'],1,'10–11 Jul 2026; ties raised to Strategic Partnership.'],
+ ['India hosted the first Quad Business Leaders\' Forum in which city (planned 2027)?',['New Delhi','Mumbai','Bengaluru','Chennai'],1,'Announced at the 7th Quad summit in Manila.'],
+ ['RBI repo rate after the Dec 2026 policy?',['5.25%','5.50%','6.00%','6.50%'],2,'50 bps hike; GDP forecast 7.5% for FY27.'],
+ ['Census 2027 is the first Indian census with…',['Biometric data','Self-enumeration and digital data','Religion data','Sample survey'],1,'Also caste enumeration first since 1931.']
+];
+
+/* ---------- render ---------- */
+const $=s=>document.querySelector(s);
+let R={v:'home'};
+function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+function count(sec){return DATA.filter(d=>d.s===sec).length}
+function nav(){
+ let h=`<button class="nav ${R.v==='home'?'on':''}" data-go="home">🏠 Home</button>`;
+ SECTIONS.forEach(s=>{h+=`<button class="nav ${R.sec===s.id&&R.v!=='home'?'on':''}" data-go="sec:${s.id}">${s.ic} ${s.name}<span class="n">${count(s.id)}</span></button>`});
+ h+=`<button class="nav ${R.v==='quiz'?'on':''}" data-go="quiz">📝 Practice Quiz<span class="n">${QUIZ.length}</span></button>`;
+ h+=`<button class="nav ${R.v==='src'?'on':''}" data-go="src">📚 Sources</button>`;
+ $('#nav').innerHTML=h;
+}
+function block(b){
+ if(b.t==='h')return `<h2>${b.s}</h2>`;
+ if(b.t==='p')return `<p>${b.s}</p>`;
+ if(b.t==='ul')return '<ul>'+b.arr.map(x=>`<li>${x}</li>`).join('')+'</ul>';
+ if(b.t==='imp')return `<div class="imp">⭐ ${b.s}</div>`;
+ if(b.t==='india')return `<div class="india">🇮🇳 ${b.s}</div>`;
+ if(b.t==='table')return `<div class="tw"><table><tr>${b.head.map(x=>`<th>${x}</th>`).join('')}</tr>`+b.rows.map((r,i)=>`<tr class="${b.hl.includes(i)?'hl':''}">${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')+'</table></div>';
+ return '';
+}
+function home(){
+ let h=`<div class="card hero"><h1>Current Affairs Notes</h1><div class="muted">Last six months: June – 11 December 2026 · National, International, Sports, Awards, Summits, Visits – with history, tables and exam points for APPSC Group 1 &amp; 2.</div></div>`;
+ h+=`<div class="card install" id="inst"><b>📲 Install this app</b><div class="muted" id="instTxt">Add it to your home screen to read offline.</div><div class="btns"><button class="btn" id="instBtn">Install</button></div></div>`;
+ h+='<div class="grid">'+SECTIONS.map(s=>`<button class="tile" data-go="sec:${s.id}"><span class="ic">${s.ic}</span><b>${s.name}</b><span>${count(s.id)} topics</span></button>`).join('')+`<button class="tile" data-go="quiz"><span class="ic">📝</span><b>Practice Quiz</b><span>${QUIZ.length} questions</span></button></div>`;
+ h+=`<div class="card" style="margin-top:14px"><h2>How each topic is arranged</h2><ul><li><b>Basics</b> – when it started, who organises, first winner</li><li><b>Tables</b> – this edition, medals/winners, last year vs this year, next host</li><li><b>Relations / India angle</b> – what it means for India</li><li>⭐ <b>Exam points</b> – one-line revision</li></ul></div>`;
+ return h;
+}
+function secView(id){
+ const s=SECTIONS.find(x=>x.id===id);
+ return `<div class="card hero"><h1>${s.ic} ${s.name}</h1><div class="muted">${count(id)} topics · Jun – Dec 2026</div></div><div class="list">`+DATA.filter(d=>d.s===id).map(d=>`<button class="item" data-go="t:${d.id}"><b>${d.title}</b><span>${d.date} · ${d.sub}</span></button>`).join('')+'</div>';
+}
+function topic(id){
+ const d=DATA.find(x=>x.id===id);const s=SECTIONS.find(x=>x.id===d.s);
+ const list=DATA.filter(x=>x.s===d.s);const i=list.indexOf(d);
+ let h=`<div class="card"><span class="tag">${s.ic} ${s.name}</span><span class="tag d">${d.date}</span><h1>${d.title}</h1><div class="muted">${d.sub}</div></div><div class="card">`+d.b.map(block).join('')+'</div>';
+ h+=`<div class="btns">${i>0?`<button class="btn alt" data-go="t:${list[i-1].id}">← ${list[i-1].title}</button>`:''}${i<list.length-1?`<button class="btn" data-go="t:${list[i+1].id}">${list[i+1].title} →</button>`:''}</div>`;
+ return h;
+}
+let qz={i:0,score:0,ans:null,order:[]};
+function quizStart(){qz={i:0,score:0,ans:null,order:QUIZ.map((_,k)=>k).sort(()=>Math.random()-.5)}}
+function quiz(){
+ if(qz.i>=qz.order.length)return `<div class="card hero"><h1>Score: ${qz.score} / ${qz.order.length}</h1><div class="muted">${qz.score>=qz.order.length*.8?'Excellent!':'Read the topics again and retry.'}</div></div><div class="btns"><button class="btn" data-go="quizagain">Try again</button></div>`;
+ const q=QUIZ[qz.order[qz.i]];
+ let h=`<div class="card"><span class="tag">Question ${qz.i+1} of ${qz.order.length}</span><span class="tag d">Score ${qz.score}</span><h2 style="color:var(--ink)">${q[0]}</h2>`;
+ q[1].forEach((o,k)=>{let c='';if(qz.ans!==null){if(k===q[2])c='ok';else if(k===qz.ans)c='bad'}h+=`<button class="opt ${c}" data-ans="${k}" ${qz.ans!==null?'disabled':''}>${String.fromCharCode(65+k)}. ${o}</button>`});
+ if(qz.ans!==null)h+=`<div class="exp">${qz.ans===q[2]?'✅ Correct.':'❌ Answer: '+q[1][q[2]]+'.'} ${q[3]}</div><div class="btns"><button class="btn" data-go="qnext">Next →</button></div>`;
+ return h+'</div>';
+}
+function src(){
+ return `<div class="card"><h1>Sources</h1><p class="muted">Facts were collected in Dec 2026 from official and news sources, mainly:</p><ul><li>PM India / MEA (pmindia.gov.in) – visits, outcomes, BRICS &amp; SCO declarations</li><li>PIB, All India Radio News (newsonair.gov.in), RBI press releases</li><li>nobelprize.org, thebookerprizes.com, Ramon Magsaysay Award Foundation</li><li>FIFA, ICC, FIH, FIDE, Commonwealth Sport, Olympic Council of Asia</li><li>UNFCCC, NATO, Élysée (G7 France), news agencies (AP, Reuters, PTI)</li></ul><p class="muted">Upcoming items (G20 Miami, PM's December tour) should be updated after the events.</p></div>`;
+}
+function searchView(q){
+ const ql=q.toLowerCase();const strip=s=>s.replace(/<[^>]+>/g,' ');
+ const plain=d=>strip(d.b.map(b=>b.s||(b.arr||[]).join(' ')||((b.head||[]).join(' ')+' '+(b.rows||[]).map(r=>r.join(' ')).join(' '))).join(' ')).replace(/\s+/g,' ');
+ const res=DATA.filter(d=>(d.title+' '+d.sub+' '+d.date+' '+plain(d)).toLowerCase().includes(ql));
+ return `<div class="card"><h1>Search: "${esc(q)}"</h1><div class="muted">${res.length} topic(s) found</div></div><div class="list">`+res.map(d=>{const txt=plain(d);const p=txt.toLowerCase().indexOf(ql);const snip=p>=0?esc(txt.slice(Math.max(0,p-50),p+80)).replace(new RegExp(ql.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'ig'),m=>`<mark>${m}</mark>`):'';return `<button class="item" data-go="t:${d.id}"><b>${d.title}</b><span>…${snip}…</span></button>`}).join('')+'</div>';
+}
+function render(){
+ nav();let h='',cr='Home';
+ if(R.v==='home')h=home();
+ else if(R.v==='sec'){h=secView(R.sec);cr=SECTIONS.find(s=>s.id===R.sec).name}
+ else if(R.v==='t'){h=topic(R.id);const d=DATA.find(x=>x.id===R.id);cr=SECTIONS.find(s=>s.id===d.s).name+' › '+d.title}
+ else if(R.v==='quiz'){h=quiz();cr='Practice Quiz'}
+ else if(R.v==='src'){h=src();cr='Sources'}
+ else if(R.v==='search'){h=searchView(R.q);cr='Search'}
+ $('#view').innerHTML=h;$('#crumb').textContent=cr;showInstall();
+}
+function go(g,push=true){
+ if(g==='home')R={v:'home'};
+ else if(g.startsWith('sec:'))R={v:'sec',sec:g.slice(4)};
+ else if(g.startsWith('t:')){const d=DATA.find(x=>x.id===g.slice(2));R={v:'t',id:d.id,sec:d.s}}
+ else if(g==='quiz'){quizStart();R={v:'quiz'}}
+ else if(g==='quizagain'){quizStart();R={v:'quiz'}}
+ else if(g==='qnext'){qz.i++;qz.ans=null;R={v:'quiz'}}
+ else if(g==='src')R={v:'src'};
+ if(push&&g!=='qnext'&&g!=='quizagain'){try{history.pushState(g,'','#'+g)}catch(e){}}
+ render();window.scrollTo(0,0);closeSide();
+}
+document.addEventListener('click',e=>{
+ const a=e.target.closest('[data-ans]');
+ if(a&&qz.ans===null){const k=+a.dataset.ans;qz.ans=k;if(k===QUIZ[qz.order[qz.i]][2])qz.score++;render();return}
+ const t=e.target.closest('[data-go]');if(t)go(t.dataset.go);
+});
+window.addEventListener('popstate',e=>{go(e.state||location.hash.slice(1)||'home',false)});
+$('#q').addEventListener('input',e=>{const v=e.target.value.trim();if(v.length>=2){R={v:'search',q:v};render()}else if(!v){R={v:'home'};render()}});
+function closeSide(){$('#side').classList.remove('open');$('#shade').classList.remove('on')}
+$('#burger').onclick=()=>{$('#side').classList.add('open');$('#shade').classList.add('on')};
+$('#shade').onclick=closeSide;
+
+/* ---------- install & offline ---------- */
+let installEvt=null;
+const standalone=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;showInstall()});
+function showInstall(){
+ const c=document.getElementById('inst');if(!c)return;
+ if(standalone()){c.style.display='none';return}
+ c.style.display='block';
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ const btn=document.getElementById('instBtn');
+ if(installEvt){btn.style.display='';btn.onclick=async()=>{installEvt.prompt();await installEvt.userChoice;installEvt=null;showInstall()}}
+ else{btn.style.display='none';document.getElementById('instTxt').innerHTML=ios?'On iPhone: tap the <b>Share</b> button, then <b>Add to Home Screen</b>.':'In Chrome: tap the <b>⋮ menu</b>, then <b>Install app</b> / <b>Add to Home screen</b>.'}
+}
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+const start=location.hash.slice(1);
+if(start&&(start==='quiz'||start==='src'||start.startsWith('sec:')||(start.startsWith('t:')&&DATA.some(d=>d.id===start.slice(2)))))go(start,false);else render();
+</script>
+</body>
+</html>
