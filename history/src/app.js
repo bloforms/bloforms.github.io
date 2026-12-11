@@ -524,6 +524,7 @@ function renderSide(){
  h += navBtn('kings','👑 '+T('Kings & Kingdoms','రాజులు, రాజ్యాలు'));
  h += navBtn('timeline','📅 '+T('Timeline','కాలక్రమం'));
  h += navBtn('memory','🧠 '+T('Memory Tricks','జ్ఞాపక చిట్కాలు'));
+ h += navBtn('cnotes','📖 '+T('Class notes','క్లాస్ నోట్స్'));
  h += navBtn('books','📚 '+T('Best Books','ఉత్తమ పుస్తకాలు'));
  h += navBtn('progress','📊 '+T('Progress','ప్రగతి'));
  h += '</details>';
@@ -545,8 +546,9 @@ function render(){
  $('#langBtn').textContent = LANG === 'en' ? 'తెలుగు' : 'English';
  if(R.startsWith('ch:')) return renderChapter(R.slice(3));
  if(R.startsWith('order:')) return renderOrder();
+ if(R.startsWith('cnote:')) return renderCNote(R.slice(6));
  const views = {paper:renderPaper, ptest:renderPTest, daily:renderDaily, mock:renderMock, cquiz:renderCQuiz, mains:renderMains, kings:renderKings, timeline:renderTimeline,
-   memory:renderMemory, books:renderBooks, progress:renderProgress, search:renderSearch};
+   memory:renderMemory, cnotes:renderCNotes, books:renderBooks, progress:renderProgress, search:renderSearch};
  (views[R] || renderHome)();
 }
 function crumb(t){ $('#crumb').textContent = t; }
@@ -602,6 +604,7 @@ function renderChapter(id){
  }
  h += '<div class="card"><h2>'+T('Key points','ముఖ్యాంశాలు')+'</h2><ul>'+d.points.map(p => '<li>'+esc(p)+'</li>').join('')+'</ul></div>';
  if(NOTED[id]) h += sec('notes','📝','From your notes','మీ నోట్స్ నుండి', NOTED[id].map(b => '<h3>'+esc(b[0])+'</h3><ul>'+b[1].map(f => '<li>'+esc(f)+'</li>').join('')+'</ul>').join(''));
+ { const cn = cnFor(id); if(cn.length) h += sec('cnotes','📖','Class notes for this chapter','ఈ అధ్యాయానికి క్లాస్ నోట్స్','<div class="list">'+cn.map(n => '<button data-go="cnote:'+esc(n.k)+'"><b>'+esc(T(n.t[0],n.t[1]))+'</b></button>').join('')+'</div>'); }
  if(x.brief) h += sec('brief','📘','From the NIOS book','NIOS పుస్తకం నుండి','<span class="tag">'+esc(x.lesson)+'</span><p>'+esc(x.brief)+'</p>');
  if(x.revise) h += sec('revise','🔗','Quick revision: how the ideas connect','త్వరిత పునశ్చరణ: అంశాల అనుసంధానం','<ol class="rev">'+x.revise.map(r => '<li>'+arrows(r)+'</li>').join('')+'</ol>');
  if(x.places) h += sec('map','🗺️','Map: places in this chapter','పటం: ఈ అధ్యాయంలోని ప్రదేశాలు', mapSVG(x.places));
@@ -980,3 +983,4 @@ if(R === 'cquiz' || R.startsWith('order:')) R = 'home';
 if(R === 'mock') Z = null;
 if(R === 'ptest') R = 'paper';
 render();
+if(cnGet('ith_cn_sess') && navigator.onLine && Date.now() - new Date(cnGet('ith_cn_at') || 0).getTime() > 6*3600e3) cnSync();
