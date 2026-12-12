@@ -66,7 +66,22 @@ const GROUPS = [
   ['ap-1956','Formation of Andhra Pradesh (1956)','ఆంధ్రప్రదేశ్ అవతరణ (1956)'],
   ['ap-after','Movements after 1956','1956 తర్వాతి ఉద్యమాలు'],
   ['ap-2014','Bifurcation (2014)','రాష్ట్ర విభజన (2014)'],
-  ['ap-culture','Telugu Literature and Culture','తెలుగు సాహిత్యం, సంస్కృతి']]}
+  ['ap-culture','Telugu Literature and Culture','తెలుగు సాహిత్యం, సంస్కృతి']]},
+ {id:'ap2', en:'AP History Part 2', te:'ఆంధ్రప్రదేశ్ చరిత్ర – పార్ట్ 2', ch:[
+  ['ap2-early','Early Andhras and Stone Age Sites','ఆంధ్రుల తొలి చరిత్ర, శిలాయుగ అవశేషాలు'],
+  ['ap2-sata','Satavahanas','శాతవాహనులు'],
+  ['ap2-postsata','Post-Satavahana Kingdoms','శాతవాహనానంతర రాజ్యాలు'],
+  ['ap2-vengi','Eastern (Vengi) Chalukyas','వేంగీ చాళుక్యులు'],
+  ['ap2-kakatiya','Kakatiyas and the Palnadu War','కాకతీయులు, పల్నాటి యుద్ధం'],
+  ['ap2-reddi','Reddi Kingdoms','రెడ్డి రాజులు'],
+  ['ap2-vijay','Vijayanagara Empire','విజయనగర సామ్రాజ్యం'],
+  ['ap2-qutb','Qutb Shahis','కుతుబ్‌షాహీలు'],
+  ['ap2-asaf','Asaf Jahis and Salar Jung Reforms','అసఫ్ జాహీ వంశం, సాలార్‌జంగ్ సంస్కరణలు'],
+  ['ap2-brit','Europeans, British Power and 1857','యూరోపియన్ల రాక, బ్రిటిష్ అధికారం, 1857'],
+  ['ap2-renai','Social and Cultural Awakening','సామాజిక, సాంస్కృతిక జాగృతి'],
+  ['ap2-national','National Movement in Andhra (1885–1947)','ఆంధ్రాలో జాతీయోద్యమం (1885–1947)'],
+  ['ap2-state','Formation of Andhra State and Andhra Pradesh','ఆంధ్రరాష్ట్ర, ఆంధ్రప్రదేశ్ అవతరణ'],
+  ['ap2-after','Events after 1956','1956 తర్వాతి ముఖ్య సంఘటనలు']]}
 ];
 
 const TIMELINE = [
@@ -169,8 +184,8 @@ const CHAPTERS = []; GROUPS.forEach(g => g.ch.forEach(c => CHAPTERS.push({id:c[0
  ASPQ.forEach(q => { if(!have.has(q[0]+'|'+q[1])){ have.add(q[0]+'|'+q[1]); BANK.push(q); } });
  /* Statement questions from the Life and Art notes. Wrong options come from chapters of a different era, so only one option fits. */
  const ERA = {t1:1, t2:2, t3:3, t4:4};
- const apEra = {'ap-geo':1,'ap-pre':1,'ap-sata':1,'ap-ikshvaku':1,'ap-postik':1,'ap-chalukya':2,'ap-kakatiya':3,'ap-reddi':3,'ap-vijay':3,'ap-qutb':3};
- const era = c => c.g.id === 'ap' ? (apEra[c.id] || 4) : (ERA[c.g.id] || 0);
+ const apEra = {'ap-geo':1,'ap-pre':1,'ap-sata':1,'ap-ikshvaku':1,'ap-postik':1,'ap-chalukya':2,'ap-kakatiya':3,'ap-reddi':3,'ap-vijay':3,'ap-qutb':3,'ap2-early':1,'ap2-sata':1,'ap2-postsata':1,'ap2-vengi':2,'ap2-kakatiya':3,'ap2-reddi':3,'ap2-vijay':3,'ap2-qutb':3};
+ const era = c => (c.g.id === 'ap' || c.g.id === 'ap2') ? (apEra[c.id] || 4) : (ERA[c.g.id] || 0);
  const LK = [['social life','Society & economy'],['the economy','Society & economy'],['administration and politics','Administration & politics'],['agriculture','Society & economy'],['trade','Society & economy'],['income and taxes','Society & economy']];
  const okS = v => v && v.length >= 12 && v.length < 160;
  const stmt = (id, label, q, ans, pool, asp, key) => {
@@ -195,7 +210,7 @@ const RN = ['I','II','III','IV','V'];
 function hashS(s){ let h = 2166136261; for(let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 function rng(seed){ let t = seed >>> 0; return () => { t = (t + 0x6D2B79F5) >>> 0; let r = Math.imul(t ^ (t >>> 15), 1 | t); r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r; return ((r ^ (r >>> 14)) >>> 0) / 4294967296; }; }
 function seeded(arr, key){ const r = rng(hashS(String(key))), a = arr.slice(); for(let i = a.length-1; i > 0; i--){ const j = Math.floor(r()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
-function eraOf(c){ const ap = {'ap-geo':1,'ap-pre':1,'ap-sata':1,'ap-ikshvaku':1,'ap-postik':1,'ap-chalukya':2,'ap-kakatiya':3,'ap-reddi':3,'ap-vijay':3,'ap-qutb':3}; return c.g.id === 'ap' ? (ap[c.id] || 4) : ({t1:1,t2:2,t3:3,t4:4}[c.g.id] || 0); }
+function eraOf(c){ const ap = {'ap-geo':1,'ap-pre':1,'ap-sata':1,'ap-ikshvaku':1,'ap-postik':1,'ap-chalukya':2,'ap-kakatiya':3,'ap-reddi':3,'ap-vijay':3,'ap-qutb':3,'ap2-early':1,'ap2-sata':1,'ap2-postsata':1,'ap2-vengi':2,'ap2-kakatiya':3,'ap2-reddi':3,'ap2-vijay':3,'ap2-qutb':3}; return (c.g.id === 'ap' || c.g.id === 'ap2') ? (ap[c.id] || 4) : ({t1:1,t2:2,t3:3,t4:4}[c.g.id] || 0); }
 function yearOf(s){
  if(!s || /lakh|million/i.test(s)) return null;
  const bc = /\bBC/.test(s);
@@ -648,6 +663,7 @@ function renderChapter(id){
  h += '<div class="btns"><button class="btn alt" '+(prev?'data-go="ch:'+prev.id+'"':'disabled')+'>← '+T('Back','వెనుకకు')+'</button>';
  h += '<button class="btn" '+(next?'data-go="ch:'+next.id+'"':'disabled')+'>'+T('Next','తదుపరి')+' →</button></div>';
  view(h); cardTables();
+ document.querySelectorAll('#view [data-jump]').forEach(b => { if(!document.getElementById(b.getAttribute('data-jump'))) b.remove(); });
 }
 
 
