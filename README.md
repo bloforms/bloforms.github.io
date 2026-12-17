@@ -104,3 +104,9 @@ Open the app: https://bloforms.github.io/faceattendance/
 Current affairs from June to December 2026 for APPSC Group 1 and Group 2: Andhra Pradesh, economy and reports, schemes and polity, science, environment and defence, Jun 2025 – May 2026 archive, national, international, sports, awards, summits and PM visits, each with history, tables, medals and winners, India angle and exam points, plus a practice quiz.
 
 Open the app: https://bloforms.github.io/currentaffairs/
+
+# NOC Application Form
+
+Fill the No Objection Certificate application for posts / exams (with the Municipal Commissioner recommendation and service certificate pages). Checks every field and date before download, calculates total service automatically, and downloads as PDF or Word for signature. Entries stay on the device.
+
+Open the app: https://bloforms.github.io/noc/

@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOC Application</title>
+<meta name="theme-color" content="#23365f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NOC Form">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Segoe UI",Arial,sans-serif;background:#e9edf3;color:#1d2433}
+.wrap{display:grid;grid-template-columns:400px 1fr;min-height:100vh}
+.panel{background:#fff;padding:16px;height:100vh;overflow:auto;position:sticky;top:0;border-right:1px solid #d5dbe5}
+.panel h1{font-size:19px;margin:0 0 4px;color:#23365f}
+.hint{font-size:12.5px;color:#5b6474;margin:0 0 10px;line-height:1.45}
+fieldset{border:1px solid #d5dbe5;border-radius:8px;padding:8px 12px 12px;margin:0 0 12px}
+legend{font-weight:600;font-size:13.5px;padding:0 6px;color:#23365f}
+label{display:block;font-size:12.5px;color:#4a5263;margin:8px 0 3px}
+label .req{color:#b3261e}
+input,select{width:100%;padding:8px;border:1px solid #bcc5d3;border-radius:6px;font:15px system-ui;background:#fff;color:#1d2433}
+input:focus,select:focus{outline:2px solid #6b8cc7;border-color:#6b8cc7}
+input.bad,select.bad{border-color:#b3261e;background:#fff3f2}
+input[readonly]{background:#f1f4f8;color:#333}
+.exrow{border:1px dashed #bcc5d3;border-radius:7px;padding:8px;margin:8px 0;background:#f8fafc}
+.exrow .hd{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:600;color:#23365f}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.btn{background:#23365f;color:#fff;border:0;border-radius:6px;padding:10px 13px;font-size:14.5px;cursor:pointer}
+.btn:hover{background:#1a2947}
+.btn.alt{background:#fff;color:#23365f;border:1px solid #23365f}
+.btn.del{background:#fff;color:#a33a2c;border:1px solid #a33a2c;padding:3px 9px;font-size:12px}
+.btn[disabled]{opacity:.6;cursor:wait}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 6px}
+.errbox{display:none;font-size:13px;color:#7a1a12;background:#fdecea;border:1px solid #f1b5ae;border-radius:6px;padding:8px 10px;margin:8px 0}
+.errbox ul{margin:4px 0 0 18px;padding:0}
+.okbox{display:none;font-size:13px;color:#0f5132;background:#e7f5ee;border:1px solid #a7d7bd;border-radius:6px;padding:8px 10px;margin:8px 0}
+.install{display:none;background:#eef3fb;border:1px solid #b9cbe9;border-radius:8px;padding:10px;margin:0 0 12px;font-size:13px}
+.credit{font-size:12px;color:#6b7383;text-align:center;margin:14px 0 4px}
+.preview{padding:22px;height:100vh;overflow:auto}
+.ptitle{display:none}
+.page{width:210mm;height:297mm;overflow:hidden;background:#fff;margin:0 auto 22px;padding:14mm 13mm 12mm 13mm;box-shadow:0 2px 12px rgba(0,0,0,.18);font-family:"Times New Roman",Times,serif;font-size:11.5pt;line-height:1.42;color:#000}
+.c{text-align:center}.b{font-weight:700}.r{text-align:right}
+.title{text-align:center;font-weight:700;font-size:12pt;line-height:1.35;margin:0 0 12px}
+.hdrrow{display:flex;justify-content:space-between;align-items:flex-end;margin-top:6px}
+.ind{text-indent:1.2cm}
+.page p{margin:7px 0;text-align:justify}
+.page table{width:100%;border-collapse:collapse;margin:7px 0}
+.page td,.page th{border:1px solid #000;padding:3px 6px;vertical-align:top;font-size:11pt}
+.page th{font-weight:700;text-align:center}
+.kv td:first-child{width:40%}
+.sec{font-weight:700;text-align:center;margin:12px 0 4px}
+.cert-h{text-align:center;font-weight:700;font-size:13pt;text-decoration:underline;margin:16px 0}
+.sigblk{width:46%;margin-left:54%;text-align:center;line-height:1.4}
+.sigspace{height:60px}
+.blank{color:#999}
+@page{size:A4;margin:0}
+@media (max-width:900px){
+  .wrap{display:block}
+  .panel{position:static;height:auto;border-right:0;border-bottom:1px solid #d5dbe5}
+  .preview{height:auto;padding:12px 0}
+  .ptitle{display:block;text-align:center;font-weight:600;color:#23365f;margin:4px 0 10px}
+  .page{zoom:var(--z,0.45)}
+}
+@media print{
+  .panel,.ptitle{display:none!important}
+  .wrap{display:block}
+  .preview{height:auto;overflow:visible;padding:0}
+  body{background:#fff}
+  .page{margin:0;box-shadow:none;zoom:1!important;page-break-after:always;break-after:page}
+  .page:last-child{page-break-after:auto;break-after:auto}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<aside class="panel">
+  <h1>NOC Application Form</h1>
+  <p class="hint">Fill your details. Fields marked <span style="color:#b3261e">*</span> are required. The form checks everything before download. Print it, sign it and submit it to the Municipal Commissioner for signature and seal. Your entries stay only on this phone or computer.</p>
+
+  <div class="install" id="installCard">
+    <b>📲 Install app</b> – keep this form on your home screen.
+    <div id="installHow" style="margin-top:6px"></div>
+    <div class="actions" style="margin:8px 0 0"><button class="btn" id="installBtn" type="button" style="display:none">Install</button></div>
+  </div>
+
+  <fieldset>
+    <legend>Office (to whom the request is made)</legend>
+    <label>Municipality <span class="req">*</span></label><input data-f="muni" placeholder="Guntakal Municipality">
+    <label>District <span class="req">*</span></label><input data-f="dist" placeholder="Anantapuramu">
+  </fieldset>
+
+  <fieldset>
+    <legend>Your details</legend>
+    <label>Title <span class="req">*</span></label>
+    <select data-f="title"><option value="">-- select --</option><option>Sri</option><option>Smt</option><option>Kum</option><option>Mr</option><option>Ms</option></select>
+    <label>Full name (as in service register) <span class="req">*</span></label><input data-f="name" placeholder="e.g. DASARI PRAVALLIKA" autocapitalize="characters">
+    <label>Treasury / CFMS Id <span class="req">*</span></label><input data-f="tid" inputmode="numeric" placeholder="8 digit number" maxlength="12">
+    <label>Designation <span class="req">*</span></label><input data-f="desig" list="desigs" placeholder="choose or type">
+    <datalist id="desigs">
+      <option>Ward Administrative Secretary Grade II</option>
+      <option>Ward Education and Data Processing Secretary Grade II</option>
+      <option>Ward Planning and Regulation Secretary Grade II</option>
+      <option>Ward Welfare and Development Secretary Grade II</option>
+      <option>Ward Amenities Secretary Grade II</option>
+      <option>Ward Sanitation and Environment Secretary Grade II</option>
+      <option>Ward Health Secretary Grade II</option>
+      <option>Ward Revenue Secretary Grade II</option>
+      <option>Ward Energy Secretary Grade II</option>
+      <option>Ward Women and Weaker Sections Protection Secretary</option>
+    </datalist>
+    <label>Present office (ward secretariat) <span class="req">*</span></label><input data-f="addr" placeholder="e.g. Mahaboob Nagar Colony-02 Ward Secretariat">
+    <label>Qualifications <span class="req">*</span></label><input data-f="qual" placeholder="e.g. B.Tech (Civil Engineering)">
+    <div class="grid2">
+      <div><label>Date of birth <span class="req">*</span></label><input type="date" data-f="dob"></div>
+      <div><label>Date of joining in service <span class="req">*</span></label><input type="date" data-f="doj"></div>
+      <div><label>Date of regularisation <span class="req">*</span></label><input type="date" data-f="reg"></div>
+      <div><label>Working in present office from <span class="req">*</span></label><input type="date" data-f="cfrom"></div>
+      <div><label>Date of application <span class="req">*</span></label><input type="date" data-f="appdate"></div>
+    </div>
+    <label>Total service completed (calculated as on application date)</label><input id="svc" readonly>
+  </fieldset>
+
+  <fieldset>
+    <legend>Notifications applied for</legend>
+    <div id="exams"></div>
+    <button class="btn alt" id="addEx" type="button">+ Add notification</button>
+  </fieldset>
+
+  <div class="errbox" id="errbox"></div>
+  <div class="okbox" id="okbox"></div>
+  <div class="actions">
+    <button class="btn" id="pdfBtn" type="button">⬇ Download PDF</button>
+    <button class="btn alt" id="printBtn" type="button">🖨 Print</button>
+    <button class="btn alt" id="docBtn" type="button">Word (.doc)</button>
+    <button class="btn alt" id="clearBtn" type="button">Clear form</button>
+  </div>
+  <div class="credit">Designed by Sivananda Pujari</div>
+</aside>
+
+<main class="preview"><div class="ptitle">Preview</div><div id="pages"></div></main>
+</div>
+
+<script>
+const KEY='nocForm_v2';
+const BLANK={muni:'Guntakal Municipality',dist:'Anantapuramu',title:'',name:'',tid:'',desig:'',addr:'',qual:'',dob:'',doj:'',reg:'',cfrom:'',appdate:''};
+const NEWEX=()=>({name:'',conducted:'APPSC',notno:'',notdate:'',last:''});
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+let S;
+function fresh(){return {f:{...BLANK,appdate:today()},exams:[NEWEX()]};}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.f&&Array.isArray(s.exams))return {f:{...BLANK,...s.f},exams:s.exams};}catch(e){}return fresh();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const fmt=iso=>{if(!iso)return '';const [y,m,d]=iso.split('-');return `${d}-${m}-${y}`;};
+const parse=iso=>{if(!iso)return null;const [y,m,d]=iso.split('-').map(Number);return new Date(y,m-1,d);};
+const blank=t=>`<span class="blank">${t}</span>`;
+const V=k=>S.f[k]?esc(S.f[k].trim()):blank('__________');
+const D=k=>S.f[k]?fmt(S.f[k]):blank('__-__-____');
+
+function service(){
+  const a=parse(S.f.doj),b=parse(S.f.appdate);
+  if(!a||!b||b<a)return '';
+  let y=b.getFullYear()-a.getFullYear(),m=b.getMonth()-a.getMonth(),d=b.getDate()-a.getDate();
+  if(d<0){m--;d+=new Date(b.getFullYear(),b.getMonth(),0).getDate();}
+  if(m<0){y--;m+=12;}
+  return `${y} Year${y==1?'':'s'}, ${m} Month${m==1?'':'s'}, ${d} Day${d==1?'':'s'}`;
+}
+function examRows(){
+  return S.exams.map((e,i)=>`<tr><td class="c">${i+1}</td><td>${esc(e.name)}</td><td class="c">${esc(e.conducted)}</td><td class="c">${esc(e.notno)}</td><td class="c">${fmt(e.notdate)}</td><td class="c">${fmt(e.last)}</td></tr>`).join('');
+}
+function pagesHTML(){
+  const svc=service()||blank('__ Years, __ Months, __ Days');
+  const nm=`${S.f.title?esc(S.f.title)+' ':''}${V('name')}`;
+  const p1=`<div class="page">
+  <div class="title">FORMAT FOR OBTAINING NO OBJECTION CERTIFICATE TO APPEAR FOR THE POSTS / EXAMS NOTIFIED AS LISTED BELOW</div>
+  <div class="hdrrow">
+    <div>To<br>The Municipal Commissioner,<br>Municipal Office,<br>${V('muni')},<br>${V('dist')} District.</div>
+    <div class="r">Date: ${D('appdate')}</div>
+  </div>
+  <p style="margin-top:12px">Sir,</p>
+  <p class="c">(Submitted through Municipal Commissioner, Municipal Office, ${V('muni')})</p>
+  <p class="ind"><b>Sub:</b> Request for granting No Objection Certificate to apply for the posts notified vide the notifications listed below - Reg.</p>
+  <p class="ind">I, ${nm}, with Treasury/CFMS Id ${V('tid')}, humbly submit that I wish to apply for the posts / exams notified vide the notifications listed in the table below. I request you to kindly grant NOC to appear for the said selection processes. My complete details and information are submitted hereunder.</p>
+  <table class="kv">
+    <tr><td>Name of the Employee</td><td>${V('name')}</td></tr>
+    <tr><td>Designation</td><td>${V('desig')}</td></tr>
+    <tr><td>Present Office Address</td><td>${V('addr')}, ${V('muni')}</td></tr>
+    <tr><td>Date of Birth</td><td>${D('dob')}</td></tr>
+    <tr><td>Date of Joining in Service</td><td>${D('doj')}</td></tr>
+    <tr><td>Date of Service Regularisation</td><td>${D('reg')}</td></tr>
+    <tr><td>No. of Years of total service completed</td><td>${svc}</td></tr>
+    <tr><td>Qualifications</td><td>${V('qual')}</td></tr>
+  </table>
+  <div class="sec">Requesting for NOC to appear for the following notifications</div>
+  <table>
+    <tr><th style="width:7%">S.No</th><th style="width:37%">Name of Exam / Post</th><th style="width:11%">Conducted by</th><th style="width:15%">Notification No.</th><th style="width:15%">Notification Date</th><th style="width:15%">Last Date</th></tr>
+    ${examRows()}
+  </table>
+  <p class="ind">I request you to kindly issue No Objection Certificate at an early date.</p>
+  <div class="sigblk" style="margin-top:18px">Yours Sincerely,<div class="sigspace"></div>(Signature)<br>${V('name')}<br>${V('desig')}</div>
+  </div>`;
+  const p2=`<div class="page">
+  <div class="sec" style="margin-top:6px;font-size:12.5pt">Recommendations from the Municipal Commissioner</div>
+  <p class="ind" style="margin-top:16px">Certified that the service particulars furnished by ${nm}, ${V('desig')}, in this proposal are verified with reference to the office records / service register and found correct. NOC may be granted to ${nm}, ${V('desig')}, to appear for the posts / exams listed in the above table.</p>
+  <div class="sigblk" style="margin-top:40px"><div class="sigspace" style="height:80px"></div>Municipal Commissioner,<br>${V('muni')}.</div>
+  </div>`;
+  const p3=`<div class="page">
+  <div class="c b" style="line-height:1.45;margin-top:6px">O/o Municipal Commissioner, Municipal Office, ${V('muni')}<br>${V('dist')} District</div>
+  <div class="cert-h">SERVICE CERTIFICATE</div>
+  <p class="ind" style="line-height:1.9">This is to certify that ${nm}, with Treasury/CFMS Id ${V('tid')}, is working as ${V('desig')} in ${V('addr')} of ${V('muni')}, ${V('dist')} District from ${D('cfrom')} to till date. The date of first appointment in service of ${nm} is ${D('doj')}. The total service of the employee as on date is ${svc}.</p>
+  <p class="ind" style="line-height:1.9">This is to state that this Certificate has been issued for the purpose of appearing for the posts / exams notified vide the notifications listed in the application above.</p>
+  <div style="margin-top:24px">Date: ${D('appdate')}<br>Station: ${V('muni')}</div>
+  <div class="sigblk" style="margin-top:20px"><div class="sigspace" style="height:80px"></div>Municipal Commissioner,<br>${V('muni')}.</div>
+  </div>`;
+  return [p1,p2,p3];
+}
+function fitZoom(){
+  if(window.innerWidth<=900){const z=Math.min(1,(window.innerWidth-16)/794);document.documentElement.style.setProperty('--z',z);}
+}
+function render(){
+  document.getElementById('svc').value=service();
+  document.getElementById('pages').innerHTML=pagesHTML().join('');
+  save();
+}
+function renderExams(){
+  document.getElementById('exams').innerHTML=S.exams.map((e,i)=>`
+  <div class="exrow"><div class="hd"><span>Notification ${i+1}</span>${S.exams.length>1?`<button class="btn del" type="button" data-del="${i}">Remove</button>`:''}</div>
+    <label>Name of exam / post <span class="req">*</span></label><input data-ex="${i}" data-k="name" value="${esc(e.name)}" placeholder="e.g. Group-II Services">
+    <div class="grid2">
+      <div><label>Conducted by <span class="req">*</span></label><input data-ex="${i}" data-k="conducted" list="boards" value="${esc(e.conducted)}"></div>
+      <div><label>Notification No. <span class="req">*</span></label><input data-ex="${i}" data-k="notno" value="${esc(e.notno)}" placeholder="e.g. No. 37/2026"></div>
+      <div><label>Notification date <span class="req">*</span></label><input type="date" data-ex="${i}" data-k="notdate" value="${esc(e.notdate)}"></div>
+      <div><label>Last date <span class="req">*</span></label><input type="date" data-ex="${i}" data-k="last" value="${esc(e.last)}"></div>
+    </div></div>`).join('')+`<datalist id="boards"><option>APPSC</option><option>UPSC</option><option>SSC</option><option>IBPS</option><option>RRB</option><option>AP DSC</option><option>TSPSC</option><option>APSLPRB</option></datalist>`;
+}
+function syncFields(){document.querySelectorAll('[data-f]').forEach(i=>{i.value=S.f[i.dataset.f]??'';});}
+
+function validate(){
+  const errs=[];document.querySelectorAll('.bad').forEach(x=>x.classList.remove('bad'));
+  const mark=(sel,msg)=>{const el=document.querySelector(sel);if(el)el.classList.add('bad');errs.push(msg);};
+  const L={muni:'Municipality',dist:'District',title:'Title',name:'Full name',tid:'Treasury / CFMS Id',desig:'Designation',addr:'Present office',qual:'Qualifications',dob:'Date of birth',doj:'Date of joining',reg:'Date of regularisation',cfrom:'Working in present office from',appdate:'Date of application'};
+  for(const k in L){if(!String(S.f[k]||'').trim())mark(`[data-f="${k}"]`,`${L[k]} is empty`);}
+  if(S.f.tid&&!/^\d{6,12}$/.test(S.f.tid.trim()))mark('[data-f="tid"]','Treasury / CFMS Id should contain only digits');
+  const d=k=>parse(S.f[k]),t=new Date();t.setHours(0,0,0,0);
+  if(d('dob')&&d('doj')){const age=(d('doj')-d('dob'))/31557600000;if(age<18)mark('[data-f="doj"]','Date of joining must be at least 18 years after date of birth');}
+  if(d('doj')&&d('reg')&&d('reg')<d('doj'))mark('[data-f="reg"]','Regularisation date cannot be before joining date');
+  if(d('doj')&&d('cfrom')&&d('cfrom')<d('doj'))mark('[data-f="cfrom"]','"Working in present office from" cannot be before joining date');
+  if(d('doj')&&d('appdate')&&d('appdate')<d('doj'))mark('[data-f="appdate"]','Application date cannot be before joining date');
+  if(d('reg')&&d('appdate')&&d('reg')>d('appdate'))mark('[data-f="reg"]','Regularisation date cannot be after application date');
+  if(d('cfrom')&&d('appdate')&&d('cfrom')>d('appdate'))mark('[data-f="cfrom"]','"Working in present office from" cannot be after application date');
+  for(const k of ['dob','doj','reg','cfrom'])if(d(k)&&d(k)>t)mark(`[data-f="${k}"]`,`${L[k]} cannot be in the future`);
+  S.exams.forEach((e,i)=>{
+    const n=`Notification ${i+1}`;
+    for(const [k,l] of [['name','name of exam / post'],['conducted','conducted by'],['notno','notification no.'],['notdate','notification date'],['last','last date']])
+      if(!String(e[k]||'').trim())mark(`[data-ex="${i}"][data-k="${k}"]`,`${n}: ${l} is empty`);
+    if(e.notdate&&e.last&&parse(e.last)<parse(e.notdate))mark(`[data-ex="${i}"][data-k="last"]`,`${n}: last date is before notification date`);
+  });
+  const eb=document.getElementById('errbox'),ok=document.getElementById('okbox');
+  if(errs.length){eb.innerHTML=`<b>Please correct ${errs.length} item${errs.length>1?'s':''}:</b><ul>${errs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;eb.style.display='block';ok.style.display='none';
+    const first=document.querySelector('.bad');if(first)first.scrollIntoView({behavior:'smooth',block:'center'});return false;}
+  eb.style.display='none';return true;
+}
+const fileName=ext=>'NOC_'+(S.f.name||'form').replace(/[^A-Za-z0-9 ]+/g,'').trim().replace(/\s+/g,'_')+'.'+ext;
+function done(msg){const ok=document.getElementById('okbox');ok.textContent=msg;ok.style.display='block';}
+
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.f!==undefined){S.f[t.dataset.f]=t.dataset.f==='name'?t.value.toUpperCase():t.value;if(t.dataset.f==='name'&&t.value!==S.f.name){const p=t.selectionStart;t.value=S.f.name;t.setSelectionRange(p,p);}t.classList.remove('bad');render();}
+  else if(t.dataset.ex!==undefined){S.exams[+t.dataset.ex][t.dataset.k]=t.value;t.classList.remove('bad');render();}
+});
+document.addEventListener('change',e=>{if(e.target.tagName==='SELECT'&&e.target.dataset.f){S.f[e.target.dataset.f]=e.target.value;e.target.classList.remove('bad');render();}});
+document.addEventListener('click',e=>{const d=e.target.dataset;if(d.del!==undefined){S.exams.splice(+d.del,1);renderExams();render();}});
+document.getElementById('addEx').onclick=()=>{S.exams.push(NEWEX());renderExams();render();};
+document.getElementById('clearBtn').onclick=()=>{if(!confirm('Clear all entries and start a new form?'))return;S=fresh();syncFields();renderExams();render();document.getElementById('errbox').style.display='none';document.getElementById('okbox').style.display='none';};
+document.getElementById('printBtn').onclick=()=>{if(!validate())return;const o=document.title;document.title=fileName('pdf').replace('.pdf','');window.print();setTimeout(()=>document.title=o,800);};
+
+document.getElementById('pdfBtn').onclick=async()=>{
+  if(!validate())return;
+  if(!window.jspdf||!window.html2canvas){alert('PDF tool did not load. Connect to the internet once and reload, or use Print → Save as PDF.');return;}
+  const btn=document.getElementById('pdfBtn');btn.disabled=true;btn.textContent='Making PDF…';
+  const host=document.createElement('div');host.style.cssText='position:fixed;left:-10000px;top:0;width:794px';
+  host.innerHTML=pagesHTML().join('');document.body.appendChild(host);
+  try{
+    const pdf=new jspdf.jsPDF({unit:'mm',format:'a4'});const pages=host.querySelectorAll('.page');
+    for(let i=0;i<pages.length;i++){pages[i].style.cssText='zoom:1;margin:0;box-shadow:none';
+      const cv=await html2canvas(pages[i],{scale:2,backgroundColor:'#fff',useCORS:true});
+      if(i)pdf.addPage();pdf.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',0,0,210,297);}
+    pdf.save(fileName('pdf'));done('PDF downloaded. Print it, sign above your name, and submit it for the Commissioner\'s signature and seal.');
+  }catch(err){alert('Could not make the PDF here. Please use the Print button and choose "Save as PDF".');}
+  finally{host.remove();btn.disabled=false;btn.textContent='⬇ Download PDF';}
+};
+
+document.getElementById('docBtn').onclick=()=>{
+  if(!validate())return;
+  const css=`@page WordSection1{size:21cm 29.7cm;margin:1.4cm 1.3cm 1.2cm 1.3cm}div.WordSection1{page:WordSection1}
+  body{font-family:'Times New Roman',serif;font-size:11.5pt;line-height:1.4}
+  .c{text-align:center}.b{font-weight:bold}.r{text-align:right}.title{text-align:center;font-weight:bold;margin:0 0 10pt}
+  .ind{text-indent:1.2cm}p{margin:6pt 0;text-align:justify}table{width:100%;border-collapse:collapse}
+  td,th{border:1px solid #000;padding:3px 6px;vertical-align:top;font-size:11pt}th{font-weight:bold;text-align:center}
+  .sec{font-weight:bold;text-align:center;margin:10pt 0 4pt}.cert-h{text-align:center;font-weight:bold;font-size:13pt;text-decoration:underline;margin:14pt 0}
+  .sigblk{margin-left:54%;text-align:center}.sigspace{height:50pt}.blank{color:#999}`;
+  const body=pagesHTML().map(p=>p.replace('<div class="hdrrow">','<table style="border:0"><tr><td style="border:0">').replace('</div>\n    <div class="r">','</td><td style="border:0;text-align:right;vertical-align:bottom">').replace(/(Date: [^<]*(?:<span[^>]*>[^<]*<\/span>)?)<\/div>\n  <\/div>/,'$1</td></tr></table>'))
+    .join('<br clear=all style="page-break-before:always">');
+  const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>NOC</title><style>${css}</style></head><body><div class="WordSection1">${body}</div></body></html>`;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',html],{type:'application/msword'}));a.download=fileName('doc');
+  document.body.appendChild(a);a.click();a.remove();done('Word file downloaded.');
+};
+
+// install card
+let deferred=null;const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const card=document.getElementById('installCard'),how=document.getElementById('installHow'),ib=document.getElementById('installBtn');
+if(!standalone){card.style.display='block';
+  how.textContent=/iphone|ipad/i.test(navigator.userAgent)?'On iPhone: tap Share, then "Add to Home Screen".':'In Chrome: tap the ⋮ menu, then "Add to Home screen" or "Install app".';}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;ib.style.display='inline-block';});
+ib.onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;card.style.display='none';};
+addEventListener('appinstalled',()=>card.style.display='none');
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js');
+
+addEventListener('resize',fitZoom);fitZoom();
+S=load();syncFields();renderExams();render();
+</script>
+</body>
+</html>
