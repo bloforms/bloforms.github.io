@@ -608,7 +608,7 @@ function renderChapter(id){
  const x = EXTRA[id] || {};
  const sec = (key, icon, en, te, body) => body ? '<div class="card" id="s-'+key+'"><h2>'+icon+' '+T(en,te)+'</h2>'+body+'</div>' : '';
  let h = '<div class="card"><span class="tag">'+esc(T(c.g.en,c.g.te))+'</span><h1>'+esc(c.en)+'</h1><div class="te-title">'+esc(c.te)+'</div>';
- const jumps = [['sum','📌 '+T('Summary','సారాంశం')],['ord','🔢 '+T('In order','క్రమంలో')],['notes','📝 '+T('My notes','నా నోట్స్')],['brief','📘 '+T('NIOS brief','NIOS సారాంశం')],['revise','🔗 '+T('Revision','పునశ్చరణ')],['map','🗺️ '+T('Map','పటం')],['figs','🖼️ '+T('Pictures','చిత్రాలు')],['mind','🧩 '+T('Mind map','మైండ్ మ్యాప్')],['table','📊 '+T('Table','పట్టిక')],['art','🏛️ '+T('Art','కళ')],['ins','📜 '+T('Inscriptions','శాసనాలు')],['tl','🕰️ '+T('Timeline','కాలక్రమం')],['life','👥 '+T('Life','జీవనం')],['extra','➕ '+T('Also important','ఇంకా ముఖ్యమైనవి')],['analysis','🧠 '+T('Analysis','విశ్లేషణ')],['qa','✍️ '+T('Mains Q&A','మెయిన్స్')]];
+ const jumps = [['sum','📌 '+T('Summary','సారాంశం')],['ord','🔢 '+T('In order','క్రమంలో')],['notes','📝 '+T('My notes','నా నోట్స్')],['pf','🎯 '+T('Prelims facts','ప్రిలిమ్స్ వాస్తవాలు')],['brief','📘 '+T('NIOS brief','NIOS సారాంశం')],['revise','🔗 '+T('Revision','పునశ్చరణ')],['map','🗺️ '+T('Map','పటం')],['figs','🖼️ '+T('Pictures','చిత్రాలు')],['mind','🧩 '+T('Mind map','మైండ్ మ్యాప్')],['table','📊 '+T('Table','పట్టిక')],['art','🏛️ '+T('Art','కళ')],['ins','📜 '+T('Inscriptions','శాసనాలు')],['tl','🕰️ '+T('Timeline','కాలక్రమం')],['life','👥 '+T('Life','జీవనం')],['extra','➕ '+T('Also important','ఇంకా ముఖ్యమైనవి')],['analysis','🧠 '+T('Analysis','విశ్లేషణ')],['qa','✍️ '+T('Mains Q&A','మెయిన్స్')]];
  h += '<div class="jumps">'+jumps.filter(j => (j[0] !== 'figs' || (x.figs && x.figs.length)) && (j[0] !== 'notes' || NOTED[id])).map(j => '<button class="chip sm" data-jump="s-'+j[0]+'">'+j[1]+'</button>').join('')+'</div></div>';
  h += '<div class="card"><h2>'+T('Introduction','పరిచయం')+'</h2><p>'+esc(d.intro)+'</p></div>';
  const sm = SUMD[id];
@@ -619,6 +619,13 @@ function renderChapter(id){
  }
  h += '<div class="card"><h2>'+T('Key points','ముఖ్యాంశాలు')+'</h2><ul>'+d.points.map(p => '<li>'+esc(p)+'</li>').join('')+'</ul></div>';
  if(NOTED[id]) h += sec('notes','📝','From your notes','మీ నోట్స్ నుండి', NOTED[id].map(b => '<h3>'+esc(b[0])+'</h3><ul>'+b[1].map(f => '<li>'+esc(f)+'</li>').join('')+'</ul>').join(''));
+ if(typeof PFD !== 'undefined' && PFD[id]){
+  const pf = PFD[id];
+  let b = '<h3>'+T('Asked in exams','పరీక్షలలో అడిగినవి')+'</h3><table class="kt"><tr><th>'+T('Question','ప్రశ్న')+'</th><th>'+T('Answer','జవాబు')+'</th><th>'+T('Asked in','ఏ పరీక్షలో')+'</th></tr>'+pf.facts.map(r => '<tr><td>'+esc(r[0])+'</td><td><b>'+esc(r[1])+'</b></td><td>'+esc(r[2])+'</td></tr>').join('')+'</table>';
+  b += '<h3>'+T('Remember these links','ఈ సంబంధాలు గుర్తుంచుకోండి')+'</h3><ul>'+pf.tips.map(t => '<li>'+esc(t)+'</li>').join('')+'</ul>';
+  b += '<h3>'+T('Self check: try before you look','స్వీయ పరీక్ష: చూడక ముందు ప్రయత్నించండి')+'</h3>'+pf.check.map((q,i) => { const k = (i*3+1)%4, ord = [0,1,2,3].map(j => (j+k)%4), pos = ord.indexOf(q[2]); return '<div class="qa"><p class="qa-q"><b>'+(i+1)+'.</b> '+esc(q[0])+' <span class="muted small">['+esc(q[4])+']</span></p><ol type="a">'+ord.map(j => '<li>'+esc(q[1][j])+'</li>').join('')+'</ol><details><summary>'+T('Show answer','జవాబు చూపించు')+'</summary><p>✅ <b>('+'abcd'[pos]+') '+esc(q[1][q[2]])+'</b></p><p class="muted small">'+esc(q[3])+'</p></details></div>'; }).join('');
+  h += sec('pf','🎯','Prelims facts and self check (Magbook)','ప్రిలిమ్స్ వాస్తవాలు, స్వీయ పరీక్ష', b);
+ }
  { const cn = cnFor(id); if(cn.length) h += sec('cnotes','📖','Class notes for this chapter','ఈ అధ్యాయానికి క్లాస్ నోట్స్','<div class="list">'+cn.map(n => '<button data-go="cnote:'+esc(n.k)+'"><b>'+esc(T(n.t[0],n.t[1]))+'</b></button>').join('')+'</div>'); }
  if(x.brief) h += sec('brief','📘','From the NIOS book','NIOS పుస్తకం నుండి','<span class="tag">'+esc(x.lesson)+'</span><p>'+esc(x.brief)+'</p>');
  if(x.revise) h += sec('revise','🔗','Quick revision: how the ideas connect','త్వరిత పునశ్చరణ: అంశాల అనుసంధానం','<ol class="rev">'+x.revise.map(r => '<li>'+arrows(r)+'</li>').join('')+'</ol>');
@@ -935,7 +942,7 @@ function renderSearch(){
  crumb(T('Search','వెతుకు')+': '+q);
  if(q.length < 2) return view('<div class="card"><p class="muted">'+T('Type at least 2 letters.','కనీసం 2 అక్షరాలు టైప్ చేయండి.')+'</p></div>');
  const hits = [];
- CHAPTERS.forEach(c => { const d = CONTENT[c.id]; const x = EXTRA[c.id] || {}; const txt = [c.en, c.te, d.intro, d.points.join(' '), d.persons, d.places, d.hook, x.brief||'', (x.revise||[]).join(' '), (x.analysis||[]).join(' '), (x.places||[]).map(p => p[0]).join(' '), JSON.stringify(SUMD[c.id]||''), JSON.stringify(NOTED[c.id]||''), JSON.stringify(TLD[c.id]||''), JSON.stringify(ARTD[c.id]||''), JSON.stringify(INSD[c.id]||''), (LIFE[c.id]||[]).join(' ')].join(' ').toLowerCase(); if(txt.includes(q)) hits.push('<button data-go="ch:'+c.id+'"><b>'+esc(T(c.en,c.te))+'</b><br><span class="muted">'+esc(snippet(d, q))+'</span></button>'); });
+ CHAPTERS.forEach(c => { const d = CONTENT[c.id]; const x = EXTRA[c.id] || {}; const txt = [c.en, c.te, d.intro, d.points.join(' '), d.persons, d.places, d.hook, x.brief||'', (x.revise||[]).join(' '), (x.analysis||[]).join(' '), (x.places||[]).map(p => p[0]).join(' '), JSON.stringify(SUMD[c.id]||''), JSON.stringify(NOTED[c.id]||''), JSON.stringify((typeof PFD !== 'undefined' && PFD[c.id])||''), JSON.stringify(TLD[c.id]||''), JSON.stringify(ARTD[c.id]||''), JSON.stringify(INSD[c.id]||''), (LIFE[c.id]||[]).join(' ')].join(' ').toLowerCase(); if(txt.includes(q)) hits.push('<button data-go="ch:'+c.id+'"><b>'+esc(T(c.en,c.te))+'</b><br><span class="muted">'+esc(snippet(d, q))+'</span></button>'); });
  DYN_AP.concat(DYN_IN).forEach(d => { const k = d.kings.find(k => k.join(' ').toLowerCase().includes(q)); if(k || d.name.toLowerCase().includes(q)) hits.push('<button data-go="kings"><b>👑 '+esc(T(d.name,d.te))+'</b><br><span class="muted">'+esc(k ? k[0]+' — '+k[1]+' '+k[2] : d.years)+'</span></button>'); });
  view('<div class="card"><h1>'+hits.length+' '+T('results','ఫలితాలు')+'</h1><div class="list">'+hits.join('')+'</div></div>');
 }
