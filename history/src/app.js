@@ -31,6 +31,8 @@ const GROUPS = [
   ['nm2','National Movement (1915–1947)','జాతీయోద్యమం (1915–1947)'],
   ['facts','Press, Congress Sessions, Governors-General','పత్రికలు, కాంగ్రెస్ సమావేశాలు, గవర్నర్ జనరల్స్'],
   ['postind','Post-Independence India','స్వాతంత్ర్యానంతర భారతదేశం']]},
+ {id:'tz', en:'Order Master', te:'క్రమం (ఆర్డర్ మాస్టర్)', ch:[
+  ['ordermaster','Order: Viceroys, Wars, Committees, Books, Kings, Events','క్రమం: వైస్రాయ్లు, యుద్ధాలు, కమిటీలు, గ్రంథాలు, రాజులు, సంఘటనలు']]},
  {id:'t5', en:'Art and Culture', te:'కళలు, సంస్కృతి', ch:[
   ['caves','Caves, Temples and Architecture','గుహలు, ఆలయాలు, వాస్తుశిల్పం'],
   ['music','Indian Music','భారతీయ సంగీతం'],
@@ -559,6 +561,7 @@ function render(){
  if(TIMER && R !== 'mock'){ clearInterval(TIMER); TIMER = null; }
  renderSide();
  $('#langBtn').textContent = LANG === 'en' ? 'తెలుగు' : 'English';
+ if(R === 'ch:ordermaster') return renderOrderMaster();
  if(R.startsWith('ch:')) return renderChapter(R.slice(3));
  if(R.startsWith('order:')) return renderOrder();
  if(R.startsWith('cnote:')) return renderCNote(R.slice(6));
@@ -885,6 +888,24 @@ function orderItems(key){
  if(key === 'ap-main') return {title:T('AP kingdoms in order','ఆంధ్ర రాజ్యాల క్రమం'), items:['Satavahanas','Ikshvakus','Salankayanas','Vishnukundins','Eastern Chalukyas','Kakatiyas','Musunuri Nayakas','Reddis','Vijayanagara','Qutb Shahis','Mughals','Asaf Jahis']};
  const d = DYN_AP.concat(DYN_IN).find(x => x.id === key);
  return d ? {title:T(d.name,d.te), items:d.kings.map(k => k[0])} : null;
+}
+
+let OMTAB = 'gov';
+function omTab(t){ OMTAB = t; render(); window.scrollTo(0,0); }
+function renderOrderMaster(){
+ crumb(T('Order Master','క్రమం'));
+ const tabs = [['gov','🏛️','Governors-General and Viceroys','గవర్నర్ జనరల్స్, వైస్రాయ్లు'],['wars','⚔️','Wars and impact','యుద్ధాలు, ప్రభావం'],['comm','📋','Committees and Commissions','కమిటీలు, కమిషన్లు'],['books','📚','Books and writers','గ్రంథాలు, రచయితలు'],['kings','👑','Kings and dynasties','రాజులు, రాజవంశాలు'],['events','🧾','Events by year','సంఘటనలు సంవత్సరాల వారీగా']];
+ let h = '<div class="card"><h1>'+T('Order Master','క్రమం – మాస్టర్')+'</h1><p class="muted">'+T('Everything in order: Ancient to 1950.','అన్నీ క్రమంలో: ప్రాచీనం నుండి 1950 వరకు.')+'</p><div class="jumps">'+tabs.map(t => '<button class="chip sm'+(OMTAB===t[0]?' on':'')+'" onclick="omTab(\''+t[0]+'\')">'+t[1]+' '+T(t[2],t[3])+'</button>').join('')+'</div></div>';
+ if(OMTAB === 'events'){
+  const yr = (s, prev) => { s = String(s).replace(/,/g,''); const bce = /BCE|BC\b/.test(s); if(/mya/.test(s)) return -2000000; let m = s.match(/(\d+)\s*(st|nd|rd|th)\b/); if(m){ const v = (+m[1]-1)*100+50; return bce ? -v : v; } m = s.match(/(\d+)\s*lakh/); if(m) return bce ? -m[1]*100000 : m[1]*100000; m = s.match(/\d+/); if(!m) return prev; const v = +m[0]; return bce ? -v : v; };
+  const chName = {}; GROUPS.forEach(g => g.ch.forEach(c => chName[c[0]] = c[1]));
+  let all = [], seen = {}; Object.keys(CHR).forEach(id => { let prev = -3000000; CHR[id].forEach((r,i) => { const y = yr(r[0], prev); prev = y; const k = r[2].slice(0,40); if(r[1]==='E' && !seen[k]){ seen[k]=1; all.push([y, all.length, r, id]); } }); });
+  all.sort((a,b) => a[0]-b[0] || a[1]-b[1]);
+  h += '<div class="card"><h2>'+T('Events by year','సంఘటనలు సంవత్సరాల వారీగా')+' ('+all.length+')</h2><div style="overflow-x:auto"><table class="kt"><tr><th>'+T('Year','సంవత్సరం')+'</th><th>'+T('Event','సంఘటన')+'</th><th>'+T('Chapter','అధ్యాయం')+'</th></tr>'+all.map(x => '<tr><td><b>'+esc(x[2][0])+'</b></td><td>'+esc(x[2][2])+'</td><td><a href="#" onclick="go(\'ch:'+x[3]+'\');return false">'+esc(chName[x[3]]||x[3])+'</a></td></tr>').join('')+'</table></div></div>';
+ } else {
+  (OM[OMTAB]||[]).forEach(tb => { h += '<div class="card"><h2>'+esc(tb[0])+'</h2><div style="overflow-x:auto"><table class="kt"><tr>'+tb[1].map(c => '<th>'+esc(c)+'</th>').join('')+'</tr>'+tb[2].map(r => '<tr>'+r.map((v,i) => '<td>'+(i?esc(v):'<b>'+esc(v)+'</b>')+'</td>').join('')+'</tr>').join('')+'</table></div></div>'; });
+ }
+ view(h);
 }
 function renderOrder(){
  const key = R.slice(6), def = orderItems(key);
