@@ -84,8 +84,8 @@ ORDD.europeans = [
    ['1669','Masulipatnam factory','Golconda permission','Andhra'],
    ['1674','Pondicherry','François Martin (from the Bijapur governor Sher Khan Lodi)','Tamil Nadu (capital of French India)'],
    ['1690','Chandernagore','Mughal permission (Shaista Khan) earlier, 1673','Bengal'],
-   ['1721','Mahe (Malabar)','—','Kerala'],
-   ['1731','Yanam','—','Andhra (Godavari delta)'],
+   ['1723','Yanam','French factory','Andhra (Godavari delta)'],
+   ['1725','Mahe (Malabar)','Captured by La Bourdonnais, named after him','Kerala'],
    ['1739','Karaikal','Dumas','Tamil Nadu'],
    ['1954','Pondicherry, Karaikal, Mahe, Yanam transferred to India (de jure 1962)','Treaty of Cession','Chandernagore merged 1950–54']]],
 
@@ -101,7 +101,7 @@ ORDD.europeans = [
 
  ['11. Andhra coast: who was where',
   ['Place','Powers and years'],
-  [['Masulipatnam','Dutch 1605, English 1611, French 1669; English capture from the French 1759'],['Pulicat','Dutch (Fort Geldria): headquarters on the Coromandel coast'],['Armagon (Durgarazapatnam)','English fort, 1626'],['Bimlipatam','Dutch, 1641'],['Yanam','French, 1731'],['Northern Circars','Bussy (French) 1753; Clive’s farman from Shah Alam II 1765; Treaty with the Nizam 1766'],['Bobbili','War of 1757 (Bussy and Vizianagaram against Bobbili)']]],
+  [['Masulipatnam','Dutch 1605, English 1611, French 1669; English capture from the French 1759'],['Pulicat','Dutch (Fort Geldria): headquarters on the Coromandel coast'],['Armagon (Durgarazapatnam)','English fort, 1626'],['Bimlipatam','Dutch, 1641'],['Yanam','French, 1723'],['Northern Circars','Bussy (French) 1753; Clive’s farman from Shah Alam II 1765; Treaty with the Nizam 1766'],['Bobbili','War of 1757 (Bussy and Vizianagaram against Bobbili)']]],
 
  ['12. Trade grants to the English in order',
   ['Year','Grant','Granted by'],
@@ -116,14 +116,14 @@ ORDT.europeans = [
  'Arrival: Portuguese, English (company 1600), Dutch (1602), Danes (1616), French (1664). In common books: “P-D-E-D-F”, but by company date the English come before the Dutch.',
  'Portuguese ladder: Cochin 1503 → Goa 1510 → Daman 1531 → Bassein 1534 → Diu 1535.',
  'English ladder: Masulipatnam 1611 → Surat 1613 → Armagon 1626 → Madras 1639 → Hooghly 1651 → Bombay 1668 → Calcutta 1690.',
- 'French ladder: Surat 1668 → Masulipatnam 1669 → Pondicherry 1674 → Chandernagore 1690 → Mahe 1721 → Yanam 1731 → Karaikal 1739.',
+ 'French ladder: Surat 1668 → Masulipatnam 1669 → Pondicherry 1674 → Chandernagore 1690 → Yanam 1723 → Mahe 1725 → Karaikal 1739.',
  'Dutch ladder: Masulipatnam 1605 → Pulicat → Surat 1616 → Chinsura 1653 → Nagapattinam 1658 → Cochin 1663.',
  'Danish ladder: Tranquebar 1620 → Serampore 1755 → sold 1845.',
  'Governors: Albuquerque (Portuguese), Dupleix (French), Clive (English); Carnatic wars end with Wandiwash 1760 and the Treaty of Paris 1763.'
 ];
 
 /* Practice questions for the complete order, also in the daily test bank */
-CH('europeans','Arrange the French settlements in the order they were founded:',['Surat','Pondicherry','Chandernagore','Mahe','Yanam','Karaikal'],'Surat 1668, Pondicherry 1674, Chandernagore 1690, Mahe 1721, Yanam 1731, Karaikal 1739.');
+CH('europeans','Arrange the French settlements in the order they were founded:',['Surat','Pondicherry','Chandernagore','Yanam','Mahe','Karaikal'],'Surat 1668, Pondicherry 1674, Chandernagore 1690, Yanam 1723, Mahe 1725, Karaikal 1739.');
 CH('europeans','Arrange the English settlements in order of founding:',['Masulipatnam','Madras','Bombay','Calcutta'],'Masulipatnam 1611, Madras 1639, Bombay 1668, Calcutta 1690.');
 CH('europeans','Arrange the Portuguese acquisitions in order:',['Cochin fort','Goa','Daman','Diu'],'Cochin 1503, Goa 1510, Daman 1531, Diu 1535.');
 CH('europeans','Arrange in order:',['Battle of Swally','Battle of Colachel','Battle of Bedara','Battle of Wandiwash'],'Swally 1612, Colachel 1741, Bedara 1759, Wandiwash 1760.');

@@ -629,7 +629,7 @@ function renderChapter(id){
  if(typeof ORDD !== 'undefined' && ORDD[id]){
   let b = (ORDT[id] ? '<h3>'+T('Remember the order','క్రమం గుర్తుంచుకోండి')+'</h3><ul>'+ORDT[id].map(t => '<li>'+esc(t)+'</li>').join('')+'</ul>' : '');
   b += ORDD[id].map(tb => '<h3>'+esc(tb[0])+'</h3><div style="overflow-x:auto"><table class="kt"><tr>'+tb[1].map(c => '<th>'+esc(c)+'</th>').join('')+'</tr>'+tb[2].map(r => '<tr>'+r.map((v,i) => '<td>'+(i?esc(v):'<b>'+esc(v)+'</b>')+'</td>').join('')+'</tr>').join('')+'</table></div>').join('');
-  h += sec('ordall','🧭','Complete order: all powers, settlements and wars','పూర్తి క్రమం: అన్ని శక్తులు, స్థావరాలు, యుద్ధాలు', b);
+  h += sec('ordall','🧭','Complete subject in order (from the 2024 Paper I check)','పూర్తి అంశం, క్రమంలో (2024 ప్రశ్నపత్రం పరిశీలన)', b);
  }
  { const cn = cnFor(id); if(cn.length) h += sec('cnotes','📖','Class notes for this chapter','ఈ అధ్యాయానికి క్లాస్ నోట్స్','<div class="list">'+cn.map(n => '<button data-go="cnote:'+esc(n.k)+'"><b>'+esc(T(n.t[0],n.t[1]))+'</b></button>').join('')+'</div>'); }
  if(x.brief) h += sec('brief','📘','From the NIOS book','NIOS పుస్తకం నుండి','<span class="tag">'+esc(x.lesson)+'</span><p>'+esc(x.brief)+'</p>');

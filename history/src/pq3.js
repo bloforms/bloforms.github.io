@@ -7,7 +7,7 @@ INC('c18','Mysore under Haider Ali and Tipu',['Tipu introduced a new calendar an
 CH('c18','Arrange in chronological order:',['Death of Aurangzeb','Nizam-ul-Mulk founds Hyderabad state','Nadir Shah sacks Delhi','Third battle of Panipat'],'1707, 1724, 1739, 1761.');
 
 /* ---------- Europeans ---------- */
-CH('europeans','Identify the correct chronology of establishment of these French settlements:',['Surat','Pondicherry','Mahe','Yanam'],'Surat 1668, Pondicherry 1674, Mahe 1721, Yanam 1731; Karaikal followed in 1739. A similar question came in APPSC 2024.');
+CH('europeans','Identify the correct chronology of establishment of these French settlements:',['Surat','Pondicherry','Yanam','Mahe'],'Surat 1668, Pondicherry 1674, Yanam 1723, Mahe 1725; Karaikal followed in 1739. The APPSC 2024 key gives Surat, Pondicherry, Yanam, Mahe, Karaikal.');
 MS('europeans','European factories on the Andhra coast',[['The Dutch set up a factory at Masulipatnam in 1605.',1],['The English set up a factory at Masulipatnam in 1611.',1],['Pulicat was a Dutch settlement.',1],['The Danes had their chief settlement at Masulipatnam.',0]],'Danish centres were Tranquebar and Serampore.');
 MT('europeans','European power','Main settlement',[['Portuguese','Goa'],['Dutch','Pulicat'],['Danes','Tranquebar'],['French','Pondicherry']],'Pulicat was the Dutch headquarters on the Coromandel coast for a time.');
 CH('europeans','Arrange in order of arrival:',['Portuguese','Dutch','English','French'],'1498, 1595–1602, 1600–1608, 1664.');
