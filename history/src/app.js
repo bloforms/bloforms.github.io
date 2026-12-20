@@ -628,8 +628,8 @@ function renderChapter(id){
  }
  if(typeof CHR !== 'undefined' && CHR[id]){
   const TY = {E:['Event','సంఘటన'],P:['Person','వ్యక్తి'],L:['Law / treaty / document','చట్టం / ఒప్పందం'],B:['Book / journal','గ్రంథం / పత్రిక']};
-  const yr = s => { const m = String(s).match(/\d{3,4}/); return m ? +m[0] : 0; };
-  const rows = CHR[id].map((r,i) => [yr(r[0]), i, r]).sort((a,b) => a[0]-b[0] || a[1]-b[1]).map(x => x[2]);
+  const yr = (s, prev) => { s = String(s).replace(/,/g,''); const bce = /BCE|BC\b/.test(s); if(/mya/.test(s)) return -2000000; let m = s.match(/(\d+)\s*(st|nd|rd|th)\b/); if(m){ const v = (+m[1]-1)*100+50; return bce ? -v : v; } m = s.match(/(\d+)\s*lakh/); if(m) return bce ? -m[1]*100000 : m[1]*100000; m = s.match(/\d+/); if(!m) return prev; const v = +m[0]; return bce ? -v : v; };
+  let prevY = -3000000; const rows = CHR[id].map((r,i) => { const y = yr(r[0], prevY); prevY = y; return [y, i, r]; }).sort((a,b) => a[0]-b[0] || a[1]-b[1]).map(x => x[2]);
   let b = '<div class="jumps"><button class="chip sm on" onclick="chrF(this,\'*\')">'+T('All','అన్నీ')+'</button>'+Object.keys(TY).map(k => '<button class="chip sm" onclick="chrF(this,\''+k+'\')">'+esc(T(TY[k][0],TY[k][1]))+'</button>').join('')+'</div>';
   b += '<div style="overflow-x:auto"><table class="kt"><tr><th>'+T('Year','సంవత్సరం')+'</th><th>'+T('Type','రకం')+'</th><th>'+T('What','వివరాలు')+'</th></tr>'+rows.map(r => '<tr class="chrr" data-t="'+r[1]+'"><td><b>'+esc(r[0])+'</b></td><td>'+esc(T(TY[r[1]][0],TY[r[1]][1]))+'</td><td>'+esc(r[2])+'</td></tr>').join('')+'</table></div>';
   h += sec('chron','🧾','Master chronology: events, persons, laws, books','ప్రధాన కాలక్రమం: సంఘటనలు, వ్యక్తులు, చట్టాలు, గ్రంథాలు', b);
