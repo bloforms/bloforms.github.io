@@ -162,7 +162,7 @@ ORDD.lang = [
 ORDD.reform = [
  ['Pandit Ishwar Chandra Vidyasagar (Paper I 2024, Q25)',
   ['Point','Fact'],
-  [['Women','Worked for women’s uplift and girls’ education (Bethune School)'],['Widows','Led the movement for the Widow Remarriage Act (1856)'],['Press','He wrote and edited Somaprakash (Bengali weekly); Sambad Kaumudi was Ram Mohan Roy’s (1821)'],['Writings','Barna Parichay']]]
+  [['Women','Worked for women’s uplift and girls’ education (Bethune School)'],['Widows','Led the movement for the Widow Remarriage Act (1856)'],['Press','Linked with the Bengali weekly Somaprakash (1858, Dwarkanath Vidyabhushan); Sambad Kaumudi was Ram Mohan Roy’s (1821), so statement III is wrong'],['Writings','Barna Parichay']]]
 ];
 
 ORDD.nm1 = [
@@ -207,5 +207,5 @@ Q('earlymed','The Kailasa temple at Ellora was built under?',['Krishna I','Krish
 Q('earlymed','Who founded the Chola empire?',['Vijayalaya','Parantaka I','Rajaraja I','Rajendra I'],'Vijayalaya, about 850.');
 Q('mughal','Sher Shah collected what share of the produce as tax?',['One-third','One-fourth','One-half','One-fifth'],'One-third of the average produce.');
 Q('maratha','In Shivaji’s administration, the Sumant (Dabir) was?',['In charge of foreign affairs and ceremonies','In charge of justice','Finance minister','Army chief'],'Dabir: foreign affairs and ceremonies.');
-Q('reform','Which journal was published by Ishwar Chandra Vidyasagar?',['Somaprakash','Sambad Kaumudi','Mirat-ul-Akhbar','Kesari'],'Sambad Kaumudi was Ram Mohan Roy’s.');
+Q('reform','Who started the Bengali weekly Sambad Kaumudi (1821)?',['Ram Mohan Roy','Ishwar Chandra Vidyasagar','Debendranath Tagore','Keshub Chandra Sen'],'Ram Mohan Roy; it was not Vidyasagar’s paper.');
 Q('postind','Balwant Rai Mehta is linked with which region?',['Gujarat','Madhya Pradesh','Punjab','Orissa'],'Gujarat (Kathiawar).');

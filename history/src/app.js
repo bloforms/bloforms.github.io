@@ -608,8 +608,8 @@ function renderChapter(id){
  const x = EXTRA[id] || {};
  const sec = (key, icon, en, te, body) => body ? '<div class="card" id="s-'+key+'"><h2>'+icon+' '+T(en,te)+'</h2>'+body+'</div>' : '';
  let h = '<div class="card"><span class="tag">'+esc(T(c.g.en,c.g.te))+'</span><h1>'+esc(c.en)+'</h1><div class="te-title">'+esc(c.te)+'</div>';
- const jumps = [['sum','📌 '+T('Summary','సారాంశం')],['ord','🔢 '+T('In order','క్రమంలో')],['notes','📝 '+T('My notes','నా నోట్స్')],['pf','🎯 '+T('Prelims facts','ప్రిలిమ్స్ వాస్తవాలు')],['ordall','🧭 '+T('Full order','పూర్తి క్రమం')],['brief','📘 '+T('NIOS brief','NIOS సారాంశం')],['revise','🔗 '+T('Revision','పునశ్చరణ')],['map','🗺️ '+T('Map','పటం')],['figs','🖼️ '+T('Pictures','చిత్రాలు')],['mind','🧩 '+T('Mind map','మైండ్ మ్యాప్')],['table','📊 '+T('Table','పట్టిక')],['art','🏛️ '+T('Art','కళ')],['ins','📜 '+T('Inscriptions','శాసనాలు')],['tl','🕰️ '+T('Timeline','కాలక్రమం')],['life','👥 '+T('Life','జీవనం')],['extra','➕ '+T('Also important','ఇంకా ముఖ్యమైనవి')],['analysis','🧠 '+T('Analysis','విశ్లేషణ')],['qa','✍️ '+T('Mains Q&A','మెయిన్స్')]];
- h += '<div class="jumps">'+jumps.filter(j => (j[0] !== 'figs' || (x.figs && x.figs.length)) && (j[0] !== 'notes' || NOTED[id]) && (j[0] !== 'ordall' || (typeof ORDD !== 'undefined' && ORDD[id]))).map(j => '<button class="chip sm" data-jump="s-'+j[0]+'">'+j[1]+'</button>').join('')+'</div></div>';
+ const jumps = [['sum','📌 '+T('Summary','సారాంశం')],['ord','🔢 '+T('In order','క్రమంలో')],['notes','📝 '+T('My notes','నా నోట్స్')],['pf','🎯 '+T('Prelims facts','ప్రిలిమ్స్ వాస్తవాలు')],['chron','🧾 '+T('Chronology','కాలక్రమం')],['ordall','🧭 '+T('Full order','పూర్తి క్రమం')],['brief','📘 '+T('NIOS brief','NIOS సారాంశం')],['revise','🔗 '+T('Revision','పునశ్చరణ')],['map','🗺️ '+T('Map','పటం')],['figs','🖼️ '+T('Pictures','చిత్రాలు')],['mind','🧩 '+T('Mind map','మైండ్ మ్యాప్')],['table','📊 '+T('Table','పట్టిక')],['art','🏛️ '+T('Art','కళ')],['ins','📜 '+T('Inscriptions','శాసనాలు')],['tl','🕰️ '+T('Timeline','కాలక్రమం')],['life','👥 '+T('Life','జీవనం')],['extra','➕ '+T('Also important','ఇంకా ముఖ్యమైనవి')],['analysis','🧠 '+T('Analysis','విశ్లేషణ')],['qa','✍️ '+T('Mains Q&A','మెయిన్స్')]];
+ h += '<div class="jumps">'+jumps.filter(j => (j[0] !== 'figs' || (x.figs && x.figs.length)) && (j[0] !== 'notes' || NOTED[id]) && (j[0] !== 'ordall' || (typeof ORDD !== 'undefined' && ORDD[id])) && (j[0] !== 'chron' || (typeof CHR !== 'undefined' && CHR[id]))).map(j => '<button class="chip sm" data-jump="s-'+j[0]+'">'+j[1]+'</button>').join('')+'</div></div>';
  h += '<div class="card"><h2>'+T('Introduction','పరిచయం')+'</h2><p>'+esc(d.intro)+'</p></div>';
  const sm = SUMD[id];
  if(sm){
@@ -625,6 +625,14 @@ function renderChapter(id){
   b += '<h3>'+T('Remember these links','ఈ సంబంధాలు గుర్తుంచుకోండి')+'</h3><ul>'+pf.tips.map(t => '<li>'+esc(t)+'</li>').join('')+'</ul>';
   b += '<h3>'+T('Self check: try before you look','స్వీయ పరీక్ష: చూడక ముందు ప్రయత్నించండి')+'</h3>'+pf.check.map((q,i) => { const k = (i*3+1)%4, ord = [0,1,2,3].map(j => (j+k)%4), pos = ord.indexOf(q[2]); return '<div class="qa"><p class="qa-q"><b>'+(i+1)+'.</b> '+esc(q[0])+' <span class="muted small">['+esc(q[4])+']</span></p><ol type="a">'+ord.map(j => '<li>'+esc(q[1][j])+'</li>').join('')+'</ol><details><summary>'+T('Show answer','జవాబు చూపించు')+'</summary><p>✅ <b>('+'abcd'[pos]+') '+esc(q[1][q[2]])+'</b></p><p class="muted small">'+esc(q[3])+'</p></details></div>'; }).join('');
   h += sec('pf','🎯','Prelims facts and self check (Magbook)','ప్రిలిమ్స్ వాస్తవాలు, స్వీయ పరీక్ష', b);
+ }
+ if(typeof CHR !== 'undefined' && CHR[id]){
+  const TY = {E:['Event','సంఘటన'],P:['Person','వ్యక్తి'],L:['Law / treaty / document','చట్టం / ఒప్పందం'],B:['Book / journal','గ్రంథం / పత్రిక']};
+  const yr = s => { const m = String(s).match(/\d{3,4}/); return m ? +m[0] : 0; };
+  const rows = CHR[id].map((r,i) => [yr(r[0]), i, r]).sort((a,b) => a[0]-b[0] || a[1]-b[1]).map(x => x[2]);
+  let b = '<div class="jumps"><button class="chip sm on" onclick="chrF(this,\'*\')">'+T('All','అన్నీ')+'</button>'+Object.keys(TY).map(k => '<button class="chip sm" onclick="chrF(this,\''+k+'\')">'+esc(T(TY[k][0],TY[k][1]))+'</button>').join('')+'</div>';
+  b += '<div style="overflow-x:auto"><table class="kt"><tr><th>'+T('Year','సంవత్సరం')+'</th><th>'+T('Type','రకం')+'</th><th>'+T('What','వివరాలు')+'</th></tr>'+rows.map(r => '<tr class="chrr" data-t="'+r[1]+'"><td><b>'+esc(r[0])+'</b></td><td>'+esc(T(TY[r[1]][0],TY[r[1]][1]))+'</td><td>'+esc(r[2])+'</td></tr>').join('')+'</table></div>';
+  h += sec('chron','🧾','Master chronology: events, persons, laws, books','ప్రధాన కాలక్రమం: సంఘటనలు, వ్యక్తులు, చట్టాలు, గ్రంథాలు', b);
  }
  if(typeof ORDD !== 'undefined' && ORDD[id]){
   let b = (ORDT[id] ? '<h3>'+T('Remember the order','క్రమం గుర్తుంచుకోండి')+'</h3><ul>'+ORDT[id].map(t => '<li>'+esc(t)+'</li>').join('')+'</ul>' : '');
@@ -947,7 +955,7 @@ function renderSearch(){
  crumb(T('Search','వెతుకు')+': '+q);
  if(q.length < 2) return view('<div class="card"><p class="muted">'+T('Type at least 2 letters.','కనీసం 2 అక్షరాలు టైప్ చేయండి.')+'</p></div>');
  const hits = [];
- CHAPTERS.forEach(c => { const d = CONTENT[c.id]; const x = EXTRA[c.id] || {}; const txt = [c.en, c.te, d.intro, d.points.join(' '), d.persons, d.places, d.hook, x.brief||'', (x.revise||[]).join(' '), (x.analysis||[]).join(' '), (x.places||[]).map(p => p[0]).join(' '), JSON.stringify(SUMD[c.id]||''), JSON.stringify(NOTED[c.id]||''), JSON.stringify((typeof PFD !== 'undefined' && PFD[c.id])||''), JSON.stringify((typeof ORDD !== 'undefined' && ORDD[c.id])||''), JSON.stringify(TLD[c.id]||''), JSON.stringify(ARTD[c.id]||''), JSON.stringify(INSD[c.id]||''), (LIFE[c.id]||[]).join(' ')].join(' ').toLowerCase(); if(txt.includes(q)) hits.push('<button data-go="ch:'+c.id+'"><b>'+esc(T(c.en,c.te))+'</b><br><span class="muted">'+esc(snippet(d, q))+'</span></button>'); });
+ CHAPTERS.forEach(c => { const d = CONTENT[c.id]; const x = EXTRA[c.id] || {}; const txt = [c.en, c.te, d.intro, d.points.join(' '), d.persons, d.places, d.hook, x.brief||'', (x.revise||[]).join(' '), (x.analysis||[]).join(' '), (x.places||[]).map(p => p[0]).join(' '), JSON.stringify(SUMD[c.id]||''), JSON.stringify(NOTED[c.id]||''), JSON.stringify((typeof PFD !== 'undefined' && PFD[c.id])||''), JSON.stringify((typeof ORDD !== 'undefined' && ORDD[c.id])||''), JSON.stringify((typeof CHR !== 'undefined' && CHR[c.id])||''), JSON.stringify(TLD[c.id]||''), JSON.stringify(ARTD[c.id]||''), JSON.stringify(INSD[c.id]||''), (LIFE[c.id]||[]).join(' ')].join(' ').toLowerCase(); if(txt.includes(q)) hits.push('<button data-go="ch:'+c.id+'"><b>'+esc(T(c.en,c.te))+'</b><br><span class="muted">'+esc(snippet(d, q))+'</span></button>'); });
  DYN_AP.concat(DYN_IN).forEach(d => { const k = d.kings.find(k => k.join(' ').toLowerCase().includes(q)); if(k || d.name.toLowerCase().includes(q)) hits.push('<button data-go="kings"><b>👑 '+esc(T(d.name,d.te))+'</b><br><span class="muted">'+esc(k ? k[0]+' — '+k[1]+' '+k[2] : d.years)+'</span></button>'); });
  view('<div class="card"><h1>'+hits.length+' '+T('results','ఫలితాలు')+'</h1><div class="list">'+hits.join('')+'</div></div>');
 }
@@ -1012,3 +1020,5 @@ if(R === 'mock') Z = null;
 if(R === 'ptest') R = 'paper';
 render();
 if(cnGet('ith_cn_sess') && navigator.onLine && Date.now() - new Date(cnGet('ith_cn_at') || 0).getTime() > 6*3600e3) cnSync();
+
+function chrF(btn,t){ const box = btn.closest('.card'); box.querySelectorAll('.chrr').forEach(r => { r.style.display = (t==='*' || r.dataset.t===t) ? '' : 'none'; }); box.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c===btn)); }
