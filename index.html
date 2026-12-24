@@ -1173,7 +1173,7 @@ function subItems(t) {
     window._accSec = "part";
   }], ["✍", "My signature", () => {
     window._accSec = "sign";
-  }], ["🏛", "Officer (ERO) name", () => {
+  }], ["🏛", "ERO name & R.C. number", () => {
     window._accSec = "ero";
   }], ...window._usage ? [["📊", "Usage dashboard", () => {
     window._accSec = "usage";
@@ -2056,9 +2056,9 @@ function openApp(id, typeHint) {
   const [hType, hKind] = String(typeHint || "").split(":");
   const a = isNew ? { id: "A" + Date.now().toString(36) + uid8().slice(0, 3), type: hType || "f6", name: "", relType: "Father", relName: "", gender: "", age: "", dob: "", house: "", phone: "", familyEpic: "", epic: "", note: "", docs: {}, stage: "received", history: [], created: Date.now() } : JSON.parse(JSON.stringify(L.find((x) => x.id === id)));
   if (isNew && hKind) {
-    if (a.type === "f6") a.f6out = hKind;
-    if (a.type === "f7") a.f7why = hKind;
-    if (a.type === "f8") a.req = F8_REQ[hKind];
+    a[a.type + "out"] = hKind === "reject" ? "reject" : "approve";
+    if (a.type === "f7" && hKind !== "reject") a.f7why = hKind;
+    if (a.type === "f8" && hKind !== "reject") a.req = F8_REQ[hKind];
   }
   const T = APP_TYPES[a.type] || APP_TYPES.f6, d = appDocs(a);
   const kv = (k, v) => `<div class="k">${k}</div><div class="val">${v}</div>`;
@@ -2090,7 +2090,7 @@ function openApp(id, typeHint) {
       ${kv("House no.", inp("pHouse", a.house, locked ? "disabled" : ""))}
       ${kv("Phone", inp("pPh", a.phone, `inputmode="tel" maxlength="10" placeholder="10 digits" ${locked ? "disabled" : ""}`))}
       ${a.type === "f6" ? kv("Family member EPIC", inp("pFam", a.familyEpic, `class="mono" ${locked ? "disabled" : ""}`)) : a.type === "f7" ? "" : kv("Voter's EPIC", inp("pVE", a.voterEpic || "", `class="mono" ${locked ? "disabled" : ""}`) + (a.type === "f7" ? `<div class="hint">Name, EPIC and address of the person to be deleted.</div>` : `<div class="hint">If the voter is in your roll, details fill in by themselves.</div>`))}
-      ${a.type === "f8" ? kv("Request for", `<select id="pReq" ${locked ? "disabled" : ""}>${["Correction of entries", "Shifting of residence", "Replacement EPIC", "Marking as PwD"].map((r) => `<option ${a.req === r ? "selected" : ""}>${r}</option>`).join("")}</select><div class="hint">Office PDF is made for Correction and Shifting.</div>`) : ""}
+      ${a.type === "f8" ? kv("Request for", `<select id="pReq" ${locked ? "disabled" : ""}>${["Correction of entries", "Shifting of residence", "Replacement EPIC", "Marking as PwD"].map((r) => `<option ${a.req === r ? "selected" : ""}>${r}</option>`).join("")}</select><div class="hint">Acceptance paper: Correction and Shifting. Rejection paper: all four.</div>`) : ""}
       ${a.type === "f7" ? kv("Reason", `<select id="pWhy" ${locked ? "disabled" : ""}>${F7_WHY.map(([k, l]) => `<option value="${k}" ${f7why(a) === k ? "selected" : ""}>${l}</option>`).join("")}</select><div class="hint">Applicant = the person who filed Form 7 (for death: a family member).</div>`) : ""}
       ${kv("Note", `<textarea id="pNote" rows="2" ${locked ? "disabled" : ""}>${esc(a.note)}</textarea>`)}
     </div></section>
@@ -2113,16 +2113,17 @@ function openApp(id, typeHint) {
       </div></section>`;
   })() : ""}
     ${["f6", "f7", "f8"].includes(a.type) ? `<section class="win" id="ordBox" style="--wc:var(--info)"><div class="win-h"><span>${a.type === "f7" ? "③" : "②"} Details for the PDF</span><span class="win-s" id="tmplTitle">${esc((tmplOf(a) || {}).title || "No office PDF for this request")}</span></div>
-    ${a.type === "f6" ? `<div class="field-block" style="padding:10px 12px 0"><span>Order to prepare</span>${seg("f6out", [["approve", "✓ Approve (inclusion)"], ["reject", "✕ Reject"]], a.f6out || "approve")}</div>` : ""}
+    <div class="field-block" style="padding:10px 12px 0"><span>Order to prepare</span>${seg("f6out", [["approve", a.type === "f6" ? "✓ Approve (inclusion)" : a.type === "f7" ? "✓ Accept (deletion)" : "✓ Accept"], ["reject", "✕ Reject"]], outOf(a))}</div>
     <div class="kv">
-      <div class="kv-h">📄 Order copy <small id="ordName">${a.type === "f6" ? "(inclusion / rejection order)" : a.type === "f7" ? "(deletion order)" : "(Form 8 order)"}</small></div>
+      <div class="kv-h">📄 Order copy <small id="ordName">${a.type === "f6" ? "(inclusion / rejection order)" : a.type === "f7" ? "(deletion / rejection order)" : "(Form 8 order / rejection)"}</small></div>
       ${kv("Order date", inp("oOrder", a.orderDate || "", 'type="date"'))}
-      ${a.type === "f6" ? `<div class="k" data-out="reject">Reason for rejection</div><div class="val" data-out="reject"><select id="oRej">${F6_REJ.map(([k, l]) => `<option value="${k}" ${String(a.rejReason || "1") === k ? "selected" : ""}>${k}. ${l}</option>`).join("")}</select>
+      ${a.type === "f6" ? `<div class="k" data-out="reject">Reason for rejection</div><div class="val" data-out="reject"><select id="oRej">${F6_REJ.map(([k, l]) => `<option value="${k}" ${rejOf(a) === k ? "selected" : ""}>${k}. ${l}</option>`).join("")}</select>
         <div class="row" data-rej="3" style="gap:6px;flex-wrap:nowrap;margin-top:6px">${inp("oRejPart", a.rejPart || "", 'inputmode="numeric" placeholder="Part" style="max-width:90px"')}${inp("oRejSl", a.rejSl || "", 'inputmode="numeric" placeholder="Serial"')}</div>
         <div data-rej="4" style="margin-top:6px">${inp("oRejAc", a.rejAc || "", 'placeholder="Constituency where enrolled"')}</div>
         <div data-rej="5" style="margin-top:6px">${inp("oRejOther", a.rejOther || "", 'placeholder="Write the reason"')}</div></div>
-        <div class="k" data-out="reject">RC No.</div><div class="val" data-out="reject">${inp("oRc", a.rcNo || state.meta.formDefaults && state.meta.formDefaults.rcNo || "", 'inputmode="numeric" placeholder="e.g. 54" style="max-width:120px"')}<div class="hint">Printed as "54/${(/* @__PURE__ */ new Date()).getFullYear()}/Elections".</div></div>
-        <div class="k" data-out="reject">Village / town</div><div class="val" data-out="reject">${inp("oVillage", a.village || state.meta.formDefaults && state.meta.formDefaults.village || state.meta.acName || "")}</div>` : ""}
+        <div class="k" data-out="reject">Village / town</div><div class="val" data-out="reject">${inp("oVillage", a.village || state.meta.formDefaults && state.meta.formDefaults.village || state.meta.acName || "")}</div>` : `<div class="k" data-out="reject">Reason for rejection</div><div class="val" data-out="reject"><select id="oRej">${REJ[a.type].map(([k, l]) => `<option value="${k}" ${rejOf(a) === k ? "selected" : ""}>${k}. ${l}</option>`).join("")}</select>
+        <div data-rej="${REJ[a.type].length}" style="margin-top:6px">${inp("oRejOther", a.rejOther || "", 'placeholder="Write the reason"')}</div></div>`}
+      <div class="k">R.C. No.</div><div class="val"><b>${esc(rcOf())}</b><div class="hint">Printed on every order. To change it: Account settings → ERO name &amp; R.C. number.</div></div>
       ${a.type !== "f6" || true ? kv("Mandal", inp("oMandal", a.mandal || state.meta.formDefaults && state.meta.formDefaults.mandal || state.meta.acName || "")) : ""}
       ${kv("Application date", inp("oApp", a.appDate || new Date(a.created).toISOString().slice(0, 10), 'type="date"'))}
       ${kv("Area / locality", inp("oArea", a.area || state.meta.formDefaults && state.meta.formDefaults.area || ""))}
@@ -2140,7 +2141,7 @@ function openApp(id, typeHint) {
         <div class="hint" style="margin-top:6px">Panchanama date (prints at the top: "ది. ___ తేదిన")</div>
         ${inp("oPanchDate", a.panchDate || "", 'type="date" title="Panchanama date"')}
         <div class="hint" style="margin-top:6px">Panchas (witnesses) — names print in the table:</div>
-        ${[0, 1, 2, 3].map((i) => inp("oPanch" + i, (a.panch || [])[i] || "", `placeholder="${i + 1}. Name" style="margin-top:4px"`)).join("")}</div></div>` : ""}
+        ${[0, 1, 2, 3, 4].map((i) => inp("oPanch" + i, (a.panch || [])[i] || "", `placeholder="${i + 1}. Name" style="margin-top:4px"`)).join("")}</div></div>` : ""}
       ${a.type === "f6" ? `<div class="kv-h" data-out="approve">📝 Annexure III <small>(21+ declaration)</small></div>` : ""}
       ${a.type === "f6" ? kv("21+ declaration", `<label class="row small"><input type="checkbox" id="oDecl" ${a.decl === false ? "" : a.decl || appAge(a) == null || appAge(a) >= 21 ? "checked" : ""}> Add Annexure III page (first-time applicant aged 21 or more)</label>`) : ""}
     </div></section>` : ""}
@@ -2162,6 +2163,7 @@ function openApp(id, typeHint) {
     <div class="win-f" style="border-top:0">
       <div class="copy-pick" id="copyPick"><span class="small"><b>Print which copies?</b> <span class="muted">Tap to include / leave out. If you leave one out, the chosen copies are joined on the fewest pages — no empty space.</span></span>
         <div class="copy-chips">${COPY_KINDS.map(([k, te, en]) => `<button type="button" class="copy-chip" data-copy-k="${k}" aria-pressed="${copiesOf(a)[k]}"><span class="cc-box"></span><span><b>${te}</b><small>${en}</small></span></button>`).join("")}</div></div>
+      <label class="field-block"><span>Paper size for printing</span><select id="oPaper" class="mode-sel">${Object.entries(PAPERS).map(([k, p]) => `<option value="${k}" ${paperKey() === k ? "selected" : ""}>${p[2]}${k === "A4" ? " · normal" : ""}</option>`).join("")}</select></label>
       <div class="row" style="flex-wrap:nowrap"><button class="btn grow" id="apPrev">👁 Preview</button><button class="btn primary grow" id="apPdf">⬇ Download PDF</button></div>
       <p class="muted small" style="margin:0">${a.pdfAt ? `✓ Printed ${fmtDate(a.pdfAt)}. Correct anything and download again if needed, then tap <b>${FORMS_ONLY ? "Completed" : "Move to ERO"}</b>.` : "Names print in English capitals. Preview and check before submitting; you can print from the preview."}</p>
     </div></section>` : ""}
@@ -2191,10 +2193,9 @@ function openApp(id, typeHint) {
       openApp(null, t + ":" + k);
       return;
     }
-    if (t === "f6") {
-      const b = sh.querySelector(`[data-seg="f6out"] button[data-v="${k}"]`);
-      if (b) b.click();
-    }
+    const ob = sh.querySelector(`[data-seg="f6out"] button[data-v="${k === "reject" ? "reject" : "approve"}"]`);
+    if (ob) ob.click();
+    if (k === "reject") return;
     if (t === "f7" && $("#pWhy")) {
       $("#pWhy").value = k;
       $("#pWhy").dispatchEvent(new Event("change"));
@@ -2346,27 +2347,27 @@ function openApp(id, typeHint) {
   }, true);
   const curT = () => {
     const x = Object.assign({}, a, {
-      f6out: (sh.querySelector('[data-seg="f6out"] [aria-pressed="true"]') || { dataset: { v: a.f6out || "approve" } }).dataset.v,
+      [a.type + "out"]: (sh.querySelector('[data-seg="f6out"] [aria-pressed="true"]') || { dataset: { v: outOf(a) } }).dataset.v,
       f7why: $("#pWhy") ? $("#pWhy").value : a.f7why,
       req: $("#pReq") ? $("#pReq").value : a.req
     });
     return x;
   };
   const sync = () => {
-    const x = curT();
-    sh.querySelectorAll("[data-out]").forEach((e) => e.hidden = x.f6out !== e.dataset.out);
+    const x = curT(), isRej = outOf(x) === "reject";
+    sh.querySelectorAll("[data-out]").forEach((e) => e.hidden = outOf(x) !== e.dataset.out);
     const rj = $("#oRej") ? $("#oRej").value : "";
     sh.querySelectorAll("[data-rej]").forEach((e) => e.hidden = rj !== e.dataset.rej);
     const w = f7why(x);
-    sh.querySelectorAll("[data-why]").forEach((e) => e.hidden = w !== e.dataset.why);
+    sh.querySelectorAll("[data-why]").forEach((e) => e.hidden = w !== e.dataset.why || isRej && !!e.closest("#ordBox"));
     const dw = $("#d4Win");
-    if (dw) dw.hidden = x.type === "f6" && x.f6out === "reject";
+    if (dw) dw.hidden = isRej;
     const od = $("#oDecl");
     if (od) {
       const k = od.closest(".val");
       if (k) {
-        k.hidden = x.f6out === "reject";
-        if (k.previousElementSibling) k.previousElementSibling.hidden = x.f6out === "reject";
+        k.hidden = isRej;
+        if (k.previousElementSibling) k.previousElementSibling.hidden = isRej;
       }
     }
     const nn = $("#ntcName");
@@ -2480,7 +2481,8 @@ function openApp(id, typeHint) {
       };
       const out = sh.querySelector('[data-seg="f6out"] [aria-pressed="true"]');
       Object.assign(a, { mandal: v("oMandal") });
-      if (a.type === "f6") Object.assign(a, { f6out: out ? out.dataset.v : "approve", rejReason: v("oRej"), rejPart: v("oRejPart"), rejSl: v("oRejSl"), rejAc: v("oRejAc"), rejOther: v("oRejOther"), rcNo: v("oRc"), village: v("oVillage") });
+      if (out) Object.assign(a, { [a.type + "out"]: out.dataset.v, rejReason: v("oRej"), rejOther: v("oRejOther") });
+      if (a.type === "f6") Object.assign(a, { rejPart: v("oRejPart"), rejSl: v("oRejSl"), rejAc: v("oRejAc"), village: v("oVillage") });
       if (a.type === "f7") {
         a.f7why = $("#pWhy").value;
         a.reason = (F7_WHY.find((x) => x[0] === a.f7why) || [])[1];
@@ -2504,9 +2506,9 @@ function openApp(id, typeHint) {
         a.deathProof = $("#oProof") ? $("#oProof").value : "panch";
         a.panchUse = a.f7why === "death" && a.deathProof !== "cert";
         a.panchDate = v("oPanchDate");
-        a.panch = [0, 1, 2, 3].map((i) => v("oPanch" + i));
+        a.panch = [0, 1, 2, 3, 4].map((i) => v("oPanch" + i));
       }
-      state.meta.formDefaults = Object.assign({}, state.meta.formDefaults, { mandal: a.mandal || void 0, village: a.village || (state.meta.formDefaults || {}).village, rcNo: a.rcNo || (state.meta.formDefaults || {}).rcNo });
+      state.meta.formDefaults = Object.assign({}, state.meta.formDefaults, { mandal: a.mandal || void 0, village: a.village || (state.meta.formDefaults || {}).village });
     }
     if ($("#oArea")) {
       Object.assign(a, { appDate: od("oApp"), area: od("oArea"), town: od("oTown"), partNo: od("oPart"), serialNo: (_a = od("oSl")) != null ? _a : a.serialNo, decl: $("#oDecl") ? $("#oDecl").checked : a.decl, noticeDate: od("oNotice"), hearDate: od("oHDate"), hearTime: od("oHTime"), hearPlace: od("oHPlace"), orderDate: od("oOrder") });
@@ -2633,6 +2635,7 @@ function openApp(id, typeHint) {
     a.copies = c;
     b.setAttribute("aria-pressed", c[k]);
   });
+  if ($("#oPaper")) $("#oPaper").onchange = () => lsSet("blofm:paper", $("#oPaper").value);
   const pdfReady = () => {
     const x = locked ? a : collect();
     if (!x) return null;
@@ -2885,14 +2888,28 @@ async function fillEciChecklist(doc, a) {
   } catch (e) {
   }
 }
-const FORM_TEMPLATES = { "f6a": { "title": "Form 6 approval order, Form 12 notice & 21+ declaration", "parts": [{ "file": "forms/f6-approve.pdf", "pages": [[["orderDate", 394.7, 117.2, 48.6], ["applicant", 201.2, 159.9], ["noticeDate", 396.7, 159.9, 38.9], ["refId", 219.7, 175.5], ["relative", 295.5, 210.5], ["applicant", 196.4, 225.6], ["partNo", 300.4, 240.1], ["partNo", 118.6, 326.7], ["applicant", 147.8, 390.4], ["relative", 298.5, 390.4], ["house", 112.8, 404.9], ["area", 216.8, 404.9], ["town", 360.7, 404.9], ["orderDate", 394.7, 474.4, 48.6], ["applicant", 205.1, 517.7], ["appDate", 434.6, 517.7], ["relative", 295.5, 553.7], ["applicant", 196.4, 568.3], ["partNo", 300.4, 582.8], ["partNo", 118.6, 670.3], ["applicant", 149.7, 764.6], ["relative", 324.7, 764.6], ["house", 125.4, 779.2], ["area", 235.3, 779.2], ["town", 376.2, 779.2]], [["refId", 174, 138.6], ["hearDate", 144.9, 178.9, 0, 44.7], ["hearTime", 215.8, 178.9, 0, 34], ["hearPlace", 294.6, 178.9, 0, 147.8], ["place", 135.1, 231.4], ["noticeDate", 130.3, 247.9], ["applicant", 168.2, 276.6], ["address", 113.7, 293.1], ["refId", 174, 392.3], ["hearDate", 113.7, 434.1, 0, 44.7], ["hearTime", 178.9, 434.1, 0, 33.1], ["hearPlace", 251.8, 434.1, 0, 145.8], ["place", 135.1, 493.4], ["noticeDate", 130.3, 509], ["applicant", 168.2, 539.1], ["address", 113.7, 555.1], ["noticeDate", 130.3, 627.6], ["applicant", 141.9, 648.5], ["noticeDate", 397.6, 648.5], ["place", 133.2, 705.8], ["noticeDate", 130.3, 727.2]], [["applicant", 126.4, 160.9, 0, 160.4], ["relative", 390.8, 160.9, 0, 111.8], ["address", 119.6, 178.9, 0, 167.2], ["place", 130.3, 294.6], ["appDate", 127.4, 318.9], ["applicant", 126.4, 528.9, 0, 160.4], ["relative", 390.8, 528.9, 0, 111.8], ["address", 119.6, 546.9, 0, 167.2], ["place", 130.3, 662.1], ["appDate", 127.4, 686.4]]], "sig": [{ "page": 1, "x": 392.8, "y": 697.6, "w": 85.6, "h": 24.3 }], "appSig": [{ "page": 1, "x": 406.4, "y": 603.3, "w": 81.7, "h": 16.5 }, { "page": 2, "x": 346.1, "y": 261.1, "w": 97.2, "h": 23.3 }, { "page": 2, "x": 346.1, "y": 627.6, "w": 97.2, "h": 23.3 }], "declPage": 2 }] }, "f6r": { "title": "Form 6 rejection order & Form 12 notice", "parts": [{ "file": "forms/f6-reject.pdf", "pages": [[["rcLine", 131, 137.4, 81, 80], ["orderDate", 389, 137, 64, 60], ["mandal", 192.1, 177, 0, 148.6], ["village", 384.1, 177, 0, 143.3], ["partNo", 267.4, 196.2, 0, 32], ["applicant", 261.2, 243.7, 0, 217.8], ["noticeDate", 259, 266, 46, 44], ["refId", 288.1, 280.6, 0, 204.3], ["noticeDate", 330.8, 296.2, 98, 70], ["relative", 93.2, 378.6, 0, 186.1], ["applicant", 93.2, 397.8, 0, 196.6], ["partNo", 358.1, 417, 0, 53.2], ["tick:1", 96, 533.3], ["tick:2", 96, 552.5], ["tick:3", 96, 571.7], ["tick:4", 96, 590.9], ["tick:5", 96, 610.1], ["rejPart", 210.3, 570.1, 0, 82.9], ["rejAc", 126.3, 589.3, 0, 172.2], ["rejOther", 126.3, 608.5, 0, 233.6], ["applicant", 158.5, 693.9, 0, 154.4], ["relative", 386, 693.9, 0, 117], ["house", 111.9, 713.1, 0, 77.1], ["area", 230, 713.1, 0, 119.8], ["town", 389.8, 713.1, 0, 117], ["bloName", 153.7, 732.3, 0, 143.3]], [["rcLine", 131, 137.4, 81, 80], ["orderDate", 389, 137, 64, 60], ["mandal", 192.1, 177, 0, 148.6], ["village", 379.7, 177, 0, 143.9], ["partNo", 267.4, 196.2, 0, 32], ["applicant", 261.2, 243.7, 0, 217.8], ["noticeDate", 259, 266, 46, 44], ["refId", 288.1, 280.6, 0, 204.3], ["noticeDate", 330.8, 296.2, 98, 70], ["relative", 93.2, 387.7, 0, 186.1], ["applicant", 93.2, 406.9, 0, 196.6], ["partNo", 358.1, 426.1, 0, 53.2], ["tick:1", 96, 542.4], ["tick:2", 96, 561.6], ["tick:3", 96, 580.8000000000001], ["tick:4", 96, 600], ["tick:5", 96, 619.2], ["rejPart", 210.3, 579.2, 0, 82.9], ["rejAc", 126.3, 598.4, 0, 172.2], ["rejOther", 126.3, 617.6, 0, 233.6], ["applicant", 158.5, 742.9, 0, 154.4], ["relative", 386, 742.9, 0, 117], ["house", 111.9, 762.1, 0, 77.1], ["area", 230, 762.1, 0, 119.8], ["town", 389.8, 762.1, 0, 117], ["bloName", 153.7, 781.3, 0, 143.3]], [["refId", 174, 138.6], ["hearDate", 144.9, 178.9, 0, 44.7], ["hearTime", 215.8, 178.9, 0, 34], ["hearPlace", 294.6, 178.9, 0, 147.8], ["place", 135.1, 231.4], ["noticeDate", 130.3, 247.9], ["applicant", 168.2, 276.6], ["address", 113.7, 293.1], ["refId", 174, 392.3], ["hearDate", 113.7, 434.1, 0, 44.7], ["hearTime", 178.9, 434.1, 0, 33.1], ["hearPlace", 251.8, 434.1, 0, 145.8], ["place", 135.1, 493.4], ["noticeDate", 130.3, 509], ["applicant", 168.2, 539.1], ["address", 113.7, 555.1], ["noticeDate", 130.3, 627.6], ["applicant", 141.9, 648.5], ["noticeDate", 397.6, 648.5], ["place", 133.2, 705.8], ["noticeDate", 130.3, 727.2]]], "sig": [{ "page": 2, "x": 392.8, "y": 697.6, "w": 85.6, "h": 24.3 }], "appSig": [{ "page": 2, "x": 406.4, "y": 603.3, "w": 81.7, "h": 16.5 }] }] }, "f7d": { "title": "Form 7 (death) order, Form 13 & 14 notices, Panchanama", "parts": [{ "file": "forms/f7-death.pdf", "pages": [[["orderDate", 405.8, 111.3, 50], ["applicant", 224.7, 141.7, 0, 127.1], ["noticeDate", 418.4, 142.6, 40], ["refId", 239.1, 156.8, 0, 120.3], ["delPart", 330.3, 198.3, 0, 34.9], ["delSerial", 436.9, 198.3, 0, 34.9], ["delName", 204.1, 213.2, 0, 167.8], ["delRelation", 433, 213.2, 0, 55.6], ["delMandal", 147.9, 227.6, 0, 42.6], ["delVillage", 231.4, 227.6, 0, 82.4], ["deathDate", 419.6, 227.6, 0, 47.4], ["delPart", 236.7, 285.7, 0, 21.5], ["delSerial", 329.3, 285.7, 0, 38.8], ["applicant", 157, 364.4, 0, 95.4], ["relative", 309.2, 364.4, 0, 112.6], ["house", 136.9, 378.8, 0, 57.9], ["aVillage", 225.7, 378.8, 0, 67], ["aMandal", 328.4, 378.8, 0, 56], ["orderDate", 405.8, 453.3, 50], ["applicant", 227.1, 488, 0, 121.3], ["noticeDate", 418.4, 489, 40], ["refId", 260.7, 503.1, 0, 102.6], ["delPart", 343.7, 546.3, 0, 22], ["delSerial", 453.7, 546.3, 0, 34.9], ["delName", 306.3, 560.7, 0, 167.9], ["delRelation", 146.9, 575.1, 0, 53.7], ["delMandal", 252.5, 575.1, 0, 42.6], ["delVillage", 344.7, 575.1, 0, 82.4], ["deathDate", 149.3, 590, 0, 47.4], ["delPart", 418.6, 633.7, 0, 22], ["delSerial", 126.3, 648.1, 0, 38.7], ["applicant", 166.1, 741.9, 0, 86.3], ["relative", 314, 741.9, 0, 104], ["house", 136.9, 756.6, 0, 65.6], ["aVillage", 225.7, 756.6, 0, 67], ["aMandal", 328.4, 756.6, 0, 56]], [["refId", 168.1, 137.6, 0, 147.2], ["delName", 182.9, 153.7, 0, 189.5], ["hearDate", 207.4, 169.3, 0, 58], ["hearTime", 286, 169.3, 0, 36], ["hearPlace", 359.1, 169.3, 0, 69.5], ["place", 141.2, 201.2, 0, 72.3], ["noticeDate", 139.3, 217.3, 0, 73.7], ["applicant", 125.8, 233.1, 0, 114.6], ["address", 132.1, 249.2, 0, 116.9], ["refId", 168.1, 381.2, 0, 145.3], ["delName", 183.4, 397, 0, 189.5], ["hearDate", 243.9, 412.6, 0, 75.2], ["hearTime", 365.8, 412.6, 0, 95.4], ["hearPlace", 125, 426.2, 0, 106], ["place", 125.8, 460.6, 0, 87.2], ["noticeDate", 139.3, 476.5, 0, 73.7], ["applicant", 133, 492.6, 0, 107.4], ["address", 132.1, 508.6, 0, 105.4], ["applicant", 249.7, 676.2, 0, 178.9], ["noticeDate", 98, 695.2, 0, 52], ["noticeDate", 118, 633.5, 0, 70], ["place", 130, 737, 0, 80], ["noticeDate", 118, 760, 0, 70]], [["refId", 169, 116.7, 0, 127.1], ["delPart", 273.2, 135.7, 0, 25.8], ["delSerial", 356.2, 135.7, 0, 31.6], ["applicant", 213, 149.2, 0, 150], ["hearDate", 136.4, 167.6, 0, 42.1], ["hearTime", 200.7, 167.6, 0, 33.9], ["hearPlace", 271.7, 167.6, 0, 151.6], ["ground1", 122, 215, 0, 380], ["ground2", 122, 231, 0, 380], ["ground3", 122, 247, 0, 380], ["place", 132, 263, 0, 90], ["noticeDate", 126, 278.5, 0, 70], ["delName", 162, 292.3, 0, 110], ["delAddr", 109, 309.4, 0, 152], ["refId", 169, 387.4, 0, 127.1], ["delPart", 272, 412, 0, 28], ["delSerial", 334, 412, 0, 55], ["applicant", 173.8, 428.7, 0, 157.3], ["hearDate", 444.1, 428.7, 0, 42.1], ["hearTime", 109, 444.8, 0, 25.3], ["hearPlace", 191.6, 444.8, 0, 112.2], ["ground1", 122, 492, 0, 380], ["ground2", 122, 508, 0, 380], ["ground3", 122, 524, 0, 380], ["place", 132, 540, 0, 90], ["noticeDate", 126, 555.5, 0, 70], ["delName", 162, 570.6, 0, 110], ["delAddr", 109, 586.6, 0, 152], ["delName", 334, 686.8, 0, 135], ["noticeDate", 150, 701.6, 0, 50], ["place", 132, 722, 0, 90], ["noticeDate", 126, 742, 0, 70]]], "sig": [{ "page": 1, "x": 386, "y": 734, "w": 80, "h": 24 }, { "page": 2, "x": 392, "y": 716, "w": 80, "h": 24 }], "appSig": [{ "page": 1, "x": 402, "y": 604, "w": 84, "h": 24 }] }, { "file": "forms/f7-panchanama.pdf", "pages": [[["panchDate", 133.5, 75.4, 0, 60.8], ["delMandal", 285, 102, 0, 72], ["delVillage", 441, 102, 0, 72], ["delName", 262, 127, 0, 245], ["delRelName", 178.1, 152.2, 0, 126.6], ["delAge", 320.7, 179.1, 0, 27.7], ["delPart", 208, 204.5, 0, 28], ["delSerial", 302.5, 204.8, 0, 32.9], ["deathDate", 88.9, 228.6, 0, 57.4], ["leftYear", 440.2, 229.5, 0, 71.9], ["panch1", 98, 609, 0, 190], ["panch2", 98, 635, 0, 190], ["panch3", 98, 661, 0, 190], ["panch4", 98, 687, 0, 190]]], "sig": [{ "page": 0, "x": 196, "y": 716, "w": 92, "h": 26 }], "optional": "panch" }] }, "f7x": { "title": "Form 7 (double entry) order, Form 13 & 14 notices, Panchanama", "parts": [{ "file": "forms/f7-double.pdf", "pages": [[["orderDate", 450.1, 125.7, 50], ["delName", 214.1, 156.1, 0, 126.6], ["noticeDate", 407.6, 156.7, 40], ["refId", 228.5, 171.4, 0, 102.6], ["delPart", 319.7, 208.9, 0, 20.1], ["delSerial", 409.5, 208.9, 0, 27.2], ["delName", 175.3, 225.7, 0, 239.3], ["delMandal", 98.5, 242.5, 0, 88.6], ["delVillage", 225.7, 242.5, 0, 83.3], ["delPart", 441, 290.2, 0, 28], ["delSerial", 113.3, 309.4, 0, 41.2], ["delName", 146, 364.2, 0, 96], ["delRelName", 334.1, 364.2, 0, 75.9], ["delHouse", 126.3, 380.7, 0, 64.7], ["delVillage", 216.5, 380.7, 0, 68.1], ["delMandal", 319.3, 380.7, 0, 56.5], ["orderDate", 422.8, 458.7, 50], ["delName", 214.1, 489.2, 0, 126.6], ["noticeDate", 407.9, 490, 40], ["refId", 228.5, 504.3, 0, 102.6], ["delPart", 315.9, 549.4, 0, 19.5], ["delSerial", 410, 549.4, 0, 21.9], ["delName", 151.3, 566.5, 0, 185.1], ["delMandal", 381.7, 566.5, 0, 89.1], ["delVillage", 98.5, 583.3, 0, 82.9], ["delPart", 246.3, 633.2, 0, 23.9], ["delSerial", 341.3, 633.2, 0, 39.3], ["delName", 146, 745.3, 0, 96], ["delRelName", 348.1, 745.3, 0, 61.9], ["delHouse", 126.3, 762.1, 0, 58.4], ["delVillage", 213, 762.1, 0, 64], ["delMandal", 318, 762.1, 0, 60]], [["refId", 168.1, 137.6, 0, 147.2], ["delName", 182.9, 153.7, 0, 189.5], ["hearDate", 207.4, 169.3, 0, 58], ["hearTime", 286, 169.3, 0, 36], ["hearPlace", 359.1, 169.3, 0, 69.5], ["place", 141.2, 201.2, 0, 72.3], ["noticeDate", 139.3, 217.3, 0, 73.7], ["applicant", 125.8, 233.1, 0, 114.6], ["address", 132.1, 249.2, 0, 116.9], ["refId", 168.1, 381.2, 0, 145.3], ["delName", 183.4, 397, 0, 189.5], ["hearDate", 243.9, 412.6, 0, 75.2], ["hearTime", 365.8, 412.6, 0, 95.4], ["hearPlace", 125, 426.2, 0, 106], ["place", 125.8, 460.6, 0, 87.2], ["noticeDate", 139.3, 476.5, 0, 73.7], ["applicant", 133, 492.6, 0, 107.4], ["address", 132.1, 508.6, 0, 105.4], ["applicant", 249.7, 676.2, 0, 178.9], ["noticeDate", 98, 695.2, 0, 52], ["noticeDate", 118, 633.5, 0, 70], ["place", 130, 737, 0, 80], ["noticeDate", 118, 760, 0, 70]], [["refId", 169, 116.7, 0, 127.1], ["delPart", 273.2, 135.7, 0, 25.8], ["delSerial", 356.2, 135.7, 0, 31.6], ["applicant", 213, 149.2, 0, 150], ["hearDate", 136.4, 167.6, 0, 42.1], ["hearTime", 200.7, 167.6, 0, 33.9], ["hearPlace", 271.7, 167.6, 0, 151.6], ["ground1", 122, 215, 0, 380], ["ground2", 122, 231, 0, 380], ["ground3", 122, 247, 0, 380], ["place", 132, 263, 0, 90], ["noticeDate", 126, 278.5, 0, 70], ["delName", 162, 292.3, 0, 110], ["delAddr", 109, 309.4, 0, 152], ["refId", 169, 387.4, 0, 127.1], ["delPart", 272, 412, 0, 28], ["delSerial", 334, 412, 0, 55], ["applicant", 173.8, 428.7, 0, 157.3], ["hearDate", 444.1, 428.7, 0, 42.1], ["hearTime", 109, 444.8, 0, 25.3], ["hearPlace", 191.6, 444.8, 0, 112.2], ["ground1", 122, 492, 0, 380], ["ground2", 122, 508, 0, 380], ["ground3", 122, 524, 0, 380], ["place", 132, 540, 0, 90], ["noticeDate", 126, 555.5, 0, 70], ["delName", 162, 570.6, 0, 110], ["delAddr", 109, 586.6, 0, 152], ["delName", 334, 686.8, 0, 135], ["noticeDate", 150, 701.6, 0, 50], ["place", 132, 722, 0, 90], ["noticeDate", 126, 742, 0, 70]]], "sig": [{ "page": 1, "x": 386, "y": 734, "w": 80, "h": 24 }, { "page": 2, "x": 392, "y": 716, "w": 80, "h": 24 }], "appSig": [{ "page": 1, "x": 402, "y": 604, "w": 84, "h": 24 }] }, { "file": "forms/f7-panchanama.pdf", "pages": [[["panchDate", 133.5, 75.4, 0, 60.8], ["delMandal", 285, 102, 0, 72], ["delVillage", 441, 102, 0, 72], ["delName", 262, 127, 0, 245], ["delRelName", 178.1, 152.2, 0, 126.6], ["delAge", 320.7, 179.1, 0, 27.7], ["delPart", 208, 204.5, 0, 28], ["delSerial", 302.5, 204.8, 0, 32.9], ["deathDate", 88.9, 228.6, 0, 57.4], ["leftYear", 440.2, 229.5, 0, 71.9], ["panch1", 98, 609, 0, 190], ["panch2", 98, 635, 0, 190], ["panch3", 98, 661, 0, 190], ["panch4", 98, 687, 0, 190]]], "sig": [{ "page": 0, "x": 196, "y": 716, "w": 92, "h": 26 }], "optional": "panch" }] }, "f7m": { "title": "Form 7 (migration) order, Form 13 & 14 notices, Panchanama", "parts": [{ "file": "forms/f7-migration.pdf", "pages": [[["orderDate", 417.7, 115.3, 50], ["delName", 214.1, 146, 0, 126.6], ["noticeDate", 407.6, 147, 40], ["refId", 231.9, 161.1, 0, 120.3], ["delPart", 328.9, 214.9, 0, 19.5], ["delSerial", 420.5, 214.9, 0, 22], ["delName", 191.6, 229.5, 0, 254.2], ["delMandal", 119.1, 243.9, 0, 82.4], ["delVillage", 241, 243.9, 0, 82], ["delPart", 341, 287.5, 0, 24], ["delSerial", 433.5, 287.8, 0, 36.5], ["delName", 146, 361, 0, 95.8], ["delRelName", 298.1, 361, 0, 113.2], ["delHouse", 126.3, 381.7, 0, 57.9], ["delVillage", 214.6, 381.7, 0, 67.6], ["delMandal", 317.3, 381.7, 0, 100.2], ["orderDate", 449.8, 456.9, 50], ["delName", 214.1, 487.3, 0, 126.6], ["noticeDate", 407.6, 488.2, 40], ["refId", 235.3, 502.9, 0, 115.5], ["delPart", 328.9, 560.5, 0, 19.5], ["delSerial", 418.1, 560.5, 0, 24.4], ["delName", 148.4, 575.1, 0, 254.2], ["delMandal", 445, 575.1, 0, 60], ["delVillage", 128.7, 589.5, 0, 82.4], ["delPart", 220.4, 633.2, 0, 21.4], ["delSerial", 310.1, 633.2, 0, 38.8], ["delName", 146, 746, 0, 90.1], ["delRelName", 300.1, 746, 0, 109.9], ["delHouse", 126.3, 766.9, 0, 46.4], ["delVillage", 214.6, 766.9, 0, 61.8], ["delMandal", 325, 766.9, 0, 94.4]], [["refId", 168.1, 137.6, 0, 147.2], ["delName", 182.9, 153.7, 0, 189.5], ["hearDate", 207.4, 169.3, 0, 58], ["hearTime", 286, 169.3, 0, 36], ["hearPlace", 359.1, 169.3, 0, 69.5], ["place", 141.2, 201.2, 0, 72.3], ["noticeDate", 139.3, 217.3, 0, 73.7], ["applicant", 125.8, 233.1, 0, 114.6], ["address", 132.1, 249.2, 0, 116.9], ["refId", 168.1, 381.2, 0, 145.3], ["delName", 183.4, 397, 0, 189.5], ["hearDate", 243.9, 412.6, 0, 75.2], ["hearTime", 365.8, 412.6, 0, 95.4], ["hearPlace", 125, 426.2, 0, 106], ["place", 125.8, 460.6, 0, 87.2], ["noticeDate", 139.3, 476.5, 0, 73.7], ["applicant", 133, 492.6, 0, 107.4], ["address", 132.1, 508.6, 0, 105.4], ["applicant", 249.7, 676.2, 0, 178.9], ["noticeDate", 98, 695.2, 0, 52], ["noticeDate", 118, 633.5, 0, 70], ["place", 130, 737, 0, 80], ["noticeDate", 118, 760, 0, 70]], [["refId", 169, 116.7, 0, 127.1], ["delPart", 273.2, 135.7, 0, 25.8], ["delSerial", 356.2, 135.7, 0, 31.6], ["applicant", 213, 149.2, 0, 150], ["hearDate", 136.4, 167.6, 0, 42.1], ["hearTime", 200.7, 167.6, 0, 33.9], ["hearPlace", 271.7, 167.6, 0, 151.6], ["ground1", 122, 215, 0, 380], ["ground2", 122, 231, 0, 380], ["ground3", 122, 247, 0, 380], ["place", 132, 263, 0, 90], ["noticeDate", 126, 278.5, 0, 70], ["delName", 162, 292.3, 0, 110], ["delAddr", 109, 309.4, 0, 152], ["refId", 169, 387.4, 0, 127.1], ["delPart", 272, 412, 0, 28], ["delSerial", 334, 412, 0, 55], ["applicant", 173.8, 428.7, 0, 157.3], ["hearDate", 444.1, 428.7, 0, 42.1], ["hearTime", 109, 444.8, 0, 25.3], ["hearPlace", 191.6, 444.8, 0, 112.2], ["ground1", 122, 492, 0, 380], ["ground2", 122, 508, 0, 380], ["ground3", 122, 524, 0, 380], ["place", 132, 540, 0, 90], ["noticeDate", 126, 555.5, 0, 70], ["delName", 162, 570.6, 0, 110], ["delAddr", 109, 586.6, 0, 152], ["delName", 334, 686.8, 0, 135], ["noticeDate", 150, 701.6, 0, 50], ["place", 132, 722, 0, 90], ["noticeDate", 126, 742, 0, 70]]], "sig": [{ "page": 1, "x": 386, "y": 734, "w": 80, "h": 24 }, { "page": 2, "x": 392, "y": 716, "w": 80, "h": 24 }], "appSig": [{ "page": 1, "x": 402, "y": 604, "w": 84, "h": 24 }] }, { "file": "forms/f7-panchanama.pdf", "pages": [[["panchDate", 133.5, 75.4, 0, 60.8], ["delMandal", 285, 102, 0, 72], ["delVillage", 441, 102, 0, 72], ["delName", 262, 127, 0, 245], ["delRelName", 178.1, 152.2, 0, 126.6], ["delAge", 320.7, 179.1, 0, 27.7], ["delPart", 208, 204.5, 0, 28], ["delSerial", 302.5, 204.8, 0, 32.9], ["deathDate", 88.9, 228.6, 0, 57.4], ["leftYear", 440.2, 229.5, 0, 71.9], ["panch1", 98, 609, 0, 190], ["panch2", 98, 635, 0, 190], ["panch3", 98, 661, 0, 190], ["panch4", 98, 687, 0, 190]]], "sig": [{ "page": 0, "x": 196, "y": 716, "w": 92, "h": 26 }], "optional": "panch" }] }, "f8c": { "title": "Form 8 (correction) order & Form 15 notice", "parts": [{ "file": "forms/f8-correction.pdf", "pages": [[["orderDate", 394.7, 101.6, 48.6], ["applicant", 199.3, 145.4], ["noticeDate", 396.7, 145.4, 38.9], ["refId", 220.7, 160.4], ["relative", 293.6, 195.4], ["applicant", 199.3, 211], ["partNo", 316.9, 226.1, 0, 44.7], ["serial", 430.7, 226.1, 0, 27.2], ["epic", 109.9, 240.1, 0, 79.7], ["partNo", 339.3, 297.5, 0, 25.3], ["serial", 431.7, 297.5, 0, 25.3], ["epic", 108.9, 312.1, 0, 46.7], ["applicant", 147.8, 392.3], ["relative", 298.5, 392.3], ["house", 110.8, 405.9], ["area", 216.8, 405.9], ["town", 358.7, 405.9], ["orderDate", 394.7, 474.9, 48.6], ["applicant", 199.3, 518.7], ["noticeDate", 396.7, 518.7, 38.9], ["refId", 220.7, 533.3], ["relative", 293.6, 569.2], ["applicant", 199.3, 584.3], ["partNo", 316.9, 598.9, 0, 44.7], ["serial", 430.7, 598.9, 0, 27.2], ["epic", 109.9, 613.5, 0, 79.7], ["partNo", 339.3, 685.4, 0, 25.3], ["serial", 431.7, 685.4, 0, 25.3], ["epic", 108.9, 698.5, 0, 46.7], ["applicant", 147.8, 778.7], ["relative", 298.5, 778.7], ["house", 110.8, 792.4], ["area", 216.8, 792.4], ["town", 358.7, 792.4]], [["refId", 176.9, 124.9], ["partNo", 273.2, 144.4, 0, 27.2], ["serial", 360.7, 144.4, 0, 29.2], ["hearDate", 348, 164.3, 0, 44.7], ["hearTime", 424.9, 164.3, 0, 33.1], ["hearPlace", 104, 186.7, 0, 147.8], ["place", 128.3, 230.9], ["noticeDate", 121.5, 246.5], ["applicant", 157.5, 273.7], ["address", 104, 290.7], ["refId", 176.9, 387], ["partNo", 273.2, 406.4, 0, 27.2], ["serial", 360.7, 406.4, 0, 29.2], ["hearDate", 348, 426.8, 0, 44.7], ["hearTime", 429.7, 426.8, 0, 29.2], ["hearPlace", 104, 449.2, 0, 147.8], ["place", 128.3, 492.9], ["noticeDate", 121.5, 508.5], ["applicant", 157.5, 535.7], ["address", 104, 552.7], ["noticeDate", 121.5, 659.2], ["applicant", 159.4, 677.6], ["noticeDate", 414.2, 677.6], ["place", 126.4, 715.6], ["noticeDate", 121.5, 736.9]]], "sig": [{ "page": 1, "x": 386.9, "y": 704.4, "w": 85.6, "h": 24.3 }], "appSig": [{ "page": 1, "x": 393.7, "y": 624.7, "w": 81.7, "h": 21.4 }] }] }, "f8s": { "title": "Form 8 (shifting) order & Form 12 notice", "parts": [{ "file": "forms/f8-shifting.pdf", "pages": [[["orderDate", 395, 117.1, 50], ["applicant", 203.1, 159.4, 0, 126.6], ["noticeDate", 396.4, 160.6, 40], ["refId", 288.1, 172.9, 0, 120.3], ["relative", 289.5, 209.4, 0, 118.9], ["applicant", 195.4, 224.2, 0, 150.1], ["partNo", 301.5, 238.6, 0, 27.7], ["partNo", 118.6, 326, 0, 20], ["applicant", 146, 388.9, 0, 107.8], ["relative", 299.1, 388.9, 0, 129], ["house", 120, 403.8, 0, 70], ["area", 216.1, 403.8, 0, 75.7], ["town", 387.9, 403.8, 0, 45], ["orderDate", 395, 474.6, 50], ["applicant", 207.9, 517, 0, 140], ["appDate", 432, 516.5, 0, 60], ["relative", 286.1, 552.6, 0, 147.3], ["applicant", 195.4, 567, 0, 150.1], ["partNo", 301.5, 581.4, 0, 27.7], ["partNo", 118.6, 668.7, 0, 20], ["applicant", 148.4, 762.3, 0, 127], ["relative", 325, 762.3, 0, 146.3], ["house", 123.9, 777, 0, 63.7], ["area", 231.4, 777, 0, 109.8], ["town", 374.5, 777, 0, 102.1]]], "keep": [0] }, { "file": "forms/f12-shifting.pdf", "pages": [[["refId", 262.2, 139.5, 0, 164], ["hearDate", 296.7, 184.2, 0, 89.6], ["hearTime", 437.8, 184.2, 0, 89.6], ["hearPlace", 56.2, 200, 0, 229.3], ["place", 86.5, 241.3, 0, 89.6], ["noticeDate", 81.7, 257.1, 0, 89.6], ["nameAddr", 164.2, 278.7, 0, 313.3], ["refId", 262.2, 425.6, 0, 164], ["hearDate", 296.7, 470.3, 0, 89.6], ["hearTime", 437.8, 470.3, 0, 89.6], ["hearPlace", 56.2, 486.1, 0, 229.3], ["place", 86.5, 527.4, 0, 89.6], ["noticeDate", 81.7, 543.2, 0, 89.6], ["nameAddr", 164.2, 564.8, 0, 313.3], ["applicant", 129.2, 692.5, 0, 266.7], ["noticeDate", 56.2, 708.3, 0, 89.6], ["place", 86.5, 732.3, 0, 89.6], ["noticeDate", 81.7, 748.2, 0, 89.6]]], "sig": [{ "page": 0, "x": 410, "y": 705, "w": 92, "h": 22 }], "appSig": [{ "page": 0, "x": 425, "y": 632, "w": 92, "h": 22 }] }] } };
+const FORM_PARTS = {"f6-approve":{"file":"forms/2026/f6-approve.pdf","pages":[[["applicant",206.6,135.5,0.0,143.7],["refId",217.9,153.2,139.5,136.1],["relative",293.5,195.7,0.0,193.8],["applicant",257.4,213.4,0.0,204.1],["partNo",454.4,231.2,0.0,40.7],["partNo",227.8,355.7,0.0,30.6],["-",300.7,355.7,0.0,28.0],["applicant",124.3,427.2,0.0,122.9],["relative",292.4,427.2,0.0,146.2],["house",90.3,441.5,0.0,82.4],["area",201.9,441.5,0.0,127.1],["town",358.4,441.5,0.0,84.5],["refId",144.1,547.9,56.2,52.8],["hearDate",109.4,580.8,0.0,45.3],["hearTime",177.1,580.8,0.0,32.3],["hearPlace",255.5,580.8,0.0,91.2],["applicant",140.9,655.4,0.0,129.8],["address",75.9,671.0,0.0,280.0],["applicant",75.9,760.8,0.0,144.7],["noticeDate",297.4,760.8,0.0,41.5],["orderDate",398.7,82.7,36.3,49.2],["noticeDate",423.1,135.5,55.2,49.2],["place",123.0,620.9,0.0,101.8],["noticeDate",114.7,634.8,0.0,101.8],["noticeDate",114.7,743.6,0.0,101.8],["place",120.7,798.8,0.0,101.8],["noticeDate",114.7,817.8,0.0,101.8]],[["applicant",193.5,165.1,0.0,164.3],["refId",206.5,185.4,159.5,155.6],["relative",292.9,233.9,0.0,221.6],["applicant",251.6,254.2,0.0,233.3],["partNo",476.9,274.6,0.0,46.5],["partNo",217.8,416.9,0.0,35.0],["-",301.1,416.9,0.0,32.0],["orderDate",413.2,104.7,41.5,56.3],["noticeDate",441.1,165.1,63.1,56.3],["applicant",99.5,542.3,0.0,140.6],["relative",291.6,542.3,0.0,167.1],["house",60.6,558.7,0.0,94.2],["area",188.2,558.7,0.0,145.3],["town",367.1,558.7,0.0,96.7],["refId",132.2,670.8,0.0,77.9],["hearDate",85.9,707.3,0.0,67.1],["hearTime",174.7,707.3,0.0,48.3],["hearPlace",270.1,707.3,0.0,134.5],["applicant",118.3,786.0,0.0,191.1],["address",55.1,803.3,0.0,320.1],["place",86.6,747.6,0.0,116.4],["noticeDate",79.2,763.0,0.0,116.4]],[["applicant",126.4,160.9,0,160.4],["relative",390.8,160.9,0,111.8],["address",119.6,178.9,0,167.2],["place",130.3,294.6],["appDate",127.4,318.9],["applicant",126.4,528.9,0,160.4],["relative",390.8,528.9,0,111.8],["address",119.6,546.9,0,167.2],["place",130.3,662.1],["appDate",127.4,686.4]]],"sig":[{"page":0,"x":372.1,"y":794.7,"w":74.7,"h":15.3}],"appSig":[{"page":0,"x":372.2,"y":720.5,"w":74.7,"h":15.3},{"page":2,"x":346.1,"y":261.1,"w":97.2,"h":23.3},{"page":2,"x":346.1,"y":627.6,"w":97.2,"h":23.3}],"declPage":2},"f8-shifting":{"file":"forms/2026/f8-shifting.pdf","pages":[[["applicant",180.4,142.7,0.0,138.8],["refId",272.3,158.4,135.2,131.4],["relative",262.6,197.1,0.0,155.7],["applicant",120.8,212.7,0.0,164.0],["partNo",215.3,228.4,0.0,32.2],["partNo",457.3,306.9,0.0,24.0],["-",518.7,306.9,0.0,21.8],["applicant",117.4,381.2,0.0,118.5],["relative",282.3,381.2,0.0,141.2],["house",81.4,396.8,0.0,79.4],["area",193.0,396.8,0.0,122.6],["town",347.3,396.8,0.0,81.3],["refId",139.5,496.3,60.4,56.5],["hearDate",102.2,531.6,0.0,48.5],["hearTime",175.1,531.6,0.0,34.7],["hearPlace",259.6,531.6,0.0,98.0],["applicant",136.1,612.1,0.0,139.6],["address",66.1,628.9,0.0,321.0],["applicant",66.1,714.0,0.0,155.3],["noticeDate",304.9,714.0,0.0,44.4],["orderDate",414.1,110.6,39.1,56.4],["noticeDate",384.7,142.7,39.0,56.4],["place",109.4,574.8,0.0,116.7],["noticeDate",100.4,589.9,0.0,116.7],["noticeDate",100.4,695.3,0.0,116.7],["place",106.9,743.8,0.0,116.7],["noticeDate",100.4,764.4,0.0,116.7]],[["applicant",180.8,136.0,0.0,138.4],["refId",272.3,151.6,134.9,131.0],["relative",262.7,190.2,0.0,155.3],["applicant",121.3,205.8,0.0,163.5],["partNo",215.5,221.4,0.0,32.1],["partNo",456.8,299.8,0.0,24.0],["-",518.1,299.8,0.0,21.7],["orderDate",413.8,104.0,39.0,56.3],["noticeDate",384.4,136.0,38.8,56.3],["applicant",117.9,430.7,0.0,118.1],["relative",282.4,430.7,0.0,140.8],["house",82.0,446.3,0.0,79.2],["area",193.3,446.3,0.0,122.2],["town",347.2,446.3,0.0,81.1],["refId",132.2,557.4,0.0,77.9],["hearDate",85.9,593.9,0.0,67.1],["hearTime",174.7,593.9,0.0,48.3],["hearPlace",270.1,593.9,0.0,134.5],["applicant",118.3,672.6,0.0,191.1],["address",55.1,689.9,0.0,320.1],["place",86.6,634.2,0.0,116.4],["noticeDate",79.2,649.5,0.0,116.4]]],"sig":[{"page":0,"x":375.0,"y":738.5,"w":85.6,"h":17.5}],"appSig":[{"page":0,"x":375.0,"y":669.4,"w":85.6,"h":17.5}]},"f8-correction":{"file":"forms/2026/f8-correction.pdf","pages":[[["applicant",163.9,153.5,0.0,123.1],["refId",223.1,167.4,120.2,116.3],["relative",263.4,202.7,0.0,137.8],["applicant",108.5,216.6,0.0,145.1],["partNo",150.1,230.6,0.0,38.9],["serial",248.6,230.6,0.0,29.0],["epic",346.9,230.6,0.0,77.1],["partNo",261.8,300.1,0.0,30.7],["serial",357.9,300.1,0.0,28.9],["epic",441.9,300.1,0.0,46.9],["applicant",105.7,388.7,0.0,104.9],["relative",252.4,388.7,0.0,125.0],["house",73.7,402.6,0.0,70.3],["area",172.8,402.6,0.0,108.5],["town",310.0,402.6,0.0,72.1],["refId",130.8,496.2,90.0,86.1],["partNo",218.4,517.7,0.0,27.4],["serial",295.7,517.7,0.0,27.4],["hearDate",152.1,532.3,0.0,38.0],["hearTime",208.8,532.3,0.0,27.3],["hearPlace",272.7,532.3,0.0,102.1],["applicant",115.4,615.4,0.0,89.6],["address",60.1,634.9,0.0,321.0],["applicant",60.1,735.6,0.0,155.4],["noticeDate",278.5,735.6,0.0,30.8],["orderDate",408.1,110.1,44.7,56.4],["noticeDate",345.7,153.5,34.4,56.4],["place",81.8,570.8,0.0,116.7],["noticeDate",77.2,590.4,0.0,116.7],["noticeDate",77.2,708.2,0.0,116.7],["place",79.9,757.7,0.0,116.7],["noticeDate",77.2,780.9,0.0,116.7]],[["applicant",164.3,147.3,0.0,122.8],["refId",223.3,161.1,119.8,115.9],["relative",263.5,196.3,0.0,137.4],["applicant",109.0,210.1,0.0,144.7],["partNo",150.5,224.1,0.0,38.8],["serial",248.7,224.1,0.0,28.9],["epic",346.8,224.1,0.0,76.9],["partNo",261.9,293.5,0.0,30.7],["serial",357.7,293.5,0.0,28.8],["epic",441.5,293.5,0.0,46.8],["applicant",106.2,381.8,0.0,104.6],["relative",252.6,381.8,0.0,124.6],["house",74.3,395.7,0.0,70.1],["area",173.2,395.7,0.0,108.2],["town",309.9,395.7,0.0,71.9],["orderDate",407.8,104.0,44.6,56.3],["noticeDate",345.5,147.3,34.3,56.3],["refId",130.9,496.8,0.0,94.1],["partNo",240.3,514.5,0.0,42.9],["serial",345.9,514.5,0.0,48.3],["hearDate",398.3,531.2,0.0,59.1],["hearTime",508.2,531.2,0.0,42.9],["hearPlace",81.3,547.5,0.0,177.6],["nameAddr",107.8,622.3,0.0,388.0],["place",71.0,585.9,0.0,116.4],["noticeDate",63.7,601.2,0.0,116.4]]],"sig":[{"page":0,"x":375.7,"y":756.7,"w":85.6,"h":17.5}],"appSig":[{"page":0,"x":375.7,"y":684.0,"w":85.6,"h":17.5}]},"f6-reject":{"file":"forms/2026/f6-reject.pdf","pages":[[["mandal",191.7,171.6,0.0,150.9],["village",380.0,171.6,0.0,145.9],["partNo",266.8,190.9,0.0,34.0],["applicant",261.1,238.4,0.0,219.9],["refId",287.7,275.3,0.0,207.0],["-",335.8,290.7,0.0,63.3],["relative",93.0,382.4,0.0,188.2],["applicant",93.0,401.7,0.0,198.8],["partNo",358.1,420.7,0.0,55.3],["rejPart",210.5,583.3,0.0,84.4],["rejAc",125.9,602.4,0.0,174.9],["rejOther",125.9,621.6,0.0,236.0],["applicant",158.5,704.0,0.0,156.4],["relative",386.3,704.0,0.0,119.0],["house",111.9,723.2,0.0,79.1],["area",229.9,723.2,0.0,121.7],["town",389.9,723.2,0.0,119.2],["bloName",153.6,742.4,0.0,145.5],["orderDate",390.0,128.9,50.5,56.4],["noticeDate",249.0,257.5,42.1,56.4],["noticeDate",335.8,290.7,86.4,68.1],["tick:1",94.3,544.9,0.0,0.0],["tick:2",94.3,564.2,0.0,0.0],["tick:3",94.3,583.3,0.0,0.0],["tick:4",94.3,602.4,0.0,0.0],["tick:5",94.3,621.6,0.0,0.0]],[["mandal",192.0,162.2,0.0,150.5],["village",379.8,162.2,0.0,145.5],["partNo",266.8,181.4,0.0,33.9],["applicant",261.2,228.8,0.0,219.3],["refId",287.7,265.6,0.0,206.4],["-",335.7,281.0,0.0,63.1],["relative",93.6,372.4,0.0,187.7],["applicant",93.6,391.6,0.0,198.2],["partNo",357.9,410.6,0.0,55.1],["rejPart",210.8,572.8,0.0,84.1],["rejAc",126.4,591.9,0.0,174.5],["rejOther",126.4,610.9,0.0,235.3],["applicant",158.9,693.1,0.0,156.0],["relative",386.1,693.1,0.0,118.7],["house",112.4,712.3,0.0,78.9],["area",230.1,712.3,0.0,121.4],["town",389.7,712.3,0.0,118.9],["bloName",154.0,731.4,0.0,145.1],["orderDate",389.8,119.6,50.3,56.3],["noticeDate",249.1,247.9,41.9,56.3],["noticeDate",335.7,281.0,86.2,67.9],["tick:1",94.9,534.5,0.0,0.0],["tick:2",94.9,553.7,0.0,0.0],["tick:3",94.9,572.8,0.0,0.0],["tick:4",94.9,591.9,0.0,0.0],["tick:5",94.9,610.9,0.0,0.0]]]},"f7-death":{"file":"forms/2026/f7-death.pdf","pages":[[["applicant",215.6,114.9,0.0,144.6],["refId",231.3,133.6,140.3,136.9],["delPart",333.3,178.4,0.0,42.2],["delSerial",451.9,178.4,0.0,42.2],["delName",192.5,194.6,0.0,191.5],["delRelation",447.6,194.6,0.0,65.9],["delMandal",129.7,210.9,0.0,51.0],["delVillage",223.0,210.9,0.0,95.8],["deathDate",433.2,210.9,0.0,57.1],["delPart",228.7,275.9,0.0,27.5],["delSerial",332.5,275.9,0.0,46.7],["applicant",139.8,363.5,0.0,110.7],["relative",309.9,363.5,0.0,129.9],["house",117.8,379.8,0.0,68.1],["aVillage",216.7,379.8,0.0,78.6],["aMandal",331.5,379.8,0.0,65.8],["applicant",215.6,514.0,0.0,144.6],["refId",235.6,532.8,140.2,136.7],["delPart",348.0,579.0,0.0,42.2],["delSerial",470.9,579.0,0.0,42.3],["delName",250.2,595.3,0.0,191.6],["delRelation",86.7,611.5,0.0,63.7],["delMandal",202.0,611.5,0.0,51.0],["delVillage",301.7,611.5,0.0,95.6],["deathDate",86.7,627.7,0.0,57.0],["delPart",348.9,676.6,0.0,27.4],["delSerial",445.6,676.6,0.0,46.6],["applicant",139.8,799.2,0.0,110.7],["relative",305.0,799.2,0.0,129.9],["house",117.8,815.4,0.0,68.1],["aVillage",216.7,815.4,0.0,78.6],["aMandal",331.5,815.4,0.0,65.8],["orderDate",411.2,80.0,36.5,49.5],["noticeDate",427.1,114.9,40.8,49.5],["orderDate",411.2,474.2,36.5,49.5],["noticeDate",427.1,514.0,40.8,49.5]]]},"f7-migration":{"file":"forms/2026/f7-migration.pdf","pages":[[["delName",203.2,115.0,0.0,145.2],["refId",223.4,133.8,140.7,137.3],["delPart",331.7,192.4,0.0,25.3],["delSerial",432.1,192.4,0.0,33.8],["delName",155.2,208.8,0.0,288.8],["delMandal",73.8,225.1,0.0,98.2],["delVillage",212.1,225.1,0.0,96.1],["delPart",308.0,274.1,0.0,27.6],["delSerial",408.0,274.1,0.0,46.9],["delName",127.1,356.1,0.0,111.1],["delRelName",297.9,356.1,0.0,130.4],["delHouse",105.0,379.3,0.0,68.4],["delVillage",204.3,379.3,0.0,78.9],["delMandal",319.6,379.3,0.0,115.4],["delName",203.2,501.2,0.0,145.2],["refId",221.2,520.1,140.8,137.4],["delPart",331.7,583.0,0.0,25.3],["delSerial",432.1,583.0,0.0,33.8],["delName",129.8,599.4,0.0,288.9],["delMandal",462.1,599.4,0.0,70.4],["delVillage",108.0,615.7,0.0,96.2],["delPart",210.5,664.8,0.0,27.6],["delSerial",311.1,664.8,0.0,46.9],["delName",127.1,791.3,0.0,111.1],["delRelName",297.9,791.3,0.0,130.4],["delHouse",105.0,814.5,0.0,68.4],["delVillage",204.3,814.5,0.0,78.9],["delMandal",319.6,814.5,0.0,117.6],["orderDate",425.5,79.9,36.6,49.7],["noticeDate",415.6,115.0,40.9,49.7],["orderDate",461.4,466.2,36.7,49.7],["noticeDate",415.6,501.2,40.9,49.7]]]},"f7-double":{"file":"forms/2026/f7-double.pdf","pages":[[["delName",208.9,121.2,0.0,147.0],["refId",224.8,140.3,142.9,139.2],["delPart",335.3,181.4,0.0,25.4],["delSerial",441.2,181.4,0.0,34.1],["delName",185.7,200.5,0.0,275.4],["delMandal",77.4,219.6,0.0,103.9],["delVillage",219.3,219.6,0.0,97.5],["delPart",443.4,276.8,0.0,27.9],["delSerial",96.7,295.9,0.0,47.3],["delName",131.6,358.2,0.0,112.5],["delRelName",304.5,358.2,0.0,132.2],["delHouse",109.0,377.2,0.0,69.2],["delVillage",212.0,377.2,0.0,80.0],["delMandal",329.1,377.2,0.0,66.8],["orderDate",471.1,85.4,37.2,53.7],["noticeDate",424.6,121.2,41.5,53.7],["delName",208.9,505.7,0.0,147.0],["refId",224.8,524.8,142.9,139.2],["delPart",335.3,565.9,0.0,25.4],["delSerial",441.2,565.9,0.0,34.1],["delName",185.7,585.0,0.0,275.4],["delMandal",77.4,604.1,0.0,103.9],["delVillage",219.3,604.1,0.0,97.5],["delPart",443.4,661.3,0.0,27.9],["delSerial",96.7,680.4,0.0,47.3],["orderDate",471.1,470.0,37.2,53.7],["noticeDate",424.6,505.7,41.5,53.7],["delName",131.6,796.8,0.0,112.5],["delRelName",304.5,796.8,0.0,132.2],["delHouse",109.0,815.8,0.0,69.2],["delVillage",212.0,815.8,0.0,80.0],["delMandal",329.1,815.8,0.0,66.8]]]},"f7-reject":{"file":"forms/2026/f7-reject.pdf","pages":[[["applicant",249.3,151.7,0.0,141.4],["aMandal",125.9,199.8,0.0,89.8],["aVillage",270.1,199.8,0.0,121.9],["house",447.9,199.8,0.0,78.2],["applicant",207.0,218.6,0.0,204.3],["delPart",330.9,237.4,0.0,53.9],["delName",164.8,256.1,0.0,168.1],["delRelName",384.7,256.1,0.0,123.7],["hearDate",419.0,331.0,0.0,65.1],["rejOther",169.0,477.7,0.0,177.2],["delName",114.1,552.6,0.0,123.4],["delRelName",288.2,552.6,0.0,133.7],["delPart",225.7,569.6,0.0,52.4],["delSerial",359.1,569.6,0.0,52.4],["applicant",126.2,710.8,0.0,149.7],["-",123.8,729.4,0.0,108.6],["orderDate",444.3,98.5,73.3,56.4],["appDate",474.7,151.7,59.2,56.4],["tick:1",509.0,418.9,0.0,0.0],["tick:2",509.9,434.3,0.0,0.0],["tick:3",509.0,449.6,0.0,0.0],["tick:4",509.0,464.9,0.0,0.0],["tick:5",507.0,478.9,0.0,0.0]]]},"f8-reject":{"file":"forms/2026/f8-reject.pdf","pages":[[["refId",163.5,73.9,0.0,155.8],["applicant",136.9,103.5,0.0,148.8],["aVillage",145.8,147.3,0.0,126.1],["house",327.4,147.3,0.0,62.7],["applicant",101.2,159.3,0.0,148.8],["partNo",513.1,159.3,0.0,21.9],["serial",149.9,170.5,0.0,21.9],["-",129.1,203.4,0.0,148.8],["rejOther",169.8,287.1,0.0,232.6],["applicant",140.6,418.3,0.0,112.9],["-",140.7,431.4,0.0,116.3],["orderDate",469.7,73.9,42.1,57.9],["tick:1",456.1,235.3,0.0,0.0],["tick:2",480.5,245.6,0.0,0.0],["tick:3",480.5,256.0,0.0,0.0],["tick:4",444.5,266.3,0.0,0.0],["tick:5",480.5,276.7,0.0,0.0],["tick:6",449.1,287.1,0.0,0.0]]]},"form12":{"file":"forms/2026/form12.pdf","pages":[[["refId",131.8,125.9,0.0,78.1],["hearDate",85.3,162.5,0.0,67.3],["hearTime",174.4,162.5,0.0,48.4],["hearPlace",270.0,162.5,0.0,134.9],["applicant",117.8,241.5,0.0,191.6],["address",54.5,258.8,0.0,321.0],["refId",131.8,361.2,0.0,78.1],["hearDate",85.3,397.8,0.0,67.3],["hearTime",174.4,397.8,0.0,48.4],["hearPlace",270.0,397.8,0.0,134.9],["applicant",117.8,476.8,0.0,191.6],["address",54.5,494.1,0.0,321.0],["applicant",54.5,594.9,0.0,213.2],["noticeDate",345.5,594.9,0.0,61.9],["place",86.0,203.0,0.0,116.7],["noticeDate",78.6,218.3,0.0,116.7],["place",86.0,438.3,0.0,116.7],["noticeDate",78.6,453.6,0.0,116.7],["noticeDate",78.6,575.7,0.0,116.7],["place",83.3,637.3,0.0,116.7],["noticeDate",78.6,661.5,0.0,116.7]]],"sig":[{"page":0,"x":377.4,"y":636.5,"w":85.6,"h":17.5}],"appSig":[{"page":0,"x":377.4,"y":550.6,"w":85.6,"h":17.5}]},"form15":{"file":"forms/2026/form15.pdf","pages":[[["refId",130.5,116.9,0.0,94.3],["partNo",240.1,134.7,0.0,43.0],["serial",346.0,134.7,0.0,48.4],["hearDate",398.6,151.3,0.0,59.2],["hearTime",508.8,151.3,0.0,43.0],["hearPlace",80.7,167.7,0.0,178.1],["nameAddr",107.3,242.8,0.0,389.1],["refId",130.5,338.7,0.0,94.3],["partNo",248.9,356.5,0.0,43.0],["serial",365.0,356.5,0.0,48.4],["hearDate",500.6,373.2,0.0,51.1],["hearTime",60.1,389.5,0.0,37.6],["hearPlace",142.2,389.5,0.0,178.1],["nameAddr",107.3,464.6,0.0,389.1],["applicant",44.0,562.5,0.0,315.8],["noticeDate",437.6,562.5,0.0,64.6],["place",70.4,206.2,0.0,116.7],["noticeDate",63.0,221.6,0.0,116.7],["place",70.4,428.0,0.0,116.7],["noticeDate",63.0,443.4,0.0,116.7],["noticeDate",63.0,543.2,0.0,116.7],["place",67.7,601.0,0.0,116.7],["noticeDate",63.0,624.8,0.0,116.7]]],"sig":[{"page":0,"x":400.5,"y":599.8,"w":85.6,"h":17.5}],"appSig":[{"page":0,"x":407.4,"y":518.2,"w":85.6,"h":17.5}]},"form13":{"file":"forms/2026/form13.pdf","pages":[[["refId",151.7,105.8,0.0,167.6],["delName",168.7,123.8,0.0,215.2],["hearDate",195.9,141.8,0.0,68.6],["hearTime",285.4,141.8,0.0,40.3],["hearPlace",366.5,141.8,0.0,80.8],["place",123.3,177.8,0.0,81.6],["noticeDate",120.8,195.7,0.0,83.6],["applicant",112.5,213.8,0.0,122.8],["address",111.3,231.7,0.0,232.0],["refId",151.7,379.6,0.0,167.6],["delName",169.0,397.6,0.0,215.2],["hearDate",236.8,415.5,0.0,87.3],["hearTime",373.8,415.5,0.0,109.8],["hearPlace",104.0,433.6,0.0,125.4],["place",123.3,469.6,0.0,81.6],["noticeDate",120.8,487.5,0.0,83.6],["applicant",112.5,505.4,0.0,122.8],["address",111.3,523.5,0.0,232.0],["applicant",257.2,711.8,0.0,189.5],["noticeDate",73.1,735.6,0.0,60.9],["noticeDate",90.1,664.3,0.0,103.1],["place",94.9,783.1,0.0,103.1],["noticeDate",90.1,806.9,0.0,103.1]]],"sig":[{"page":0,"x":391.0,"y":778.7,"w":75.6,"h":20.6}],"appSig":[{"page":0,"x":410.7,"y":636.1,"w":75.6,"h":20.6}]},"form14":{"file":"forms/2026/form14.pdf","pages":[[["refId",150.5,84.7,0.0,147.6],["delPart",269.3,106.3,0.0,31.8],["delSerial",365.0,106.3,0.0,33.9],["applicant",199.6,124.7,0.0,184.1],["hearDate",111.1,143.2,0.0,51.2],["hearTime",185.2,143.2,0.0,39.7],["hearPlace",267.7,143.2,0.0,172.5],["delName",140.9,288.6,0.0,130.0],["delAddr",79.3,307.2,0.0,291.2],["refId",150.5,397.3,0.0,147.6],["delPart",269.4,426.5,0.0,31.8],["delSerial",365.1,426.5,0.0,33.9],["applicant",154.5,445.1,0.0,184.0],["hearDate",466.4,445.1,0.0,51.3],["hearTime",79.3,463.5,0.0,31.9],["hearPlace",174.8,463.5,0.0,132.0],["delName",140.9,608.9,0.0,130.0],["delAddr",79.3,627.4,0.0,291.2],["delName",339.1,745.6,0.0,159.9],["noticeDate",127.8,761.7,0.0,62.8],["ground1",87.2,198.6,0.0,388.3],["ground2",89.9,217.2,0.0,388.3],["ground3",89.5,235.6,0.0,388.3],["ground1",87.2,519.0,0.0,388.3],["ground2",89.9,537.4,0.0,388.3],["ground3",89.5,555.9,0.0,388.3],["place",104.2,254.1,0.0,105.9],["noticeDate",96.8,272.5,0.0,105.9],["place",104.2,574.4,0.0,105.9],["noticeDate",96.8,592.9,0.0,105.9],["place",101.8,699.4,0.0,105.9],["noticeDate",96.8,722.5,0.0,105.9],["place",101.8,784.9,0.0,105.9],["noticeDate",96.8,808.0,0.0,105.9]]],"sig":[{"page":0,"x":406.0,"y":779.0,"w":77.7,"h":21.2}]},"panchanama":{"file":"forms/2026/panchanama.pdf","pages":[[["panchDate",144.0,104.5,0.0,74.0],["delMandal",331.7,132.6,0.0,112.4],["delVillage",93.0,160.6,0.0,182.5],["delName",100.2,188.6,0.0,329.7],["delRelName",93.0,216.8,0.0,259.2],["delAge",302.7,244.8,0.0,74.0],["delPart",200.0,272.9,0.0,74.0],["delSerial",370.3,272.9,0.0,48.3],["panch1",105.5,632.3,0.0,160.5],["panch2",105.5,647.3,0.0,160.5],["panch3",105.5,662.5,0.0,160.5],["panch4",105.5,677.8,0.0,160.5],["panch5",105.5,692.9,0.0,160.5],["deathDate",164.4,300.9,0.0,43.2]]],"sig":[{"page":0,"x":215.9,"y":696.6,"w":87.5,"h":21.4}],"optional":"panch"}};
+const FORM_TEMPLATES = {
+  f6a: { title: "Form 6 approval order, Form 12 notice & 21+ declaration", parts: [FORM_PARTS["f6-approve"]] },
+  f6r: { title: "Form 6 rejection order & Form 12 notice", parts: [FORM_PARTS["f6-reject"], FORM_PARTS["form12"]] },
+  f7d: { title: "Form 7 (death) order, Form 13 & 14 notices, Panchanama", parts: [FORM_PARTS["f7-death"], FORM_PARTS["form13"], FORM_PARTS["form14"], FORM_PARTS["panchanama"]] },
+  f7x: { title: "Form 7 (double entry) order, Form 13 & 14 notices", parts: [FORM_PARTS["f7-double"], FORM_PARTS["form13"], FORM_PARTS["form14"]] },
+  f7m: { title: "Form 7 (migration) order, Form 13 & 14 notices", parts: [FORM_PARTS["f7-migration"], FORM_PARTS["form13"], FORM_PARTS["form14"]] },
+  f7r: { title: "Form 7 rejection order, Form 13 & 14 notices", parts: [FORM_PARTS["f7-reject"], FORM_PARTS["form13"], FORM_PARTS["form14"]] },
+  f8c: { title: "Form 8 (correction) order & Form 15 notice", parts: [FORM_PARTS["f8-correction"]] },
+  f8s: { title: "Form 8 (shifting) order & Form 12 notice", parts: [FORM_PARTS["f8-shifting"]] },
+  f8r: { title: "Form 8 rejection order & Form 15 notice", parts: [FORM_PARTS["f8-reject"], FORM_PARTS["form15"]] },
+  f8rs: { title: "Form 8 rejection order & Form 12 notice", parts: [FORM_PARTS["f8-reject"], FORM_PARTS["form12"]] }
+};
 const APP_KINDS = [
   ["f6", "Form 6 · New voter", [["approve", "Approve (inclusion order)"], ["reject", "Reject (rejection order)"]]],
-  ["f7", "Form 7 · Deletion", [["death", "Death"], ["double", "Double entry"], ["migration", "Migration (not residing)"]]],
-  ["f8", "Form 8 · Correction / shifting", [["correction", "Correction of entries"], ["shifting", "Shifting of residence"], ["replacement", "Replacement EPIC"], ["pwd", "Marking as PwD"]]]
+  ["f7", "Form 7 · Deletion", [["death", "Death"], ["double", "Double entry"], ["migration", "Migration (not residing)"], ["reject", "Reject (rejection order)"]]],
+  ["f8", "Form 8 · Correction / shifting", [["correction", "Correction of entries"], ["shifting", "Shifting of residence"], ["replacement", "Replacement EPIC"], ["pwd", "Marking as PwD"], ["reject", "Reject (rejection order)"]]]
 ];
 const F8_REQ = { correction: "Correction of entries", shifting: "Shifting of residence", replacement: "Replacement EPIC", pwd: "Marking as PwD" };
+const outOf = (a) => (a.type === "f7" ? a.f7out : a.type === "f8" ? a.f8out : a.f6out) || "approve";
 function kindOf(a) {
+  if (outOf(a) === "reject") return "reject";
   return a.type === "f6" ? a.f6out || "approve" : a.type === "f7" ? f7why(a) : { "Correction of entries": "correction", "Shifting of residence": "shifting", "Replacement EPIC": "replacement", "Marking as PwD": "pwd" }[a.req || "Correction of entries"];
 }
 function kindLabel(a) {
@@ -2902,6 +2919,10 @@ function kindLabel(a) {
 }
 const F7_WHY = [["death", "Death"], ["double", "Double entry (enrolled twice)"], ["migration", "Migration (not residing)"]];
 const F6_REJ = [["1", "Under 18 years of age"], ["2", "Not ordinarily resident here"], ["3", "Already enrolled in a part (give part & serial)"], ["4", "Enrolled in another constituency"], ["5", "Other reasons"]];
+const F7_REJ = [["1", "Voter is an ordinary resident of the village / town"], ["2", "Objector's signature on Form 7 not proved correct at the hearing"], ["3", "Part and serial number in Form 7 are not correct"], ["4", "Applied by mistake"], ["5", "Other reasons"]];
+const F8_REJ = [["1", "No document attached for residence / age"], ["2", "Proper documents for the correction not submitted"], ["3", "Applicant's signature found not correct at the hearing"], ["4", "Documents submitted are not correct"], ["5", "Applied by mistake"], ["6", "Other reasons"]];
+const REJ = { f6: F6_REJ, f7: F7_REJ, f8: F8_REJ };
+const rejOf = (a) => REJ[a.type].some((r) => r[0] === String(a.rejReason)) ? String(a.rejReason) : "1";
 function f7why(a) {
   if (a.f7why) return a.f7why;
   const r = String(a.reason || "").toLowerCase();
@@ -2912,6 +2933,8 @@ function f8kind(a) {
 }
 function tmplKey(a) {
   if (a.type === "f6") return a.f6out === "reject" ? "f6r" : "f6a";
+  if (a.type === "f7" && outOf(a) === "reject") return "f7r";
+  if (a.type === "f8" && outOf(a) === "reject") return f8kind(a) === "shifting" ? "f8rs" : "f8r";
   if (a.type === "f7") return { death: "f7d", double: "f7x", migration: "f7m" }[f7why(a)];
   if (a.type === "f8") return { correction: "f8c", shifting: "f8s" }[f8kind(a)] || null;
   return null;
@@ -2935,7 +2958,7 @@ const latin = (s) => {
 function formValues(a) {
   const town = a.town || state.meta.acName || "", m = state.meta, up = (x) => latin(x || "").toUpperCase(), fd = m.formDefaults || {};
   const mandal = up(a.mandal || fd.mandal || m.acName || ""), D = a.del || {}, why = f7why(a);
-  const yr = String((a.orderDate || (/* @__PURE__ */ new Date()).toISOString()).slice(0, 4));
+  const rej = outOf(a) === "reject" ? rejOf(a) : "";
   const v = {
     applicant: up(a.name),
     relative: up(a.relName),
@@ -2956,14 +2979,13 @@ function formValues(a) {
     serial: a.serialNo || "",
     epic: a.voterEpic || "",
     // Form 6 rejection order
-    rcLine: (a.rcNo ? a.rcNo : "      ") + "/" + yr + "/Elections",
     mandal,
     village: up(a.village || fd.village || town),
     bloName: up(m.blo || ""),
-    rejReason: a.f6out === "reject" ? String(a.rejReason || "") : "",
-    rejPart: a.rejReason === "3" ? [a.rejPart && "PART " + a.rejPart, a.rejSl && "SL " + a.rejSl].filter(Boolean).join("  ") : "",
-    rejAc: a.rejReason === "4" ? up(a.rejAc) : "",
-    rejOther: a.rejReason === "5" ? up(a.rejOther) : "",
+    rejReason: rej,
+    rejPart: a.type === "f6" && rej === "3" ? [a.rejPart && "PART " + a.rejPart, a.rejSl && "SL " + a.rejSl].filter(Boolean).join("  ") : "",
+    rejAc: a.type === "f6" && rej === "4" ? up(a.rejAc) : "",
+    rejOther: rej && rej === REJ[a.type][REJ[a.type].length - 1][0] ? up(a.rejOther) : "",
     // Form 7: the person to be deleted
     delName: up(D.name),
     delRelName: up(D.relName),
@@ -2987,6 +3009,7 @@ function formValues(a) {
     panch2: up((a.panch || [])[1]),
     panch3: up((a.panch || [])[2]),
     panch4: up((a.panch || [])[3]),
+    panch5: up((a.panch || [])[4]),
     nameAddr: [up(a.name), [a.house, latin(a.area), latin(town)].filter(Boolean).join(", ")].filter(Boolean).join(", ")
   };
   return v;
@@ -3035,20 +3058,17 @@ async function drawSigBox(doc, page, png, b) {
   page.drawImage(img, { x: b.x + (b.w - w) / 2, y: H - (b.y + b.h) + (b.h - h) / 2, width: w, height: h });
 }
 const COPY_KINDS = [["office", "కార్యాలయ ప్రతి", "Office copy"], ["orig", "అసలు ప్రతి", "Applicant copy"], ["rcpt", "రసీదు", "Receipt"]];
-const COPY_SECS = { "f6-approve.pdf": { "0": [["office", 0, 420, 53, 420], ["orig", 420, 842, 420, 793]], "1": [["orig", 0, 308, 66, 306], ["office", 308, 574, 320, 568], ["rcpt", 574, 842, 574, 740]] }, "f6-reject.pdf": { "0": [["office", 0, 842, 54, 748]], "1": [["orig", 0, 842, 54, 797]], "2": [["orig", 0, 308, 66, 306], ["office", 308, 574, 320, 568], ["rcpt", 574, 842, 574, 740]] }, "f7-death.pdf": { "0": [["office", 0, 392, 49, 394], ["orig", 392, 842, 392, 772]], "1": [["orig", 0, 288, 52, 282], ["office", 288, 547, 296, 542], ["rcpt", 547, 842, 555, 776]], "2": [["orig", 0, 315, 52, 319], ["office", 315, 593, 322, 597], ["rcpt", 593, 842, 594, 758]] }, "f7-double.pdf": { "0": [["office", 0, 395, 59, 396], ["orig", 395, 842, 395, 777]], "1": [["orig", 0, 288, 52, 282], ["office", 288, 547, 296, 542], ["rcpt", 547, 842, 555, 776]], "2": [["orig", 0, 315, 52, 319], ["office", 315, 593, 322, 597], ["rcpt", 593, 842, 594, 758]] }, "f7-migration.pdf": { "0": [["office", 0, 397, 53, 397], ["orig", 397, 842, 397, 782]], "1": [["orig", 0, 288, 52, 282], ["office", 288, 547, 296, 542], ["rcpt", 547, 842, 555, 776]], "2": [["orig", 0, 315, 52, 319], ["office", 315, 593, 322, 597], ["rcpt", 593, 842, 594, 758]] }, "f8-correction.pdf": { "0": [["office", 0, 420, 37, 421], ["orig", 420, 842, 420, 809]], "1": [["orig", 0, 320, 52, 303], ["office", 320, 571, 320, 565], ["rcpt", 571, 842, 575, 748]] }, "f8-shifting.pdf": { "0": [["office", 0, 420, 53, 421], ["orig", 420, 842, 420, 793]], "1": [["orig", 0, 308, 66, 306], ["office", 308, 574, 320, 568], ["rcpt", 574, 842, 574, 740]] }, "f12-shifting.pdf": { "0": [["orig", 0, 307, 21, 308], ["office", 307, 590, 307, 594], ["rcpt", 590, 842, 590, 780]] } };
+const COPY_SECS = {"f6-approve.pdf":{"0":[["office",0,0,15.0,457.0],["office",0,0,476.5,680.1],["rcpt",0,0,695.4,826.9]],"1":[["orig",0,0,31.7,576.4],["orig",0,0,590.0,810.2]]},"f8-shifting.pdf":{"0":[["office",0,0,40.0,406.7],["office",0,0,417.0,635.3],["rcpt",0,0,646.0,775.3]],"1":[["orig",0,0,35,463.0],["orig",0,0,476.5,696.7]]},"f8-correction.pdf":{"0":[["office",0,0,40.0,411.6],["office",0,0,426.2,641.1],["rcpt",0,0,650.8,792.9]],"1":[["orig",0,0,35,412.4],["orig",0,0,425.9,634.5]]},"f6-reject.pdf":{"0":[["office",0,0,40.0,757.8]],"1":[["orig",0,0,35,746.8]]},"f7-death.pdf":{"0":[["office",0,0,15.0,388.5],["orig",0,0,396.2,826.9]]},"f7-migration.pdf":{"0":[["office",0,0,15.0,388.4],["orig",0,0,403.0,826.9]]},"f7-double.pdf":{"0":[["office",0,0,17,389.9],["orig",0,0,402.9,824.9]]},"f7-reject.pdf":{"0":[["all",0,0,40.0,759.8]]},"f8-reject.pdf":{"0":[["all",0,0,40.0,479.5]]},"form12.pdf":{"0":[["orig",0,0,40.0,278.3],["office",0,0,291.0,506.9],["rcpt",0,0,523.4,677.1]]},"form15.pdf":{"0":[["orig",0,0,40.0,261.8],["office",0,0,271.0,481.6],["rcpt",0,0,492.3,644.0]]},"form13.pdf":{"0":[["orig",0,0,15.0,268.4],["office",0,0,289.1,558.0],["rcpt",0,0,580.3,826.9]]},"form14.pdf":{"0":[["orig",0,0,15.0,310.6],["office",0,0,329.2,631.0],["rcpt",0,0,639.8,826.9]]}};
+const RC_DEF = "148/2026";
+const RC_SPOTS = {"f6-approve.pdf":[[0,113.8,82.7,49.6,8.46,"/Elec"],[1,87.5,104.7,56.8,9.67,"/Elec"]],"f8-shifting.pdf":[[0,106.8,110.6,53.6,9.09,"/Elec"],[1,107.3,104.0,53.4,9.06,"/Elec"]],"f8-correction.pdf":[[0,100.8,110.1,53.4,9.09,"/Elec"],[1,101.4,104.0,53.2,9.06,"/Elec"]],"f6-reject.pdf":[[0,130.7,128.9,79.0,10.07,"/Elections"],[1,131.1,119.6,78.7,10.05,"/Elections"]],"f7-death.pdf":[[0,124.8,80.0,49.9,8.5,"/Elec"],[0,124.8,474.2,49.9,8.5,"/Elec"]],"f7-migration.pdf":[[0,112.1,79.9,50.1,8.54,"/Elec"],[0,112.1,466.2,50.1,8.54,"/Elec"]],"f7-double.pdf":[[0,116.0,85.4,51.0,8.65,"/Elec"],[0,116.0,470.0,51.0,8.65,"/Elec"]]};
+const rcOf = () => latin(state && state.meta && state.meta.rcNo || "") || RC_DEF;
 const copiesOf = (a) => Object.assign({ office: true, orig: true, rcpt: true }, a.copies || {});
-const ERO_DEF = { name: "A.B.V.S.B. శ్రీనివాస్", qual: "B.Tech., L.L.M." };
-const ERO_SPOTS = {
-  "f6-approve.pdf": [[0, "hdr", 242.5, 94.5, 151, 9.5], [0, "hdr", 241, 452, 151, 9.5], [0, "sig", 374, 685, 60.5, 7.5]],
-  "f6-reject.pdf": [[0, "hdr", 239.5, 107, 181, 11.5], [1, "hdr", 239.5, 107, 181, 11.5]],
-  "f7-death.pdf": [[0, "hdr", 238, 89, 151, 9.5], [0, "hdr", 238, 427, 151, 9.5], [0, "sig", 402, 658.5, 48.5, 6]],
-  "f7-double.pdf": [[0, "hdr", 241, 103, 151, 9.5], [0, "hdr", 241, 436, 151, 9.5], [0, "sig", 389.5, 663, 54.5, 7]],
-  "f7-migration.pdf": [[0, "hdr", 240.5, 93, 151, 9.5], [0, "hdr", 239, 434.5, 151, 9.5], [0, "sig", 387, 658.5, 54.5, 7]],
-  "f8-correction.pdf": [[0, "hdr", 242.5, 78.5, 151, 9.5], [0, "hdr", 241, 452, 151, 9.5]],
-  "f8-shifting.pdf": [[0, "hdr", 242.5, 94.5, 151, 9.5], [0, "hdr", 241, 451.5, 151, 9.5], [0, "sig", 374, 685, 60.5, 7.5]]
-};
+const ERO_DEF = { name: "శ్రీమతి ఫర్హీన్ జాహిద్", qual: "I.A.S." };
+const ERO_OLD = "A.B.V.S.B. శ్రీనివాస్";
+const ERO_SPOTS = {"f6-approve.pdf":[[0,"hdr",272.4,65.3,107.8,10.19],[1,"hdr",268.8,84.8,123.3,11.65],[1,"sig",416.9,442.4,49.0,9.67]],"f8-shifting.pdf":[[0,"hdr",270.1,91.7,116.2,10.95],[1,"hdr",270.2,85.1,115.8,10.92],[1,"sig",429.1,338.7,45.5,8.99]],"f8-correction.pdf":[[0,"hdr",261.8,91.3,116.2,10.95],[1,"hdr",261.9,85.2,115.8,10.92]],"f6-reject.pdf":[[0,"hdr",278.3,109.1,116.2,10.95],[1,"hdr",278.3,99.8,115.8,10.92]],"f7-death.pdf":[[0,"hdr",269.2,62.4,108.4,10.24],[0,"hdr",269.2,441.9,108.4,10.24],[0,"sig",426.9,709.1,43.1,8.5]],"f7-migration.pdf":[[0,"hdr",272.2,62.3,108.8,10.28],[0,"hdr",272.2,448.5,108.8,10.28],[0,"sig",415.0,697.3,43.4,8.54]],"f7-double.pdf":[[0,"hdr",269.5,67.7,110.5,10.42],[0,"hdr",269.5,452.2,110.5,10.42],[0,"sig",446.6,702.6,46.7,9.22]],"f7-reject.pdf":[[0,"hdr",272.9,82.2,104.4,10.07]],"f8-reject.pdf":[[0,"hdr",271.5,61.3,122.8,11.99]]};
 const eroOf = () => {
   const m = state && state.meta || {};
+  if ((m.eroName || "").trim() === ERO_OLD) return { name: ERO_DEF.name, qual: ERO_DEF.qual };
   return { name: (m.eroName || "").trim() || ERO_DEF.name, qual: m.eroQual != null ? String(m.eroQual).trim() : ERO_DEF.qual };
 };
 const eroChanged = () => {
@@ -3072,21 +3092,46 @@ async function drawEro(src, pages, file) {
   const spots = ERO_SPOTS[String(file).split("/").pop()];
   if (!spots || !eroChanged()) return;
   const e = eroOf(), white = PDFLib.rgb(1, 1, 1), cache = {};
-  for (const [pi, kind, x0, y, w0, h] of spots) {
+  for (const [pi, kind, x, y, w, fs] of spots) {
     const pg = pages[pi];
     if (!pg) continue;
     const H = pg.getHeight();
-    const sh = kind === "hdr" ? h * 1.1 : 0, x = x0 + sh, w = w0 - sh;
-    const text = kind === "hdr" ? e.name + (e.qual ? ", " + e.qual + "," : ",") : e.name + ",";
-    const size = h * (kind === "hdr" ? 1.05 : 1.15), key = kind + size;
+    const text = kind === "hdr" ? e.name + (e.qual ? ", " + e.qual + "," : ",") : e.name.replace(/^(శ్రీమతి|శ్రీ|Smt\.?|Sri\.?)\s+/i, "") + ",";
+    const key = kind + fs;
     if (!cache[key]) {
-      const t = textPng(text, kind === "hdr", size);
+      const t = textPng(text, kind === "hdr", fs);
       cache[key] = { img: await src.embedPng(t.png), w: t.w, h: t.h };
     }
-    const im = cache[key], mid = H - (y + h / 2);
-    pg.drawRectangle({ x: x - 1.5, y: H - (y + h + 2), width: w + 3, height: h + 4, color: white });
-    pg.drawImage(im.img, { x: x - 0.5, y: mid - im.h / 2, width: im.w, height: im.h });
+    const im = cache[key], room = Math.max(w, 560 - x), k = Math.min(1, room / im.w), mid = H - (y - fs * 0.33);
+    pg.drawRectangle({ x: x - 1, y: H - (y + fs * 0.42), width: w + 3, height: fs * 1.4, color: white });
+    pg.drawImage(im.img, { x: x - 0.5, y: mid - im.h * k / 2, width: im.w * k, height: im.h * k });
   }
+}
+async function drawRc(src, pages, file) {
+  const spots = RC_SPOTS[String(file).split("/").pop()], rc = rcOf();
+  if (!spots || rc === RC_DEF) return;
+  const f = await src.embedFont(PDFLib.StandardFonts.TimesRoman);
+  for (const [pi, x, y, w, fs, tail] of spots) {
+    const pg = pages[pi], H = pg.getHeight();
+    pg.drawRectangle({ x: x - 0.5, y: H - (y + fs * 0.32), width: w + 2, height: fs * 1.25, color: PDFLib.rgb(1, 1, 1) });
+    pg.drawText(rc + tail, { x, y: H - y, size: fs, font: f, color: PDFLib.rgb(0, 0, 0) });
+  }
+}
+const PAPERS = { A4: [595.28, 841.89, "A4 (210 × 297 mm)"], Legal: [612, 1008, "Legal (8.5 × 14 in)"], Letter: [612, 792, "Letter (8.5 × 11 in)"] };
+const paperKey = () => {
+  const k = lsGet("blofm:paper");
+  return PAPERS[k] ? k : "A4";
+};
+async function fitPaper(doc, key) {
+  const [PW, PH] = PAPERS[key];
+  if (doc.getPages().every((p) => Math.abs(p.getWidth() - PW) < 1 && Math.abs(p.getHeight() - PH) < 1)) return doc;
+  const out = await PDFLib.PDFDocument.create(), src = await PDFLib.PDFDocument.load(await doc.save());
+  for (const p of src.getPages()) if (!p.node.Contents()) p.drawText("");
+  for (const ep of await out.embedPages(src.getPages())) {
+    const pg = out.addPage([PW, PH]), k = Math.min(PW / ep.width, PH / ep.height);
+    pg.drawPage(ep, { x: (PW - ep.width * k) / 2, y: (PH - ep.height * k) / 2, width: ep.width * k, height: ep.height * k });
+  }
+  return out;
 }
 async function buildFormPdf(a) {
   const T = tmplOf(a);
@@ -3126,18 +3171,27 @@ async function buildFormPdf(a) {
           }
           continue;
         }
-        if (cover) pg.drawRectangle({ x: x - 1, y: yb - 2.5, width: cover, height: 11, color: white });
         const text = vals[k];
         if (!text) continue;
+        if (cover) pg.drawRectangle({ x: x - 1, y: yb - 2.5, width: cover, height: 11, color: white });
         let size = 9.5;
         const mw = maxw || FORM_MAXW[k];
-        while (mw && f.widthOfTextAtSize(text, size) > mw && size > 6) size -= 0.25;
-        pg.drawText(text, { x, y: yb, size, font: f, color: ink });
+        while (mw && f.widthOfTextAtSize(text, size) > mw && size > 7) size -= 0.25;
+        // still too long: narrow the letters so the text stays inside its own blank
+        while (mw && f.widthOfTextAtSize(text, size) * 0.68 > mw && size > 5) size -= 0.25;
+        const sx = mw ? Math.min(1, mw / f.widthOfTextAtSize(text, size)) : 1;
+        if (sx < 1) {
+          pg.pushOperators(PDFLib.pushGraphicsState(), PDFLib.concatTransformationMatrix(sx, 0, 0, 1, x * (1 - sx), 0));
+          pg.drawText(text, { x, y: yb, size, font: f, color: ink });
+          pg.pushOperators(PDFLib.popGraphicsState());
+        } else pg.drawText(text, { x, y: yb, size, font: f, color: ink });
       }
     });
     try {
       await drawEro(src, pages, P.file);
+      await drawRc(src, pages, P.file);
     } catch (e) {
+      console.warn(e);
     }
     if (sig && sig.png && a.useSig === true) for (const b of P.sig || []) {
       try {
@@ -3168,7 +3222,7 @@ async function buildFormPdf(a) {
           const H = pg.getHeight(), W = pg.getWidth();
           let own = null;
           for (const [k, , , ct, cb] of secs) {
-            if (!cp[k]) continue;
+            if (k === "all" ? !(cp.office || cp.orig) : !cp[k]) continue;
             if (!own) [own] = await out.copyPages(src, [pi]);
             const h = cb - ct, emb = await out.embedPage(own, { left: 0, right: W, bottom: H - cb, top: H - ct });
             if (!pack.page || pack.y - h < 18) {
@@ -3188,7 +3242,7 @@ async function buildFormPdf(a) {
     }
     (await out.copyPages(src, keep)).forEach((pg) => out.addPage(pg));
   }
-  if (tmplKey(a) !== "f6r") await appendDecl(out, a, font);
+  if (outOf(a) !== "reject") await appendDecl(out, a, font);
   if (a.sample) {
     const wf = await out.embedFont(PDFLib.StandardFonts.HelveticaBold);
     for (const pg of out.getPages()) {
@@ -3196,7 +3250,7 @@ async function buildFormPdf(a) {
       pg.drawText("SAMPLE", { x: W * 0.18, y: H * 0.3, size: Math.min(W, H) * 0.2, font: wf, color: PDFLib.rgb(0.85, 0.1, 0.1), opacity: 0.16, rotate: PDFLib.degrees(40) });
     }
   }
-  const bytes = await out.save();
+  const bytes = await (await fitPaper(out, a.sample ? "A4" : paperKey())).save();
   const clean = (x) => String(x || "").trim().replace(/[^\w\-]+/g, "_").replace(/_+/g, "_").replace(/^_|_$/g, "");
   const name = [clean(a.name || vals.applicant) || "Applicant", clean(a.refNo || vals.refId)].filter(Boolean).join("_") + ".pdf";
   return { bytes, name };
@@ -3223,6 +3277,7 @@ function findInRoll(epic, serial) {
 }
 function rollAction(a) {
   if (a.type === "f6") return a.f6out === "reject" || a.addedVoterId ? null : "add";
+  if (outOf(a) === "reject") return null;
   if (a.type === "f7") return a.rollDone ? null : "remove";
   if (a.type === "f8") return a.rollDone ? null : f8kind(a) === "shifting" ? "add" : f8kind(a) === "correction" ? "update" : null;
   return null;
@@ -3368,6 +3423,13 @@ function printPages(ov, fname) {
     document.body.appendChild(pa);
   }
   pa.innerHTML = cs.map((c) => `<img src="${c.toDataURL("image/png")}" alt="">`).join("");
+  let ps = document.getElementById("pageSize");
+  if (!ps) {
+    ps = document.createElement("style");
+    ps.id = "pageSize";
+    document.head.appendChild(ps);
+  }
+  ps.textContent = `@page{size:${ov.dataset.paper === "Legal" ? "legal" : ov.dataset.paper === "Letter" ? "letter" : "A4"} portrait;margin:0}`;
   const t0 = document.title;
   if (fname) document.title = fname.replace(/\.pdf$/, "");
   addEventListener("afterprint", () => {
@@ -3394,6 +3456,7 @@ async function previewFormPdf(a) {
   ov.className = "pv-bg";
   ov.setAttribute("role", "dialog");
   ov.setAttribute("aria-label", "PDF preview");
+  ov.dataset.paper = a.sample ? "A4" : paperKey();
   ov.innerHTML = `<div class="pv-band"><div style="min-width:0"><div class="pv-k">Preview</div><div class="pv-n">${esc(built.name)}</div></div>
     <div class="row pv-act"><button class="btn" id="pvEd">${a.sample ? "✕ Close" : "✎ Edit"}</button><button class="btn" id="pvPr">🖨 Print</button><button class="btn primary" id="pvDl">⬇ Download</button></div></div>
     <div class="pv-pages" id="pvPages"><div class="muted small" style="padding:20px;text-align:center">Loading pages…</div></div>`;
@@ -5526,7 +5589,7 @@ function renderBackup(el) {
     { id: "part", icon: "🗳", color: "var(--info)", title: "My part details", sub: [m.ac && "AC " + esc(m.ac), m.part && "Part " + esc(m.part), m.blo && esc(m.blo)].filter(Boolean).join(" · ") || "Not filled yet" },
     { id: "sign", icon: "✍", color: "var(--accent)", title: "My signature", sub: sig ? "Saved · asked each time you download" : "Not added" },
     ...window._usage ? [{ id: "usage", icon: "📊", color: "var(--ok)", title: "Usage dashboard (only you)", sub: `${window._usage.phones_today} phones today · ${window._usage.pdfs_all} PDFs in all` }] : [],
-    { id: "ero", icon: "🏛", color: "var(--warn)", title: "Officer (ERO) name on forms", sub: esc(eroOf().name) + (eroChanged() ? " · changed" : " · as printed") },
+    { id: "ero", icon: "🏛", color: "var(--warn)", title: "ERO name & R.C. number", sub: esc(eroOf().name) + (eroChanged() ? " · changed" : " · as printed") },
     ...installCard() ? [{ id: "install", icon: "📲", color: "var(--info)", title: "Install on this phone", sub: "Open like a normal app" }] : []
   ];
   if (!sec) {
@@ -5558,6 +5621,7 @@ function renderBackup(el) {
     body = `<p class="muted small" style="margin:0">When the Electoral Registration Officer (ERO) changes, type the new name here. The app covers the old name on every order copy (the <b>ప్రస్తుతము :</b> line and the <b>సం/-</b> line) and prints the new one. The forms themselves stay the same — no need to upload them again.</p>
       <label class="f">ERO name (Telugu or English)<input id="eroN" value="${esc(e.name)}" placeholder="${esc(ERO_DEF.name)}"></label>
       <label class="f">Qualification<input id="eroQ" value="${esc(e.qual)}" placeholder="${esc(ERO_DEF.qual)}"></label>
+      <label class="f">R.C. number<input id="eroRc" value="${esc(rcOf())}" placeholder="${RC_DEF}"></label>
       <div class="note small" style="margin:0">Printed as: <b id="eroPv"></b></div>
       <div class="row"><button class="btn primary" id="eroSave">Save</button><button class="btn" id="eroReset">Back to the printed name</button></div>`;
   }
@@ -5594,21 +5658,24 @@ function renderBackup(el) {
   if (sec === "ero") {
     const pv = () => {
       const n = $("#eroN").value.trim() || ERO_DEF.name, q = $("#eroQ").value.trim();
-      $("#eroPv").textContent = "ప్రస్తుతము : " + n + (q ? ", " + q + "," : ",");
+      $("#eroPv").textContent = "ప్రస్తుతము : " + n + (q ? ", " + q + "," : ",") + "  ·  ఆర్.సి. నెం.: " + ($("#eroRc").value.trim() || RC_DEF) + "/Elec";
     };
     $("#eroN").oninput = pv;
     $("#eroQ").oninput = pv;
+    $("#eroRc").oninput = pv;
     pv();
     $("#eroSave").onclick = () => {
       pushUndo("change ERO name");
       state.meta.eroName = $("#eroN").value.trim();
       state.meta.eroQual = $("#eroQ").value.trim();
+      state.meta.rcNo = $("#eroRc").value.trim();
       commit("meta", -1, "ERO name: " + (state.meta.eroName || ERO_DEF.name));
       toast("Saved · new PDFs show this name");
     };
     $("#eroReset").onclick = () => {
       delete state.meta.eroName;
       delete state.meta.eroQual;
+      delete state.meta.rcNo;
       commit("meta", -1, "ERO name back to printed");
       render();
       toast("Back to the printed name");
@@ -5658,7 +5725,7 @@ function renderBackup(el) {
     pushUndo("clear all");
     const k = state.meta;
     state.voters = [];
-    state.meta = Object.assign(blank().meta, { ac: k.ac, acName: k.acName, part: k.part, partName: k.partName, blo: k.blo, activity: k.activity, lastBackup: k.lastBackup, asdList: k.asdList, mode: k.mode, lists: k.lists, apps: k.apps, signature: k.signature, bloPhoto: k.bloPhoto, eci: k.eci, formDefaults: k.formDefaults });
+    state.meta = Object.assign(blank().meta, { ac: k.ac, acName: k.acName, part: k.part, partName: k.partName, blo: k.blo, activity: k.activity, lastBackup: k.lastBackup, asdList: k.asdList, mode: k.mode, lists: k.lists, apps: k.apps, signature: k.signature, bloPhoto: k.bloPhoto, eci: k.eci, formDefaults: k.formDefaults, eroName: k.eroName, eroQual: k.eroQual, rcNo: k.rcNo });
     commit("wipe", null, "Cleared all voters");
     render();
     toast("Cleared — use Undo if this was a mistake");
@@ -6179,7 +6246,7 @@ function sampleApp(k) {
       house: "1-245",
       del: { name: "NARAYANA REDDY", relName: "VENKATA REDDY", relation: "FATHER", house: "2-118", village: "GUNTAKAL", mandal: "GUNTAKAL", part: "159", serial: "487", age: "78", deathDate: d(-90) },
       panchDate: d(-3),
-      panch: ["K. RAMANA", "S. LAKSHMI", "P. SURESH", "M. ANJI"]
+      panch: ["K. RAMANA", "S. LAKSHMI", "P. SURESH", "M. ANJI", "B. RAJU"]
     }),
     f8: Object.assign({}, base, { type: "f8", req: "Shifting of residence", refNo: "S01150O8N0000000000002", name: "LAKSHMI DEVI", relType: "Husband", relName: "SURESH", house: "3-77", area: "NEW COLONY" })
   };
