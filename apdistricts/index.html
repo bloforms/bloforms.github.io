@@ -62,7 +62,7 @@ text{font-family:"Noto Sans",Roboto,system-ui,sans-serif;fill:var(--ink);pointer
 .pc b{font-size:1.02rem;line-height:1.3}.pc span{font-size:.86rem;color:var(--muted);line-height:1.45}.pc p{margin:2px 0 0;font-size:.93rem;line-height:1.55}.pc.pf{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent);background:var(--accent-soft)}
 .mapw.top{max-width:720px;margin:0 auto}.near{border-color:var(--accent)}.mk{cursor:pointer}.mk.pf circle.dotc{transform-box:fill-box;transform-origin:center;stroke:#FFD23F;animation:big 1s ease-in-out infinite}@keyframes big{0%,100%{transform:scale(1.15)}50%{transform:scale(1.55)}}
 #pfx:empty{display:none}#pfx{margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
-.nmz{letter-spacing:0}.lb{font-size:10px;text-anchor:middle;font-weight:600}
+.arw{display:none;color:var(--muted);font-size:.9rem}@media(min-width:900px){.arw{display:inline-block}}.nmz{letter-spacing:0}.lb{font-size:10px;text-anchor:middle;font-weight:600}
 #tip{position:fixed;z-index:30;pointer-events:none;background:var(--ink);color:var(--paper);border-radius:8px;padding:6px 11px;font-size:.92rem;font-weight:650;display:none;max-width:240px;line-height:1.35}#tip small{display:block;font-weight:400}
 .btn{border:0;background:var(--accent);color:#fff;border-radius:9px;padding:10px 16px;font-weight:650;min-height:44px}[data-theme=dark] .btn{color:#1B1032}.btn.o{background:var(--surface);color:var(--accent);border:1px solid var(--accent)}
 .kpi{display:flex;flex-wrap:wrap;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:10px 0}
@@ -81,7 +81,7 @@ details{border-top:1px solid var(--line);padding:9px 0}summary{cursor:pointer;fo
 mark{background:color-mix(in srgb,var(--warn) 32%,transparent);color:inherit}
 footer{text-align:center;color:var(--muted);font-size:.85rem;padding:14px 0}
 @media(max-width:899px){.lb{font-size:13px;stroke-width:3px}header b{display:none}.mapw.z .lb{font-size:9px}}
-@media(min-width:900px){:root{--rail:var(--side)}.rail{padding:12px 10px}.rail>button{flex-direction:row;justify-content:flex-start;gap:11px;font-size:.93rem;padding:8px 11px;min-height:42px}.rail>button i{font-size:1.1rem}.rail .only-m{display:none}.rail #dl{display:block}#dl .cls{display:none}.two{grid-template-columns:1fr 1fr}.two>.card{margin:0}}
+@media(min-width:900px){:root{--rail:var(--side)}.rail{padding:12px 10px}.rail>button{flex-direction:row;justify-content:flex-start;gap:11px;font-size:.93rem;padding:8px 11px;min-height:42px}.rail>button i{font-size:1.1rem}.rail #dl{display:none}.rail.dopen #dl{display:block;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:4px}.rail .arw{margin-left:auto}.rail.dopen .arw{transform:rotate(90deg)}#dl .cls{display:none}.two{grid-template-columns:1fr 1fr}.two>.card{margin:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{.rail,header,.sn,#tip{display:none!important}body{padding:0}.card{break-inside:avoid}}
 </style></head><body>
@@ -105,12 +105,12 @@ const TYT={port:'ఓడరేవులు',air:'విమానాశ్రయ�
 const NVT={map:'మ్యాప్',menu:'జిల్లాలు',rivers:'నదులు',hills:'కొండలు',tribes:'గిరిజనులు',seats:'స్థానాలు',compare:'పోలిక',quiz:'క్విజ్',about:'మూలాలు'};
 const SST={O:'పరిచయం',B:'సరిహద్దులు',G:'భౌతిక స్వరూపం',W:'నదులు',A:'వ్యవసాయం',M:'ఖనిజాలు',I:'పరిశ్రమలు',F:'అడవులు',H:'చరిత్ర',C:'ఆలయాలు',R:'గిరిజనులు',D:'మండలాలు',P:'ఎమ్మెల్యేలు',S:'సైన్స్',N:'తాజా',E:'పరీక్ష'};
 const LK=l=>_(l,X.TB[l]||l),RN=r=>_(r.n,r.te),rf=(r,i,k)=>te()?r.T[i]:r[k];
-let LAY=new Set(['riv','hl','name']),zoom=1,zu=null,tch=0,ANI=store.g('apd-a')!=='0',openD='',inst=null,Q=null,sortK='n',sortD=1;
+let dopen=false,LAY=new Set(['riv','hl','name']),zoom=1,zu=null,tch=0,ANI=store.g('apd-a')!=='0',openD='',inst=null,Q=null,sortK='n',sortD=1;
 document.documentElement.dataset.theme=store.g('apd-t')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
 function go(h){location.hash=h}
 function rail(){const h=location.hash.slice(1).split('/'),cur=h[0]||'map',dk=cur==='d'?h[1]:cur==='map'&&h[1]==='d'?h[2]:'';
- $('#rail').innerHTML=NAV.map(([k,i,n])=>`<button class="${k==='menu'?'only-m':''}" data-nav="${k}" aria-current="${k===cur||(k==='menu'&&cur==='d')}"><i>${i}</i>${_(n,NVT[k])}</button>`).join('')+
- `<div id="dl"><div class="dhead"><span>${_('28 DISTRICTS','28 జిల్లాలు')}</span><button class="ic cls" data-close aria-label="Close menu">✕</button></div>`+D.map(d=>`<div class="di ${dk===d.k?'on':''} ${openD===d.k?'open':''}" data-di="${d.k}"><div><button class="nm" data-d="${d.k}">${e(DN(d))}<small>${e(D2(d))}</small></button><button class="ex" data-ex="${d.k}" aria-label="Topics of ${e(nm(d))}" aria-expanded="${openD===d.k}">▸</button></div><ul>${SEC.map(s=>`<li><button data-d="${d.k}" data-s="${s[0]}">${s[1]} ${_(s[2],s[3])}</button></li>`).join('')}</ul></div>`).join('')+'</div>'}
+ const dlh=`<div id="dl"><div class="dhead"><span>${_('28 DISTRICTS','28 జిల్లాలు')}</span><button class="ic cls" data-close aria-label="Close menu">✕</button></div>`+D.map(d=>`<div class="di ${dk===d.k?'on':''} ${openD===d.k?'open':''}" data-di="${d.k}"><div><button class="nm" data-d="${d.k}">${e(DN(d))}<small>${e(D2(d))}</small></button><button class="ex" data-ex="${d.k}" aria-label="Topics of ${e(nm(d))}" aria-expanded="${openD===d.k}">▸</button></div><ul>${SEC.map(s=>`<li><button data-d="${d.k}" data-s="${s[0]}">${s[1]} ${_(s[2],s[3])}</button></li>`).join('')}</ul></div>`).join('')+'</div>';
+ $('#rail').classList.toggle('dopen',dopen);$('#rail').innerHTML=NAV.map(([k,i,n])=>`<button class="${k==='menu'?'only-m':''}" data-nav="${k}" ${k==='menu'?`aria-expanded="${dopen}"`:''} aria-current="${k===cur||(k==='menu'&&cur==='d')}"><i>${i}</i>${_(n,NVT[k])}${k==='menu'?'<span class="arw">▸</span>':''}</button>${k==='menu'?dlh:''}`).join('')}
 const RG={'Uttarandhra':0,'Godavari':1,'Krishna delta':1,'South coast':1,'Rayalaseema':2};
 const COL={m:'var(--river)',l:'var(--ok)',r:'var(--bad)'};
 function map(o){const v=o.v||[0,0,660,560],k=v[2]/660,hw=(PXU(v)*(small()&&zoom<=1?9:14)).toFixed(1);let hit=o.hc?H.map((h,i)=>`<path class="ln" d="${h.p}" stroke="transparent" stroke-width="${hw}" data-h="${i}" style="cursor:pointer" pointer-events="stroke"/>`).join(''):'';let s=`<svg viewBox="${v.join(' ')}" role="img" aria-label="${e(o.t||'Map of Andhra Pradesh')}">`;
@@ -283,11 +283,12 @@ function render(keep){const om=$('.mapw.mz'),oc=om?[(om.scrollLeft+om.clientWidt
  {const w=$('.mapw.mz');if(w&&zoom>1){const c=keep&&oc?oc:[.55,.5];w.scrollLeft=c[0]*w.scrollWidth-w.clientWidth/2;w.scrollTop=c[1]*w.scrollHeight-w.clientHeight/2}
   fly++;if(!keep){const n=vb();if(n)flyTo(ov||[0,0,660,560],n)}}
  if(keep)return;let t=v==='d'&&h[2]?$('#s-'+h[2]):v==='tribes'&&h[1]?$('#t-'+h[1]):null;if(t){if(t.tagName==='DETAILS')t.open=true;t.scrollIntoView()}else if(!(v==='rivers'&&last==='rivers')&&!(v==='hills'&&last==='hills')&&!(v==='map'&&last==='map'))scrollTo(0,0);else{const w=$('.mapw');if(w&&(w.getBoundingClientRect().top<60||w.getBoundingClientRect().top>innerHeight*.5))scrollTo(0,w.getBoundingClientRect().top+scrollY-130)}last=v;
- const on=$('.di.on');if(on&&innerWidth>=900){const r=$('#rail');r.scrollTop=on.offsetTop-90}}
+ const on=$('.di.on');if(on&&dopen&&innerWidth>=900){const r=$('#rail');r.scrollTop=on.offsetTop-90}}
 addEventListener('hashchange',()=>{zu=null;document.body.classList.remove('drawer');render()});
 document.addEventListener('click',ev=>{const c=s=>ev.target.closest(s);let b;
  if(b=c('[data-ex]')){openD=openD===b.dataset.ex?'':b.dataset.ex;$$('.di').forEach(x=>{const o=x.dataset.di===openD;x.classList.toggle('open',o);x.querySelector('.ex').setAttribute('aria-expanded',o)});return}
- if(b=c('[data-nav]')){if(b.dataset.nav==='menu'){document.body.classList.toggle('drawer');const o=$('.di.on');if(o)$('#dl').scrollTop=o.offsetTop-60}else{$('#q').value='';if(location.hash==='#'+b.dataset.nav||(!location.hash&&b.dataset.nav==='map'))render();else go(b.dataset.nav)}return}
+ if(b=c('[data-nav]')){if(b.dataset.nav==='menu'&&innerWidth>=900){dopen=!dopen;rail();const o=$('.di.on');if(dopen&&o)$('#rail').scrollTop=o.offsetTop-90;$('[data-nav=menu]').focus({preventScroll:true});return}
+  dopen=false;if(b.dataset.nav==='menu'){document.body.classList.toggle('drawer');const o=$('.di.on');if(o)$('#dl').scrollTop=o.offsetTop-60}else{$('#q').value='';if(location.hash==='#'+b.dataset.nav||(!location.hash&&b.dataset.nav==='map'))render();else go(b.dataset.nav)}return}
  if(c('#veil')||c('[data-close]')){document.body.classList.remove('drawer');return}
  if(b=c('[data-d]')){const h='d/'+b.dataset.d+(b.dataset.s?'/'+b.dataset.s:'');$('#q').value='';document.body.classList.remove('drawer');if(location.hash==='#'+h)render();else go(h);return}
  if(b=c('[data-pi]')){const i=b.dataset.pi,q=location.hash.slice(1).split('/'),d=by[q[0]==='d'?q[1]:q[2]],card=b.hasAttribute('data-card'),on=b.classList.contains('pf');$$('.pf').forEach(x=>x.classList.remove('pf'));$('#pfx').innerHTML='';$('#tip').style.display='none';if(on||!d)return;
