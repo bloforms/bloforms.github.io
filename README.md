@@ -110,3 +110,9 @@ Open the app: https://bloforms.github.io/currentaffairs/
 Fill the No Objection Certificate application for posts / exams (with the Municipal Commissioner recommendation and service certificate pages). Checks every field and date before download, calculates total service automatically, and downloads as PDF or Word for signature. Entries stay on the device.
 
 Open the app: https://bloforms.github.io/noc/
+
+# AP Districts
+
+All 28 districts of Andhra Pradesh for APPSC Group 1 and Group 2: clickable map, side menu with 16 topics for each district, rivers with left and right tributaries and dams, hills, tribes and their life, mandals and revenue divisions, MLAs and MPs, comparison table and a which-district quiz. Works offline.
+
+Open the app: https://bloforms.github.io/apdistricts/
