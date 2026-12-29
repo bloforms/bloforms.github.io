@@ -113,6 +113,6 @@ Open the app: https://bloforms.github.io/noc/
 
 # AP Districts
 
-All 28 districts of Andhra Pradesh for APPSC Group 1 and Group 2: clickable map, side menu with 16 topics for each district, rivers with left and right tributaries and dams, hills, tribes and their life, mandals and revenue divisions, MLAs and MPs, comparison table and a which-district quiz. Works offline.
+All 28 districts of Andhra Pradesh for APPSC Group 1 and Group 2: clickable map, side menu with 16 topics for each district, rivers with left and right tributaries and dams, hills, tribes and their life, mandals and revenue divisions, MLAs and MPs, comparison table and a which-district quiz. Telugu / English button. Works offline.
 
 Open the app: https://bloforms.github.io/apdistricts/
