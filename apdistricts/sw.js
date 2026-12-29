@@ -1,5 +1,5 @@
 // AP Districts: works without internet after the first visit; the app page is checked online first so updates arrive.
-const CACHE = "ap-districts-v7";
+const CACHE = "ap-districts-v8";
 const LOCAL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(LOCAL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("ap-districts-") && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
