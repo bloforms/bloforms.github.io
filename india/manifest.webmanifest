@@ -1,7 +1,7 @@
 {
-  "name": "India States",
-  "short_name": "India States",
-  "description": "States and Union Territories of India for APPSC Group 1 and 2: map, rivers, hills, history, economy, polity and latest developments.",
+  "name": "India and AP",
+  "short_name": "India + AP",
+  "description": "28 States, 8 Union Territories and all 28 districts of Andhra Pradesh for APPSC Group 1 and 2, in one app.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -117,9 +117,9 @@ All 28 districts of Andhra Pradesh for APPSC Group 1 and Group 2: clickable map,
 
 Open the app: https://bloforms.github.io/apdistricts/
 
-# India States
+# India and AP
 
-States and Union Territories of India for APPSC Group 1 and Group 2: map with rivers, hills and numbered places, topic-wise notes, places, seats and office-holders for all 28 States and 8 Union Territories, 28 rivers, hill ranges, latest news, comparison table and quiz. Telugu / English button. Works offline.
+States and Union Territories of India for APPSC Group 1 and Group 2: map with rivers, hills and numbered places, topic-wise notes, places, seats and office-holders for all 28 States and 8 Union Territories, 29 rivers, hill ranges, latest news, comparison table and quiz. It also contains all 28 Andhra Pradesh districts (india/ap.html, a copy of apdistricts/index.html with shared language, theme and search), so both open from one icon. Telugu / English button. Works offline.
 
 State boundaries: DataMeet India community (CC BY 4.0). Rivers: Natural Earth.
 
