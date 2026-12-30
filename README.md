@@ -119,7 +119,7 @@ Open the app: https://bloforms.github.io/apdistricts/
 
 # India States
 
-States and Union Territories of India for APPSC Group 1 and Group 2: map with rivers, hills and numbered places, full topics for South India, basic facts, seats and office-holders for all 36, comparison table and quiz. Telugu / English button. Works offline.
+States and Union Territories of India for APPSC Group 1 and Group 2: map with rivers, hills and numbered places, topic-wise notes, places, seats and office-holders for all 28 States and 8 Union Territories, 28 rivers, hill ranges, latest news, comparison table and quiz. Telugu / English button. Works offline.
 
 State boundaries: DataMeet India community (CC BY 4.0). Rivers: Natural Earth.
 
