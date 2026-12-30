@@ -1,0 +1,28 @@
+{
+  "name": "India States",
+  "short_name": "India States",
+  "description": "States and Union Territories of India for APPSC Group 1 and 2: map, rivers, hills, history, economy, polity and latest developments.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F5F4F8",
+  "theme_color": "#0F6B5C",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

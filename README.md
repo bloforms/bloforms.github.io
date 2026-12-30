@@ -116,3 +116,11 @@ Open the app: https://bloforms.github.io/noc/
 All 28 districts of Andhra Pradesh for APPSC Group 1 and Group 2: clickable map, side menu with 16 topics for each district, rivers with left and right tributaries and dams, hills, tribes and their life, mandals and revenue divisions, MLAs and MPs, comparison table and a which-district quiz. Telugu / English button. Works offline.
 
 Open the app: https://bloforms.github.io/apdistricts/
+
+# India States
+
+States and Union Territories of India for APPSC Group 1 and Group 2: map with rivers, hills and numbered places, full topics for South India, basic facts, seats and office-holders for all 36, comparison table and quiz. Telugu / English button. Works offline.
+
+State boundaries: DataMeet India community (CC BY 4.0). Rivers: Natural Earth.
+
+Open the app: https://bloforms.github.io/india/
