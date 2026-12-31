@@ -126,3 +126,9 @@ States and Union Territories of India for APPSC Group 1 and Group 2: map with ri
 State boundaries: DataMeet India community (CC BY 4.0). Rivers: Natural Earth.
 
 Open the app: https://bloforms.github.io/india/
+
+# Arthikam
+
+Indian Economy for APPSC Group 1, unit by unit: notes with tables, charts and maps, committees and schemes in date order, practice tests, Mains answer outlines and PDFs. Telugu / English button. Works offline.
+
+Open the app: https://bloforms.github.io/economy/
