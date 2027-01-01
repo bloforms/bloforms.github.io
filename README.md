@@ -132,3 +132,9 @@ Open the app: https://bloforms.github.io/india/
 Indian Economy for APPSC Group 1, unit by unit: notes with tables, charts and maps, committees and schemes in date order, practice tests, Mains answer outlines and PDFs. Telugu / English button. Works offline.
 
 Open the app: https://bloforms.github.io/economy/
+
+# Map Master
+
+Interactive map practice for Group 1, Group 2 and UPSC: States, mountains, rivers, coast, ports, roads, temples, industries, minerals, institutions, and a separate history section with capitals, a time map, monuments and battles. Telugu / English. Works offline.
+
+Open the app: https://bloforms.github.io/mapmaster/
