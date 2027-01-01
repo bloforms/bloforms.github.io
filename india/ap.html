@@ -107,7 +107,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:14px 0}
 @media(min-width:900px){:root{--rail:var(--side)}.rail{padding:12px 10px}.rail>button{flex-direction:row;justify-content:flex-start;gap:11px;font-size:.93rem;padding:8px 11px;min-height:42px}.rail>button i{font-size:1.1rem}.rail #dl{display:none}.rail.dopen #dl{display:block;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:4px}.rail .arw{margin-left:auto}.rail.dopen .arw{transform:rotate(90deg)}#dl .cls{display:none}.two{grid-template-columns:1fr 1fr}.two>.card{margin:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{.rail,header,.sn,#tip{display:none!important}body{padding:0}.card{break-inside:avoid}}
-</style></head><body>
+[data-theme=soft]{--paper:#F1E8D6;--surface:#FAF4E6;--ink:#3A3226;--muted:#6B5F4C;--line:#E0D3BA;--sea:#D5E3E1;--land:#FAF3E1}[data-theme=dark]{--paper:#13171A;--surface:#1B2024;--ink:#DBE0DE}</style></head><body>
 <nav class="rail" id="rail" aria-label="Menu"></nav><div id="veil"></div>
 <header><b>AP DISTRICTS</b><input class="search" id="q" type="search" placeholder="Search: mandal, temple, mineral, MLA…" aria-label="Search"><button class="lg" id="lg"></button><button class="ic" id="th" aria-label="Light or dark">◐</button></header>
 <main id="m"></main><div id="tip" role="status"></div>
@@ -130,7 +130,7 @@ const NVT={map:'మ్యాప్',menu:'జిల్లాలు',new:'కొ�
 const SST={O:'పరిచయం',B:'సరిహద్దులు',G:'భౌతిక స్వరూపం',W:'నదులు',A:'వ్యవసాయం',M:'ఖనిజాలు',I:'పరిశ్రమలు',F:'అడవులు',H:'చరిత్ర',C:'ఆలయాలు',R:'గిరిజనులు',D:'మండలాలు',P:'ఎమ్మెల్యేలు',S:'సైన్స్',N:'తాజా',E:'పరీక్ష'};
 const LK=l=>_(l,X.TB[l]||l),RN=r=>_(r.n,r.te),rf=(r,i,k)=>te()?r.T[i]:r[k];
 let dopen=false,MUL=false,LAY=new Set(['riv','name']),zoom=1,zu=null,zf=1,FRZ=store.g('apd-f')!=='0',pfi=null,tch=0,ANI=store.g('apd-a')!=='0',openD='',inst=null,Q=null,sortK='n',sortD=1;
-document.documentElement.dataset.theme=store.g('indst_th')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+document.documentElement.dataset.theme=store.g('indst_th')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'soft');
 function go(h){location.hash=h}
 const allIn=t=>`<button class="btn o" style="width:100%;margin:0 0 12px" onclick="location.href='./#find/'+encodeURIComponent(this.dataset.w)" data-w="${e(t)}">🇮🇳 ${_('Search all India','భారత్ మొత్తంలో వెతుకు')}: ${e(t)}</button>`;
 function rail(){const h=location.hash.slice(1).split('/'),cur=h[0]||'map',dk=cur==='d'?h[1]:cur==='map'&&h[1]==='d'?h[2]:'';
@@ -563,7 +563,7 @@ document.addEventListener('click',ev=>{const c=s=>ev.target.closest(s);let b;
  if(c('[data-nextq]')){newQ();render(1);return}
  if(c('[data-install]')&&inst){inst.prompt();inst.userChoice.finally(()=>{inst=null;render(1)});return}
  if(c('#lg')){LG=te()?'en':'te';store.s('indst_lang',LG);const t=$('#q').value.trim(),y=scrollY,op=$$('#m details').map(x=>x.open);render(1);if(t.length>1)$('#m').innerHTML=allIn(t)+srch(t)+foot;else{$$('#m details').forEach((x,i)=>{if(op[i])x.open=true})}scrollTo(0,y);return}
- if(c('#th')){const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;store.s('indst_th',t);{const y=scrollY;setTimeout(()=>{render(1);scrollTo(0,y)})}}});
+ if(c('#th')){const t=document.documentElement.dataset.theme==='dark'?'soft':'dark';document.documentElement.dataset.theme=t;store.s('indst_th',t);{const y=scrollY;setTimeout(()=>{render(1);scrollTo(0,y)})}}});
 let tipOff=0;
 function tip(ev){if(performance.now()<tipOff){$('#tip').style.display='none';return}const p=ev.target.closest&&(ev.target.closest('[data-pt]')||ev.target.closest('[data-tip]')||ev.target.closest('[data-rv]')||ev.target.closest('[data-h]')||ev.target.closest('.dist')),t=$('#tip');if(!p){t.style.display='none';return}
  let s;if(p.dataset.pt)s=e(p.dataset.pt)+`<small>${e(DN(by[p.dataset.m]))}</small>`;else if(p.dataset.tip)s=e(p.dataset.tip);else if(p.dataset.rv){const r=R.find(a=>a.k===p.dataset.rv);s=e(RN(r))+`<small>${e(_(r.te,r.n))}</small>`}else if(p.dataset.h!==undefined){const h=H[p.dataset.h];s=e(_(h.n,h.te))+`<small>${e(_(h.te,h.n))}</small>`}else{const d=by[p.dataset.m];s=e(DN(d))+`<small>${e(D2(d))} · ${_('HQ','కేంద్రం')} ${e(G(d,'hq'))}</small>`}
