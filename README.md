@@ -119,7 +119,7 @@ Open the app: https://bloforms.github.io/apdistricts/
 
 # India and AP
 
-Tribes, land features, industries, minerals, ports, highways, waterways and 2026 current affairs are included. Extra tables (exact numbers, in book order) are in the 📘 menu.
+Tribes, land features, industries, minerals, ports, highways, waterways and 2026 current affairs are included. Extra tables (exact numbers, in book order) are in the 📘 menu. It also has the 26 maps of the Complete Geography book, a world map with country names and the Equator, tropics and other lines, and all biosphere, Ramsar, tiger and elephant reserves. World borders: Natural Earth (India version).
 
 States and Union Territories of India for APPSC Group 1 and Group 2: map with rivers, hills and numbered places, topic-wise notes, places, seats and office-holders for all 28 States and 8 Union Territories, 29 rivers, hill ranges, latest news, comparison table and quiz. It also contains all 28 Andhra Pradesh districts (india/ap.html, a copy of apdistricts/index.html with shared language, theme and search), so both open from one icon. Telugu / English button. Works offline.
 
