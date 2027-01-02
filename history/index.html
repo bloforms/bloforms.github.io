@@ -8415,7 +8415,7 @@ function qBody(q){
 }
 function fixedOrder(i){ const x = BANK[i][5]; return x && x.fixed ? x.fixed.slice() : null; }
 function paperIds(date){
- const chs = seeded(CHAPTERS.map(c => c.id), 'paper'+date).slice(0, PAPER_N).sort((a,b) => CHAPTERS.findIndex(c => c.id === a) - CHAPTERS.findIndex(c => c.id === b));
+ const chs = seeded(CHAPTERS.map(c => c.id), 'paper'+date).filter(id => BANK.some(q => q[0] === id)).slice(0, PAPER_N).sort((a,b) => CHAPTERS.findIndex(c => c.id === a) - CHAPTERS.findIndex(c => c.id === b));
  return chs.map((ch, k) => {
   const pool = BANK.map((q,i) => q[0] === ch ? i : -1).filter(i => i >= 0);
   const want = PAT_TYPES[hashS(date+ch) % PAT_TYPES.length];
@@ -8449,9 +8449,9 @@ function renderPaper(){
  let h = '<div class="card"><h1>'+T('Daily Prelims paper','రోజువారీ ప్రిలిమ్స్ పేపర్')+'</h1><p class="muted">'+T('A new 30-question History and Culture paper every day, in the APPSC Group 1 format: statements with codes, match the following, chronology, incorrect statement and wrongly matched pairs. Questions run in book order, from ancient India to Andhra Pradesh.','ప్రతి రోజు APPSC గ్రూప్ 1 పద్ధతిలో 30 ప్రశ్నల కొత్త చరిత్ర, సంస్కృతి పేపర్.')+'</p>';
  h += '<label class="muted">'+T('Paper date','పేపర్ తేదీ')+' <input type="date" id="pdate" class="pick" value="'+date+'" max="'+todayStr()+'"></label>';
  if(past) h += '<p><span class="badge ok">'+T('Your score','మీ స్కోర్')+': '+past.marks+' / '+PAPER_N+'</span> <span class="muted">✅ '+past.score+' · ❌ '+past.wrong+' · ⏭️ '+past.skip+'</span></p>';
- const att = (S.pans||{})[date];
- h += '<div class="btns" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn" data-ptake="1">⏱️ '+(past ? T('Write it again online','మళ్లీ ఆన్‌లైన్‌లో రాయండి') : T('Write today\'s exam online','నేటి పరీక్ష ఆన్‌లైన్‌లో రాయండి'))+' (30 min)</button><button class="btn alt" data-pprint="1">⬇️ '+(att ? T('Download PDF with my answers','నా జవాబులతో PDF') : T('Download PDF','PDF డౌన్‌లోడ్'))+'</button><button class="btn alt" data-pfile="1">💾 '+T('Save as file','ఫైల్‌గా సేవ్')+'</button></div>';
- h += '<p class="muted small">'+T('Download PDF opens the print screen: choose “Save as PDF”. The paper and the answer key (on the last page) are included.','PDF డౌన్‌లోడ్ నొక్కితే ప్రింట్ స్క్రీన్ వస్తుంది: “Save as PDF” ఎంచుకోండి. చివరి పేజీలో జవాబుల కీ ఉంటుంది.')+'</p></div>';
+ const att = hasAnswers(date);
+ h += '<div class="btns" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn" data-ptake="1">⏱️ '+(past ? T('Write it again online','మళ్లీ ఆన్‌లైన్‌లో రాయండి') : T('Write today\'s exam online','నేటి పరీక్ష ఆన్‌లైన్‌లో రాయండి'))+' (30 min)</button><button class="btn" data-pprint="blank">⬇️ '+T('Download question paper (PDF)','ప్రశ్నపత్రం డౌన్‌లోడ్ (PDF)')+'</button>'+(att ? '<button class="btn alt" data-pprint="1">⬇️ '+T('Download PDF with my answers','నా జవాబులతో PDF')+'</button>' : '')+'<button class="btn alt" data-pfile="1">💾 '+T('Save as file','ఫైల్‌గా సేవ్')+'</button></div>';
+ h += '<p class="muted small">'+T('You can download the question paper without writing the exam. It opens the print screen: choose “Save as PDF”. The answer key is on the last pages.','పరీక్ష రాయకపోయినా ప్రశ్నపత్రం డౌన్‌లోడ్ చేసుకోవచ్చు. ప్రింట్ స్క్రీన్‌లో “Save as PDF” ఎంచుకోండి. చివరి పేజీల్లో జవాబుల కీ ఉంటుంది.')+'</p></div>';
  h += '<div class="card paper">'+paperHTML(date, false)+'</div>';
  h += '<details class="card"><summary><b>🔑 '+T('Answer key with explanations','జవాబుల కీ, వివరణలు')+'</b></summary>'+paperHTML(date, true).split('<div class="key">')[1].replace(/<\/div>$/,'')+'</details>';
  view(h);
@@ -8520,8 +8520,9 @@ const BK_CSS = `
 .bk .exp p{break-inside:avoid;margin:0 0 5px}.bk .exp b{color:#8a1c1c}.bk .exp i{color:#1f4e46;font-style:normal;font-weight:600}
 .bk .marks{border:1.5px dashed #c9a227;background:#fffaf0;padding:6px 10px;margin:8px 0;font:9.5pt Arial,sans-serif}
 `;
-function bookletHTML(date){
- const ids = paperIds(date), e = esc, att = (S.pans||{})[date], picks = att ? att.picks : {}, done = !att || att.done, has = att && Object.keys(picks).length;
+/* blank = plain question paper with the key, without the user's own answers; works whether or not the exam was written */
+function bookletHTML(date, blank){
+ const ids = paperIds(date), e = esc, att = blank ? null : (S.pans||{})[date], picks = att ? att.picks : {}, done = !att || att.done, has = att && Object.keys(picks).length;
  const pickNo = n => picks[n] === undefined ? 0 : paperOrder(ids[n], date).indexOf(picks[n])+1, keyNo = n => paperOrder(ids[n], date).indexOf(0)+1;
  const d = new Date(date+'T00:00:00Z'), dstr = d.toLocaleDateString('en-GB', {day:'2-digit', month:'short', year:'numeric', timeZone:'UTC'});
  let h = '<div class="bk">';
@@ -8555,17 +8556,18 @@ function bookletHTML(date){
   ids.map((i,n) => { const q = BANK[i]; return '<p><b>'+(n+1)+'. ('+(paperOrder(i, date).indexOf(0)+1)+')</b> '+e(q[2][0])+' — <i>'+e(chName(q[0]))+'.</i> '+e(q[3])+'</p>'; }).join('')+'</div></div></div>';
  return h;
 }
-function paperDoc(date){ return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Itihasam-Prelims-Paper-'+date+'</title><style>body{margin:0;background:#fff}@media screen{.bk{max-width:190mm;margin:10px auto;padding:8px}}'+BK_CSS+'</style></head><body>'+bookletHTML(date)+'</body></html>'; }
+function hasAnswers(date){ const a = (S.pans||{})[date]; return !!(a && Object.keys(a.picks||{}).length); }
+function paperDoc(date, blank){ return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Itihasam-Prelims-Paper-'+date+'</title><style>body{margin:0;background:#fff}@media screen{.bk{max-width:190mm;margin:10px auto;padding:8px}}'+BK_CSS+'</style></head><body>'+bookletHTML(date, blank)+'</body></html>'; }
 function printDate(){ return R === 'ptest' && Z && Z.paper ? Z.date : paperDate(); }
-function printPaper(){
+function printPaper(blank){
  let d = document.getElementById('printArea');
  if(!d){ d = document.createElement('div'); d.id = 'printArea'; document.body.appendChild(d); }
- const dt = printDate(); d.innerHTML = '<style>@media print{html,body{background:#fff!important;margin:0!important;padding:0!important}'+BK_CSS+'}</style>'+bookletHTML(dt);
+ const dt = printDate(); d.innerHTML = '<style>@media print{html,body{background:#fff!important;margin:0!important;padding:0!important}'+BK_CSS+'}</style>'+bookletHTML(dt, blank);
  const old = document.title; document.title = 'Itihasam-Prelims-Paper-'+dt;
  setTimeout(() => { window.print(); document.title = old; }, 60);
 }
 function savePaperFile(){
- const date = printDate(), b = new Blob([paperDoc(date)], {type:'text/html'}), a = document.createElement('a');
+ const date = printDate(), b = new Blob([paperDoc(date, R !== 'ptest' && !hasAnswers(date))], {type:'text/html'}), a = document.createElement('a');
  a.href = URL.createObjectURL(b); a.download = 'Itihasam-Prelims-Paper-'+date+'.html'; document.body.appendChild(a); a.click();
  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
@@ -9077,7 +9079,7 @@ document.addEventListener('click', e => {
  if(t.closest('[data-dailymore]')){ S.today = null; save(); renderDaily(); window.scrollTo(0,0); return; }
  const cq = t.closest('[data-cquiz]'); if(cq){ startChapterQuiz(cq.dataset.cquiz); return; }
  if(t.closest('[data-startmock]')){ startMock(); return; }
- if(t.closest('[data-pprint]')){ printPaper(); return; }
+ const pp = t.closest('[data-pprint]'); if(pp){ printPaper(pp.dataset.pprint === 'blank'); return; }
  if(t.closest('[data-pfile]')){ savePaperFile(); return; }
  if(t.closest('[data-ptake]')){ startPaper(); return; }
  const tg = t.closest('[data-target]'); if(tg){ S.target = Number(tg.dataset.target); save(); renderMains(); return; }
